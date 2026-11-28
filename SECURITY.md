@@ -12,7 +12,9 @@ rather than a public issue. Don't include real account data, PINs or TANs in a r
 A known vulnerability that affects the shipped app is fixed the same day: a fix PR, merged when CI is green, and a
 patch release. "Affects the shipped app" means the Go standard library or toolchain; a Go module that `govulncheck`
 reports as reachable; a frontend production dependency; or the native code compiled into the app (SQLite/SQLCipher
-and libtomcrypt bundled in `go-sqlcipher`, the Wails macOS bridge).
+and libtomcrypt bundled in `go-sqlcipher`, the Wails macOS bridge). Frontend production dependencies are every
+package bundled into the app (today the Wails runtime and Svelte). They are listed under `dependencies` in
+`frontend/package.json`, so that `npm audit --omit=dev` checks them.
 
 Findings in development tools only are fixed with the next routine update. Every Dependabot alert is resolved, also
 when `govulncheck` says the code is not reachable; reachability only sets the urgency.
@@ -23,7 +25,9 @@ when it fails; CI and release builds use the latest Go and Node patch releases; 
 with `govulncheck -mode=binary` before it is published.
 
 Native code is checked by hand, because no scanner sees it: on every SQLite or SQLCipher security advisory and before
-each release, compare the versions bundled in `go-sqlcipher` with upstream.
+each release, compare the versions bundled in `go-sqlcipher` with upstream. Before each release, also read the
+repository security advisories of Svelte and Wails. Their maintainers publish an advisory together with the fix, and
+scanners only see it once GitHub has reviewed it, which can take days.
 
 ## Design principles
 
