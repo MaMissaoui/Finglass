@@ -442,10 +442,9 @@ function currencyTotals(accounts: MockAccount[], language: Language): AccountAmo
     }
     return left[0].localeCompare(right[0]);
   });
-  const plain = ordered.length > 1;
   return ordered.map(([currency, minor]) => ({
     text: formatAmount(minor, currency, language),
-    tone: plain ? 'plain' : balanceToneFor(accounts, currency),
+    tone: balanceToneFor(accounts, currency),
   }));
 }
 
@@ -651,10 +650,7 @@ export function createMockAccounts(scenario: string, initialLanguage: Language) 
       if (loans.length > 0) {
         figures.push({
           label: translate(language, 'AccountsLoansLabel'),
-          values: loans.map((account) => ({
-            text: formatAmount(account.minor, account.currency, language),
-            tone: 'plain' as Tone,
-          })),
+          values: currencyTotals(loans, language),
           secondary: true,
         });
       }

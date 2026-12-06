@@ -192,11 +192,14 @@
     }
   }
 
-  function noteAmountTone(tone: string, secondary: boolean): string {
-    if (secondary) {
+  function noteAmountTone(tone: string): string {
+    if (tone === 'negative') {
+      return 'negative';
+    }
+    if (tone === 'plain' || tone === 'zero') {
       return 'muted';
     }
-    return tone === 'negative' ? 'negative' : '';
+    return '';
   }
 
   function toggleBank(bankID: number): void {
@@ -329,9 +332,8 @@
                 {#if split.main}
                   <span
                     class="figure-amount"
-                    class:muted={noteAmountTone(split.main.tone, figure.secondary) === 'muted'}
-                    class:negative={noteAmountTone(split.main.tone, figure.secondary) ===
-                      'negative'}
+                    class:muted={noteAmountTone(split.main.tone) === 'muted'}
+                    class:negative={noteAmountTone(split.main.tone) === 'negative'}
                   >
                     {split.main.text}
                   </span>
