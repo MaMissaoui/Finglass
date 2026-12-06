@@ -862,6 +862,10 @@ const (
 	ErrorServerUrlRequired
 	ErrorServerUrlMustBeHttps
 	ErrorUnexpected
+	ErrorUnexpectedReason
+	ErrorFileUnreadable
+	ErrorBankListLoadFailed
+	ErrorBankListRemoveFailed
 	MigrationWelcomeTitle
 	MigrationWelcomeText
 	MigrationProfilesLabel
@@ -971,7 +975,7 @@ const (
 )
 
 // NumKeys is the number of keys.
-const NumKeys = 961
+const NumKeys = 965
 
 // keyNames holds the variant name of every key, indexed by Key.
 var keyNames = [NumKeys]string{ // #nosec G101 -- key names such as "Pin", not credentials.
@@ -1830,6 +1834,10 @@ var keyNames = [NumKeys]string{ // #nosec G101 -- key names such as "Pin", not c
 	ErrorServerUrlRequired:              "ErrorServerUrlRequired",
 	ErrorServerUrlMustBeHttps:           "ErrorServerUrlMustBeHttps",
 	ErrorUnexpected:                     "ErrorUnexpected",
+	ErrorUnexpectedReason:               "ErrorUnexpectedReason",
+	ErrorFileUnreadable:                 "ErrorFileUnreadable",
+	ErrorBankListLoadFailed:             "ErrorBankListLoadFailed",
+	ErrorBankListRemoveFailed:           "ErrorBankListRemoveFailed",
 	MigrationWelcomeTitle:               "MigrationWelcomeTitle",
 	MigrationWelcomeText:                "MigrationWelcomeText",
 	MigrationProfilesLabel:              "MigrationProfilesLabel",

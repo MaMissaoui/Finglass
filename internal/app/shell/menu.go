@@ -114,7 +114,7 @@ func UnlockErrorText(language i18n.Language, err error) string {
 		return i18n.Format(
 			language,
 			i18n.UnlockFailed,
-			i18n.Str(i18n.Text(language, i18n.ErrorUnexpected)),
+			i18n.Str(i18n.Text(language, i18n.ErrorUnexpectedReason)),
 		)
 	}
 }

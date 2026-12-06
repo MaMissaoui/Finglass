@@ -2724,7 +2724,7 @@ func readStatement(
 	}
 	data, err := os.ReadFile(file) // #nosec G304 -- the import path is chosen by the caller.
 	if err != nil {
-		return imports.ParsedStatement{}, i18n.Text(language, i18n.ErrorUnexpected)
+		return imports.ParsedStatement{}, i18n.Text(language, i18n.ErrorFileUnreadable)
 	}
 	statement, err := imports.Read(displayName(file), data, mapping, today)
 	if err != nil {
@@ -2757,7 +2757,7 @@ func importErrorMessage(err error, language i18n.Language) string {
 		if errors.As(err, &several) {
 			return several.Message
 		}
-		return i18n.Text(language, i18n.ErrorUnexpected)
+		return i18n.Text(language, i18n.ErrorUnexpectedReason)
 	}
 }
 

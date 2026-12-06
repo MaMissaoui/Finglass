@@ -160,6 +160,15 @@ func (e *MigrationError) Message(language i18n.Language) string {
 	return i18n.Text(language, i18n.ErrorUnexpected)
 }
 
+// Reason is Message for a text that is inserted into another message: the
+// generic kinds return only the fragment, so the wrapper supplies the sentence.
+func (e *MigrationError) Reason(language i18n.Language) string {
+	if (e.Kind == MigrationFinDesk && e.Err != nil) || e.Kind == MigrationTargetNotEmpty {
+		return e.Message(language)
+	}
+	return i18n.Text(language, i18n.ErrorUnexpectedReason)
+}
+
 // Discover finds the FinDesk profiles under findeskRoot that have a database.
 //
 // This is read-only: it never follows symlinks and never writes or creates

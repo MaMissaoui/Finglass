@@ -1374,10 +1374,20 @@
     "de": "Bankverbindung nicht gefunden",
     "fr": "Connexion bancaire introuvable"
   },
+  "ErrorBankListLoadFailed": {
+    "en": "The bank list could not be loaded. Choose the file again, and restart Finglass if it keeps failing.",
+    "de": "Die Bankenliste konnte nicht geladen werden. Wählen Sie die Datei erneut und starten Sie Finglass neu, wenn es wieder fehlschlägt.",
+    "fr": "La liste des banques n'a pas pu être chargée. Choisissez à nouveau le fichier, puis redémarrez Finglass si l'échec persiste."
+  },
   "ErrorBankListMissingColumn": {
     "en": "The bank list has no %s column.",
     "de": "Der Bankenliste fehlt die Spalte %s.",
     "fr": "La liste des banques n'a pas de colonne %s."
+  },
+  "ErrorBankListRemoveFailed": {
+    "en": "The bank list could not be removed. Try again, and restart Finglass if it keeps happening.",
+    "de": "Die Bankenliste konnte nicht entfernt werden. Versuchen Sie es erneut und starten Sie Finglass neu, wenn es wieder passiert.",
+    "fr": "La liste des banques n'a pas pu être supprimée. Réessayez, puis redémarrez Finglass si le problème persiste."
   },
   "ErrorBankListTooLarge": {
     "en": "The bank list file is larger than 10 MB.",
@@ -1498,6 +1508,11 @@
     "en": "File is too large",
     "de": "Datei ist zu groß",
     "fr": "Le fichier est trop volumineux"
+  },
+  "ErrorFileUnreadable": {
+    "en": "The file could not be read.",
+    "de": "Die Datei konnte nicht gelesen werden.",
+    "fr": "Le fichier n'a pas pu être lu."
   },
   "ErrorFinDeskNotAFolder": {
     "en": "The selected folder is not a FinDesk folder.",
@@ -1685,6 +1700,11 @@
     "fr": "L'export du rapport fiscal a échoué"
   },
   "ErrorUnexpected": {
+    "en": "Something went wrong. Try again, and restart Finglass if it keeps happening.",
+    "de": "Etwas ist schiefgelaufen. Versuchen Sie es erneut und starten Sie Finglass neu, wenn es wieder passiert.",
+    "fr": "Une erreur s'est produite. Réessayez, puis redémarrez Finglass si le problème persiste."
+  },
+  "ErrorUnexpectedReason": {
     "en": "an unexpected error",
     "de": "ein unerwarteter Fehler",
     "fr": "une erreur inattendue"

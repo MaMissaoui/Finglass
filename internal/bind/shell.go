@@ -402,7 +402,7 @@ func (s *Shell) MigrationSubmit(passphrase, newPassphrase, repeat string, samePa
 	install := wizard.Install()
 	index := wizard.Index()
 	if index < 0 || index >= len(install.Profiles) {
-		wizard.FailCurrent(i18n.Text(language, i18n.ErrorUnexpected))
+		wizard.FailCurrent(i18n.Text(language, i18n.ErrorUnexpectedReason))
 		s.migrationMu.Unlock()
 		return s.publish(), nil
 	}
@@ -651,9 +651,9 @@ func (s *Shell) publishMigrationFailure(language i18n.Language, err error) {
 		return
 	}
 
-	text := i18n.Text(language, i18n.ErrorUnexpected)
+	text := i18n.Text(language, i18n.ErrorUnexpectedReason)
 	if errors.As(err, &migrationError) {
-		text = migrationError.Message(language)
+		text = migrationError.Reason(language)
 	}
 	s.wizard.FailCurrent(text)
 }

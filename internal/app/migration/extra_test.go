@@ -236,6 +236,38 @@ func TestPassphrasesNeverFormatted(t *testing.T) {
 	}
 }
 
+func TestMigrationErrorReasonUsesTheFragmentForGenericKinds(t *testing.T) {
+	genericKinds := []MigrationErrorKind{
+		MigrationProfile,
+		MigrationDatabase,
+		MigrationIO,
+		MigrationErrorKind(99),
+	}
+	for _, kind := range genericKinds {
+		err := &MigrationError{Kind: kind, Err: errors.New("technical")}
+		for _, language := range i18n.Languages {
+			want := i18n.Text(language, i18n.ErrorUnexpectedReason)
+			if got := err.Reason(language); got != want {
+				t.Errorf("Kind %d %s Reason = %q, want %q", kind, language.Code(), got, want)
+			}
+		}
+	}
+
+	specific := []*MigrationError{
+		{Kind: MigrationFinDesk, Err: findeskimport.ErrWrongPassphrase},
+		{Kind: MigrationFinDesk, Err: findeskimport.ErrNotFound},
+		{Kind: MigrationTargetNotEmpty},
+	}
+	for _, err := range specific {
+		for _, language := range i18n.Languages {
+			want := err.Message(language)
+			if got := err.Reason(language); got != want {
+				t.Errorf("Kind %d %s Reason = %q, want Message %q", err.Kind, language.Code(), got, want)
+			}
+		}
+	}
+}
+
 func TestSharedNamesAreLiterals(t *testing.T) {
 	if MarkerFile != "findesk-migration" {
 		t.Errorf("MarkerFile = %q", MarkerFile)

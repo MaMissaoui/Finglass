@@ -236,7 +236,9 @@ test('the error text can be dismissed', async ({ page }) => {
   await expectDashboard(page);
   const error = page.getByTestId('dashboard-error');
   await expect(error).toBeVisible();
-  await expect(error).toContainText('an unexpected error');
+  await expect(error).toContainText(
+    'Something went wrong. Try again, and restart Finglass if it keeps happening.',
+  );
 
   await page.getByRole('button', { name: 'Dismiss' }).click();
   await expect(error).toHaveCount(0);

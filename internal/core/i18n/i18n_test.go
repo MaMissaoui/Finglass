@@ -88,6 +88,24 @@ func TestEveryKeyHasTextInEveryLanguage(t *testing.T) {
 	}
 }
 
+func TestErrorUnexpectedIsAFullSentence(t *testing.T) {
+	for _, lang := range Languages {
+		full := Text(lang, ErrorUnexpected)
+		first, _ := utf8.DecodeRuneInString(full)
+		if !unicode.IsUpper(first) {
+			t.Errorf("%s %s starts lowercase: %q", lang.Code(), ErrorUnexpected, full)
+		}
+		if !strings.HasSuffix(full, ".") {
+			t.Errorf("%s %s does not end with a period: %q", lang.Code(), ErrorUnexpected, full)
+		}
+		reason := Text(lang, ErrorUnexpectedReason)
+		first, _ = utf8.DecodeRuneInString(reason)
+		if !unicode.IsLower(first) {
+			t.Errorf("%s %s does not start lowercase: %q", lang.Code(), ErrorUnexpectedReason, reason)
+		}
+	}
+}
+
 func TestNoPaymentKeyRemains(t *testing.T) {
 	for _, key := range All() {
 		name := key.String()
@@ -342,8 +360,8 @@ func TestSingularRulesMatchFinDesk(t *testing.T) {
 }
 
 func TestNumKeys(t *testing.T) {
-	if NumKeys != 961 {
-		t.Errorf("NumKeys = %d, want 961", NumKeys)
+	if NumKeys != 965 {
+		t.Errorf("NumKeys = %d, want 965", NumKeys)
 	}
 	if len(All()) != NumKeys {
 		t.Errorf("len(All()) = %d, want %d", len(All()), NumKeys)
