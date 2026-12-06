@@ -158,8 +158,11 @@ func (f *settingsBindFixture) load(t *testing.T) SettingsDTO {
 	if _, err := f.service.Load(); err != nil {
 		t.Fatalf("Load: %v", err)
 	}
+	// The FinDesk running check starts as Unknown and settles in the
+	// background; wait for the fake's NotRunning so later events and returned
+	// states cannot differ only by QuitFinDeskVisible.
 	return f.wait(t, "the loaded settings", func(dto SettingsDTO) bool {
-		return !dto.Loading && len(dto.CategoryRows) == 2
+		return !dto.Loading && len(dto.CategoryRows) == 2 && !dto.QuitFinDeskVisible
 	})
 }
 
