@@ -42,7 +42,8 @@ func TestTanIsNeverStored(t *testing.T) {
 		}
 	}
 	for _, entry := range auditEntries(t, h.db, 100_000) {
-		haystack := entry.At + " " + entry.Action + " " + string(entry.Actor) + " " + entry.Details
+		// entry.At is left out: its nanoseconds are clock digits, not data.
+		haystack := entry.Action + " " + string(entry.Actor) + " " + entry.Details
 		if strings.Contains(haystack, tan) {
 			t.Fatalf("an audit row leaked the TAN: %q", haystack)
 		}
@@ -130,7 +131,8 @@ func TestPinNeverInAuditOrErrors(t *testing.T) {
 		}
 	}
 	for _, entry := range auditEntries(t, h.db, 100_000) {
-		haystack := entry.At + " " + entry.Action + " " + string(entry.Actor) + " " + entry.Details
+		// entry.At is left out: its nanoseconds are clock digits, not data.
+		haystack := entry.Action + " " + string(entry.Actor) + " " + entry.Details
 		if strings.Contains(haystack, pin) {
 			t.Fatalf("an audit row leaked the PIN: %q", haystack)
 		}
