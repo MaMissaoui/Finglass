@@ -318,7 +318,9 @@ func (h *harness) accounts(t *testing.T) []model.Account {
 func (h *harness) assertAuditHasNo(t *testing.T, forbidden ...string) {
 	t.Helper()
 	for _, entry := range auditEntries(t, h.db, 10_000) {
-		haystack := entry.At + " " + entry.Action + " " + entry.Details
+		// The timestamp is written by the clock, not from bank data, and its
+		// nanoseconds can contain a forbidden digit run such as "12345".
+		haystack := entry.Action + " " + entry.Details
 		for _, value := range forbidden {
 			if containsText(haystack, value) {
 				t.Fatalf("audit entry leaked %q: %s", value, haystack)

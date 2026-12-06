@@ -3,7 +3,6 @@ package banking
 import (
 	"context"
 	"errors"
-	"fmt"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -1236,7 +1235,8 @@ func TestNoAuditEntryContainsBankMessageTextOrAPin(t *testing.T) {
 		t.Fatalf("audit: %v", err)
 	}
 	for _, entry := range entries {
-		haystack := fmt.Sprintf("%s %s %s", entry.At, entry.Action, entry.Details)
+		// entry.At is left out: its nanoseconds are clock digits, not data.
+		haystack := entry.Action + " " + entry.Details
 		for _, forbidden := range []string{"246810", "1234567890", "BANKMESSAGE", "gesperrt"} {
 			if strings.Contains(haystack, forbidden) {
 				t.Fatalf("an audit entry leaked %q: %s", forbidden, haystack)
