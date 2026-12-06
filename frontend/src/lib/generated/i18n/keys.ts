@@ -987,6 +987,7 @@ export const keys = [
   'FinDeskImportCountRefusedDocuments',
   'FinDeskImportCountLeftBehindOrders',
   'FinDeskImportNothing',
+  'DeleteSelectionNet',
 ] as const;
 
 export type Key = (typeof keys)[number];

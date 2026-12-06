@@ -138,7 +138,7 @@
     top: 50%;
     transform: translateY(-50%);
     padding: 0 4px;
-    background: var(--color-surface);
+    background: var(--field-label-background, var(--color-surface));
     color: var(--color-muted-text);
     font-size: var(--type-body-size);
     font-weight: var(--type-body-weight);

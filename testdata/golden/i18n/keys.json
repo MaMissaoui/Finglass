@@ -1169,6 +1169,11 @@
     "de": "%d ausgewählte löschen",
     "fr": "Supprimer %d {1:sélectionnée|sélectionnées}"
   },
+  "DeleteSelectionNet": {
+    "en": "Net",
+    "de": "Saldo",
+    "fr": "Solde"
+  },
   "DeleteSyncedHint": {
     "en": "Deleted bookings are remembered, so a later import or bank sync won't add them again. To allow that, use “Allow deleted bookings again” in the account's menu on the Accounts screen. Linked receipts are kept and only unlinked.",
     "de": "Gelöschte Buchungen werden gemerkt, sodass ein späterer Import oder Bankabgleich sie nicht wieder hinzufügt. Über „Gelöschte Buchungen wieder zulassen“ im Menü des Kontos auf der Konten-Ansicht lassen Sie das wieder zu. Verknüpfte Belege bleiben erhalten und werden nur entknüpft.",

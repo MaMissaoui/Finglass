@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { TransactionsDTO } from '../../../lib/api';
-  import { Icon, SelectPill, TextButton } from '../../../lib/components';
+  import { Icon, OutlinedSelect, TextButton } from '../../../lib/components';
 
   let {
     dto,
@@ -60,8 +60,8 @@
       {/if}
 
       <div class="pill-row">
-        <SelectPill
-          labelPrefix={`${t('DetailCategory')}: `}
+        <OutlinedSelect
+          label={t('DetailCategory')}
           value={categoryValue}
           options={dto.categoryNames}
           onchosen={onCategory}
@@ -72,8 +72,8 @@
       </div>
 
       <div class="tax-row">
-        <SelectPill
-          labelPrefix={`${t('TaxMenu')}: `}
+        <OutlinedSelect
+          label={t('TaxMenu')}
           value={taxValue}
           options={dto.taxOptions}
           onchosen={onTax}
@@ -112,9 +112,9 @@
 
 <style>
   .scrim {
-    position: absolute;
+    position: fixed;
     inset: 0;
-    z-index: 45;
+    z-index: 90;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -186,6 +186,12 @@
     display: flex;
     align-items: center;
     gap: 8px;
+  }
+
+  .pill-row :global(.outlined-field),
+  .tax-row :global(.outlined-field) {
+    flex: 1;
+    min-width: 0;
   }
 
   .tax-tag {

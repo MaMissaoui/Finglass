@@ -544,7 +544,7 @@
         title={dto.multiDeleteTitle}
         range={dto.multiDeleteRange}
         totals={dto.multiDeleteTotals}
-        lines={dto.multiDeleteLines}
+        rows={dto.multiDeleteRows}
         more={dto.multiDeleteMore}
         {t}
         onConfirm={() => run(() => api.transactionsConfirmMultiDelete())}

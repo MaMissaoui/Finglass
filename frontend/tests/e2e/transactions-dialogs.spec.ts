@@ -215,6 +215,65 @@ test('the multi-delete dialog cancels and confirms', async ({ page }) => {
   await expectClean(watcher);
 });
 
+test('the multi-delete table aligns amounts and labels the net total', async ({ page }) => {
+  await goto(page, 'transactions-multi-delete-en', 1440, 720);
+  const dialog = page.getByTestId('multi-delete-dialog');
+  await expect(dialog).toBeVisible();
+
+  const amounts = dialog.locator('.bookings .amount');
+  await expect(amounts.first()).toBeVisible();
+  const rightEdges: number[] = [];
+  for (const amount of await amounts.all()) {
+    const box = await amount.boundingBox();
+    expect(box).not.toBeNull();
+    rightEdges.push((box as { x: number; width: number }).x + (box as { width: number }).width);
+  }
+  for (const edge of rightEdges) {
+    expect(Math.abs(edge - (rightEdges[0] as number))).toBeLessThanOrEqual(1);
+  }
+
+  const texts = await amounts.allInnerTexts();
+  expect(texts.some((text) => text.startsWith('+'))).toBe(true);
+  await expect(dialog.locator('.total-label')).toHaveText('Net');
+});
+
+test('the transaction detail category select is an outlined select', async ({ page }) => {
+  await goto(page, 'transactions-detail-en', 1440, 720);
+  const detail = page.getByTestId('transaction-detail');
+  const field = detail
+    .locator('.outlined-field')
+    .filter({ has: page.getByRole('button', { name: /^Category: / }) });
+  await expect(field).toHaveCount(1);
+  await expect(field.locator('label')).toHaveText('Category');
+  await expect(field.locator('label')).toBeVisible();
+});
+
+test('the add dialog select matches an outlined field input', async ({ page }) => {
+  await goto(page, 'transactions-add-en', 1440, 720);
+  const dialog = page.getByTestId('add-transaction-dialog');
+  const select = dialog
+    .locator('.outlined-field')
+    .filter({ has: page.getByRole('button', { name: /^Category: / }) });
+  const input = dialog
+    .locator('.outlined-field')
+    .filter({ has: page.locator('input') })
+    .first();
+
+  const selectField = await select.locator('.field').boundingBox();
+  const inputField = await input.locator('.field').boundingBox();
+  expect(selectField).not.toBeNull();
+  expect(inputField).not.toBeNull();
+  expect((selectField as { height: number }).height).toBe(
+    (inputField as { height: number }).height,
+  );
+
+  const trigger = await select.getByRole('button', { name: /^Category: / }).boundingBox();
+  const text = await input.locator('input').boundingBox();
+  expect(trigger).not.toBeNull();
+  expect(text).not.toBeNull();
+  expect((trigger as { height: number }).height).toBe((text as { height: number }).height);
+});
+
 test('the rule dialog validates and saves', async ({ page }) => {
   const watcher = await watch(page);
   await goto(page, 'transactions-rule-dialog-en', 1440, 720);

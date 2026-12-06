@@ -984,5 +984,6 @@
   "FinDeskImportCountMissingFiles": "%d {1:Dokument mit fehlender Datei|Dokumente mit fehlender Datei}",
   "FinDeskImportCountRefusedDocuments": "%d {1:Dokument konnte nicht kopiert werden|Dokumente konnten nicht kopiert werden}",
   "FinDeskImportCountLeftBehindOrders": "%d {1:Zahlungsauftrag blieb zurück|Zahlungsaufträge blieben zurück}",
-  "FinDeskImportNothing": "Nichts zu übernehmen"
+  "FinDeskImportNothing": "Nichts zu übernehmen",
+  "DeleteSelectionNet": "Saldo"
 }

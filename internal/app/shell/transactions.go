@@ -22,6 +22,18 @@ import (
 	"github.com/MaMissaoui/Finglass/internal/core/money"
 )
 
+// MultiDeleteRow is one booking line in the multi-delete confirmation.
+type MultiDeleteRow struct {
+	// Date is the booking's date, formatted for display.
+	Date string
+	// Description is the booking's partner or purpose.
+	Description string
+	// Amount is the booking's signed amount, formatted for display.
+	Amount string
+	// Income says whether the booking's amount is positive.
+	Income bool
+}
+
 // TransactionsDialogState is the Transactions page's dialog state.
 //
 // Every dialog the page opens itself lives here: the custom range, the amount
@@ -73,11 +85,11 @@ type TransactionsDialogState struct {
 	// MultiDeleteOpen says whether the multi-delete confirmation is open.
 	MultiDeleteOpen bool
 	// MultiDeleteTitle, MultiDeleteRange, MultiDeleteTotals and
-	// MultiDeleteLines are its heading and summary.
+	// MultiDeleteRows are its heading and summary.
 	MultiDeleteTitle  string
 	MultiDeleteRange  string
 	MultiDeleteTotals string
-	MultiDeleteLines  []string
+	MultiDeleteRows   []MultiDeleteRow
 	// MultiDeleteMore is the "... and N more" line.
 	MultiDeleteMore string
 }
@@ -195,7 +207,7 @@ func (s *Session) TransactionsToday() civil.Date {
 
 func (d TransactionsDialogState) clone() TransactionsDialogState {
 	cloned := d
-	cloned.MultiDeleteLines = append([]string(nil), d.MultiDeleteLines...)
+	cloned.MultiDeleteRows = append([]MultiDeleteRow(nil), d.MultiDeleteRows...)
 	return cloned
 }
 
@@ -1000,12 +1012,17 @@ func (s *Session) TransactionsOpenMultiDelete() {
 	for _, total := range state.SelectedTotals() {
 		totals = append(totals, format.Money(money.Money{Minor: total.Total, Currency: total.Currency}, language, true))
 	}
-	lines := make([]string, 0, 5)
+	rows := make([]MultiDeleteRow, 0, 5)
 	for index, booking := range bookings {
 		if index == 5 {
 			break
 		}
-		lines = append(lines, format.Date(booking.Date)+" "+banktext.DisplayDescription(booking)+" "+format.Money(booking.Amount, language, false))
+		rows = append(rows, MultiDeleteRow{
+			Date:        format.Date(booking.Date),
+			Description: banktext.DisplayDescription(booking),
+			Amount:      format.Money(booking.Amount, language, true),
+			Income:      booking.Amount.Minor > 0,
+		})
 	}
 	more := ""
 	if extra := len(bookings) - 5; extra > 0 {
@@ -1016,7 +1033,7 @@ func (s *Session) TransactionsOpenMultiDelete() {
 	s.transactionsDialog.MultiDeleteTitle = i18n.Format(language, i18n.DeleteTransactionsTitle, i18n.Int(int64(len(bookings))))
 	s.transactionsDialog.MultiDeleteRange = rangeText
 	s.transactionsDialog.MultiDeleteTotals = strings.Join(totals, " · ")
-	s.transactionsDialog.MultiDeleteLines = lines
+	s.transactionsDialog.MultiDeleteRows = rows
 	s.transactionsDialog.MultiDeleteMore = more
 	s.mu.Unlock()
 	s.notify(Change{Page: "transactions"})

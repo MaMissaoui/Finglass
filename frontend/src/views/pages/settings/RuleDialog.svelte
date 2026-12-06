@@ -2,8 +2,8 @@
   import {
     Checkbox,
     OutlinedField,
+    OutlinedSelect,
     PrimaryButton,
-    SelectPill,
     TextButton,
   } from '../../../lib/components';
 
@@ -103,8 +103,8 @@
     <OutlinedField label={labels.pattern} bind:value={patternText} oninput={patternChanged} />
 
     <div class="pill-row">
-      <SelectPill
-        labelPrefix={`${labels.category}: `}
+      <OutlinedSelect
+        label={labels.category}
         value={categoryValue}
         options={categories}
         onchosen={(index) => (category = index)}
@@ -112,8 +112,8 @@
     </div>
 
     <div class="pill-row">
-      <SelectPill
-        labelPrefix={`${labels.searchIn}: `}
+      <OutlinedSelect
+        label={labels.searchIn}
         value={fieldValue}
         options={fieldOptions}
         onchosen={(index) => {
@@ -124,8 +124,8 @@
     </div>
 
     <div class="pill-row">
-      <SelectPill
-        labelPrefix={`${labels.appliesTo}: `}
+      <OutlinedSelect
+        label={labels.appliesTo}
         value={directionValue}
         options={directionOptions}
         onchosen={(index) => (direction = index)}
@@ -133,8 +133,8 @@
     </div>
 
     <div class="pill-row">
-      <SelectPill
-        labelPrefix={`${labels.tax}: `}
+      <OutlinedSelect
+        label={labels.tax}
         value={taxValue}
         options={taxOptions}
         onchosen={(index) => (tax = index)}
@@ -163,7 +163,7 @@
   .scrim {
     position: fixed;
     inset: 0;
-    z-index: 100;
+    z-index: 90;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -196,6 +196,11 @@
   .pill-row {
     display: flex;
     align-items: flex-start;
+  }
+
+  .pill-row :global(.outlined-field) {
+    flex: 1;
+    min-width: 0;
   }
 
   .error {

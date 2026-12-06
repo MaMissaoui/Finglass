@@ -11,6 +11,7 @@ export { default as Icon } from './Icon.svelte';
 export { default as IconButton } from './IconButton.svelte';
 export { default as MessageBanner } from './MessageBanner.svelte';
 export { default as OutlinedField } from './OutlinedField.svelte';
+export { default as OutlinedSelect } from './OutlinedSelect.svelte';
 export { default as PeriodNavigator } from './PeriodNavigator.svelte';
 export { default as PrimaryButton } from './PrimaryButton.svelte';
 export { default as SearchField } from './SearchField.svelte';

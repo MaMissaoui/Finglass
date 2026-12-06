@@ -648,6 +648,28 @@ func TestTransactionsServiceDeleteMultiDeleteAndBatch(t *testing.T) {
 	}, func(dto TransactionsDTO) bool {
 		return dto.MultiDeleteOpen && dto.MultiDeleteTitle != "" && dto.MultiDeleteRange != ""
 	})
+	if len(dto.MultiDeleteRows) == 0 {
+		t.Fatalf("multi delete rows are empty: %+v", dto)
+	}
+	seenIncome := false
+	seenExpense := false
+	for _, row := range dto.MultiDeleteRows {
+		if row.Date == "" || row.Description == "" || row.Amount == "" {
+			t.Fatalf("multi delete row is incomplete: %+v", row)
+		}
+		if row.Income != strings.HasPrefix(row.Amount, "+") {
+			t.Fatalf("multi delete row income flag does not match its amount: %+v", row)
+		}
+		switch row.Amount {
+		case "+€20.00":
+			seenIncome = true
+		case "-€5.00":
+			seenExpense = true
+		}
+	}
+	if !seenIncome || !seenExpense {
+		t.Fatalf("multi delete rows are not signed: %+v", dto.MultiDeleteRows)
+	}
 	fixture.action(t, "the cancelled multi delete", func() (TransactionsDTO, error) {
 		return fixture.service.CancelMultiDelete()
 	}, func(dto TransactionsDTO) bool {

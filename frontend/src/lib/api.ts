@@ -32,6 +32,7 @@ export type {
   ConnectionTestDTO,
   PromptDTO,
   TransactionsDTO,
+  MultiDeleteRowDTO,
   TransactionRowDTO,
   ReapplyGroupRowDTO,
   ImportCSVFieldDTO,

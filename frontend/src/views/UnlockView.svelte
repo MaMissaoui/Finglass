@@ -284,6 +284,7 @@
     padding: var(--space-xl);
     background: var(--color-background);
     overflow-y: auto;
+    --field-label-background: var(--color-background);
   }
 
   .panel {

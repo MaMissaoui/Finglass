@@ -988,4 +988,5 @@ var deTexts = [NumKeys]string{ // #nosec G101 -- UI labels such as "PIN" or "Pas
 	ConfirmTan:                          "TAN bestätigen",
 	UseSelection:                        "Auswahl verwenden",
 	ContinueAction:                      "Weiter",
+	DeleteSelectionNet:                  "Saldo",
 }

@@ -452,6 +452,30 @@ test('tax keywords are saved and reset to the defaults', async ({ page }) => {
   await expect(field).toHaveValue(/Spende/);
 });
 
+test('the profile delete scrim dims the whole window and stays above the sidebar', async ({
+  page,
+}) => {
+  await goto(page, 'settings-profile-delete-en', 1100, 720);
+  const scrim = page.getByTestId('profile-delete-dialog');
+  await expect(scrim).toBeVisible();
+  expect(await scrim.boundingBox()).toEqual({ x: 0, y: 0, width: 1100, height: 720 });
+
+  const sidebar = await page.getByTestId('sidebar').boundingBox();
+  expect(sidebar).not.toBeNull();
+  const hitScrim = await page.evaluate(
+    ({ x, y }) => {
+      const element = document.elementFromPoint(x, y);
+      const dimmer = document.querySelector('[data-testid="profile-delete-dialog"]');
+      return Boolean(element && dimmer && (element === dimmer || dimmer.contains(element)));
+    },
+    {
+      x: (sidebar as { x: number; width: number }).x + (sidebar as { width: number }).width / 2,
+      y: (sidebar as { y: number; height: number }).y + (sidebar as { height: number }).height / 2,
+    },
+  );
+  expect(hitScrim).toBe(true);
+});
+
 test('the page pulls its state on mount', async ({ page }) => {
   await goto(page, 'settings');
   const calls = await page.evaluate(() => {

@@ -984,5 +984,6 @@
   "FinDeskImportCountMissingFiles": "%d {1:document avec un fichier manquant|documents avec un fichier manquant}",
   "FinDeskImportCountRefusedDocuments": "%d {1:document n'a pas pu être copié|documents n'ont pas pu être copiés}",
   "FinDeskImportCountLeftBehindOrders": "%d {1:ordre de paiement laissé de côté|ordres de paiement laissés de côté}",
-  "FinDeskImportNothing": "Rien à importer"
+  "FinDeskImportNothing": "Rien à importer",
+  "DeleteSelectionNet": "Solde"
 }

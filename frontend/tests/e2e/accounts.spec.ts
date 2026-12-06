@@ -492,6 +492,37 @@ test('tall dialogs keep their buttons in view at 1100×720', async ({ page }) =>
   }
 });
 
+test('the account detail scrim dims the whole window and stays above the sidebar', async ({
+  page,
+}) => {
+  await goto(page, 'accounts-detail', 1100, 720);
+  const scrim = page.getByTestId('account-detail');
+  await expect(scrim).toBeVisible();
+
+  const scrimBox = await boxOf(scrim);
+  expect(scrimBox).toEqual({ x: 0, y: 0, width: 1100, height: 720 });
+
+  const sidebar = await boxOf(page.getByTestId('sidebar'));
+  const hitScrim = await page.evaluate(
+    ({ x, y }) => {
+      const element = document.elementFromPoint(x, y);
+      const dimmer = document.querySelector('[data-testid="account-detail"]');
+      return Boolean(element && dimmer && (element === dimmer || dimmer.contains(element)));
+    },
+    { x: sidebar.x + sidebar.width / 2, y: sidebar.y + sidebar.height / 2 },
+  );
+  expect(hitScrim).toBe(true);
+});
+
+test('the account detail actions sit on the dialog’s right edge', async ({ page }) => {
+  await goto(page, 'accounts-detail', 1100, 720);
+  const dialog = page.getByTestId('account-detail').locator('dialog');
+  const close = dialog.getByRole('button', { name: 'Close', exact: true });
+  const dialogBox = await boxOf(dialog);
+  const closeBox = await boxOf(close);
+  expect(dialogBox.x + dialogBox.width - (closeBox.x + closeBox.width)).toBeLessThanOrEqual(32);
+});
+
 test('the detail view selects a window and closes', async ({ page }) => {
   const watcher = await watch(page);
   await goto(page, 'accounts-detail');

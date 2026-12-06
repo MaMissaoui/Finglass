@@ -2121,6 +2121,42 @@ export class LastTraceDTO {
 }
 
 /**
+ * MultiDeleteRowDTO is one booking line of the multi-delete confirmation.
+ */
+export class MultiDeleteRowDTO {
+    "date": string;
+    "description": string;
+    "amount": string;
+    "income": boolean;
+
+    /** Creates a new MultiDeleteRowDTO instance. */
+    constructor($$source: Partial<MultiDeleteRowDTO> = {}) {
+        if (!("date" in $$source)) {
+            this["date"] = "";
+        }
+        if (!("description" in $$source)) {
+            this["description"] = "";
+        }
+        if (!("amount" in $$source)) {
+            this["amount"] = "";
+        }
+        if (!("income" in $$source)) {
+            this["income"] = false;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new MultiDeleteRowDTO instance from a string or object.
+     */
+    static createFrom($$source: any = {}): MultiDeleteRowDTO {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new MultiDeleteRowDTO($$parsedSource as Partial<MultiDeleteRowDTO>);
+    }
+}
+
+/**
  * ProfileDTO is one entry of the top bar's profile menu.
  */
 export class ProfileDTO {
@@ -3972,7 +4008,7 @@ export class TransactionsDTO {
     "multiDeleteTitle": string;
     "multiDeleteRange": string;
     "multiDeleteTotals": string;
-    "multiDeleteLines": string[];
+    "multiDeleteRows": MultiDeleteRowDTO[];
     "multiDeleteMore": string;
     "importOpen": boolean;
     "importTitle": string;
@@ -4310,8 +4346,8 @@ export class TransactionsDTO {
         if (!("multiDeleteTotals" in $$source)) {
             this["multiDeleteTotals"] = "";
         }
-        if (!("multiDeleteLines" in $$source)) {
-            this["multiDeleteLines"] = [];
+        if (!("multiDeleteRows" in $$source)) {
+            this["multiDeleteRows"] = [];
         }
         if (!("multiDeleteMore" in $$source)) {
             this["multiDeleteMore"] = "";
@@ -4384,9 +4420,9 @@ export class TransactionsDTO {
         const $$createField53_0 = $$createType17;
         const $$createField78_0 = $$createType76;
         const $$createField95_0 = $$createType17;
-        const $$createField106_0 = $$createType17;
-        const $$createField111_0 = $$createType78;
-        const $$createField112_0 = $$createType80;
+        const $$createField106_0 = $$createType78;
+        const $$createField111_0 = $$createType80;
+        const $$createField112_0 = $$createType82;
         const $$createField114_0 = $$createType17;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("incomeAmounts" in $$parsedSource) {
@@ -4434,8 +4470,8 @@ export class TransactionsDTO {
         if ("ruleCategories" in $$parsedSource) {
             $$parsedSource["ruleCategories"] = $$createField95_0($$parsedSource["ruleCategories"]);
         }
-        if ("multiDeleteLines" in $$parsedSource) {
-            $$parsedSource["multiDeleteLines"] = $$createField106_0($$parsedSource["multiDeleteLines"]);
+        if ("multiDeleteRows" in $$parsedSource) {
+            $$parsedSource["multiDeleteRows"] = $$createField106_0($$parsedSource["multiDeleteRows"]);
         }
         if ("importFiles" in $$parsedSource) {
             $$parsedSource["importFiles"] = $$createField111_0($$parsedSource["importFiles"]);
@@ -4528,7 +4564,9 @@ const $$createType73 = TransactionRowDTO.createFrom;
 const $$createType74 = $Create.Array($$createType73);
 const $$createType75 = ReapplyGroupRowDTO.createFrom;
 const $$createType76 = $Create.Array($$createType75);
-const $$createType77 = ImportFileRowDTO.createFrom;
+const $$createType77 = MultiDeleteRowDTO.createFrom;
 const $$createType78 = $Create.Array($$createType77);
-const $$createType79 = ImportCSVFieldDTO.createFrom;
+const $$createType79 = ImportFileRowDTO.createFrom;
 const $$createType80 = $Create.Array($$createType79);
+const $$createType81 = ImportCSVFieldDTO.createFrom;
+const $$createType82 = $Create.Array($$createType81);

@@ -1,5 +1,10 @@
 <script lang="ts">
-  import { OutlinedField, PrimaryButton, SelectPill, TextButton } from '../../../lib/components';
+  import {
+    OutlinedField,
+    OutlinedSelect,
+    PrimaryButton,
+    TextButton,
+  } from '../../../lib/components';
 
   let {
     pattern,
@@ -32,8 +37,8 @@
     <h2>{t('AddRule')}</h2>
     <OutlinedField label={t('PatternExample')} bind:value={patternText} />
     <div class="row">
-      <SelectPill
-        labelPrefix={`${t('ColCategory')}: `}
+      <OutlinedSelect
+        label={t('ColCategory')}
         value={categoryValue}
         options={categories}
         onchosen={(index) => (selected = index)}
@@ -51,9 +56,9 @@
 
 <style>
   .scrim {
-    position: absolute;
+    position: fixed;
     inset: 0;
-    z-index: 60;
+    z-index: 90;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -85,6 +90,11 @@
     display: flex;
     align-items: center;
     gap: 8px;
+  }
+
+  .row :global(.outlined-field) {
+    flex: 1;
+    min-width: 0;
   }
 
   .error {
