@@ -360,8 +360,8 @@ func TestSingularRulesMatchFinDesk(t *testing.T) {
 }
 
 func TestNumKeys(t *testing.T) {
-	if NumKeys != 967 {
-		t.Errorf("NumKeys = %d, want 967", NumKeys)
+	if NumKeys != 971 {
+		t.Errorf("NumKeys = %d, want 971", NumKeys)
 	}
 	if len(All()) != NumKeys {
 		t.Errorf("len(All()) = %d, want %d", len(All()), NumKeys)

@@ -155,16 +155,16 @@ async function startSync(page: Page): Promise<void> {
   await expect(prompt(page)).toBeVisible();
 }
 
-async function answerPin(page: Page, pin: string): Promise<void> {
+async function answerPin(page: Page, pin: string, button = 'Send PIN'): Promise<void> {
   const dialog = prompt(page);
   await dialog.getByRole('textbox', { name: 'PIN', exact: true }).fill(pin);
-  await dialog.getByRole('button', { name: 'OK', exact: true }).click();
+  await dialog.getByRole('button', { name: button, exact: true }).click();
 }
 
 async function answerProductID(page: Page, productID: string): Promise<void> {
   const dialog = prompt(page);
   await dialog.getByRole('textbox', { name: 'Product id', exact: true }).fill(productID);
-  await dialog.getByRole('button', { name: 'OK', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Continue', exact: true }).click();
 }
 
 async function openTestConnection(page: Page): Promise<void> {
@@ -198,16 +198,16 @@ async function runConnectionTest(
   await expect(connectionPanel(page)).toBeVisible();
 }
 
-async function answerChoice(page: Page, label: string): Promise<void> {
+async function answerChoice(page: Page, label: string, button = 'Use selection'): Promise<void> {
   const dialog = prompt(page);
-  await dialog.getByRole('option', { name: label, exact: true }).click();
-  await dialog.getByRole('button', { name: 'OK', exact: true }).click();
+  await dialog.getByRole('radio', { name: label, exact: true }).click();
+  await dialog.getByRole('button', { name: button, exact: true }).click();
 }
 
-async function answerTan(page: Page, tan: string): Promise<void> {
+async function answerTan(page: Page, tan: string, button = 'Confirm TAN'): Promise<void> {
   const dialog = prompt(page);
   await dialog.getByRole('textbox', { name: 'TAN', exact: true }).fill(tan);
-  await dialog.getByRole('button', { name: 'OK', exact: true }).click();
+  await dialog.getByRole('button', { name: button, exact: true }).click();
 }
 
 async function answerDecoupled(page: Page): Promise<void> {
@@ -382,6 +382,45 @@ test('the banking reference screenshots', async ({ page }) => {
   await shot(page, 'accounts-decoupled-en');
 });
 
+test('each banking prompt names its action', async ({ page }) => {
+  await goto(page, 'accounts-pin');
+  const sendPin = prompt(page).getByRole('button', { name: 'Send PIN', exact: true });
+  await expect(sendPin).toBeVisible();
+  await expect(sendPin).toBeDisabled();
+
+  await goto(page, 'accounts-tan-text');
+  const confirmTan = prompt(page).getByRole('button', { name: 'Confirm TAN', exact: true });
+  await expect(confirmTan).toBeVisible();
+  await expect(confirmTan).toBeDisabled();
+
+  await goto(page, 'accounts');
+  await openTestConnection(page);
+  await expect(prompt(page).getByRole('button', { name: 'Continue', exact: true })).toBeVisible();
+});
+
+test('the TAN procedure prompt is a radio group', async ({ page }) => {
+  await goto(page, 'accounts-tan-method');
+  const dialog = prompt(page);
+  const group = dialog.getByRole('radiogroup', { name: 'Choose TAN procedure', exact: true });
+  await expect(group).toBeVisible();
+
+  const choices = group.getByRole('radio');
+  await expect(choices).toHaveCount(2);
+  const use = dialog.getByRole('button', { name: 'Use selection', exact: true });
+  await expect(use).toBeDisabled();
+  await expect(choices.nth(0)).toHaveAttribute('aria-checked', 'false');
+  await expect(choices.nth(1)).toHaveAttribute('aria-checked', 'false');
+
+  await choices.nth(0).click();
+  await expect(choices.nth(0)).toHaveAttribute('aria-checked', 'true');
+  await expect(choices.nth(1)).toHaveAttribute('aria-checked', 'false');
+  await expect(use).toBeEnabled();
+
+  await choices.nth(0).press('ArrowDown');
+  await expect(choices.nth(0)).toHaveAttribute('aria-checked', 'false');
+  await expect(choices.nth(1)).toHaveAttribute('aria-checked', 'true');
+});
+
 test('the page pulls the banking state and prompt on mount', async ({ page }) => {
   await goto(page, 'accounts-no-sync');
   await expect(page.getByText("Online sync isn't available in Finglass yet.")).toBeVisible();
@@ -459,12 +498,18 @@ test('Sync all keeps one trace per bank and shows one summary line per bank', as
     {
       scenario: 'accounts-sync-all-two-banks-en',
       syncAll: 'Sync all',
+      pin: 'Send PIN',
+      procedure: 'Use selection',
+      tan: 'Confirm TAN',
       save: 'Save redacted trace…',
       confirmed: 'I confirmed it',
     },
     {
       scenario: 'accounts-sync-all-two-banks-de',
       syncAll: 'Alle synchronisieren',
+      pin: 'PIN senden',
+      procedure: 'Auswahl verwenden',
+      tan: 'TAN bestätigen',
       save: 'Verschleierten Verlauf speichern…',
       confirmed: 'Ich habe bestätigt',
     },
@@ -475,10 +520,10 @@ test('Sync all keeps one trace per bank and shows one summary line per bank', as
 
     for (let bank = 0; bank < 2; bank += 1) {
       await expect(prompt(page).getByRole('textbox', { name: 'PIN', exact: true })).toBeVisible();
-      await answerPin(page, 'S3cret-PIN-9931');
-      await answerChoice(page, 'chipTAN optisch');
-      await answerChoice(page, 'Mein Smartphone');
-      await answerTan(page, '7F3K-TAN-8812');
+      await answerPin(page, 'S3cret-PIN-9931', testCase.pin);
+      await answerChoice(page, 'chipTAN optisch', testCase.procedure);
+      await answerChoice(page, 'Mein Smartphone', testCase.procedure);
+      await answerTan(page, '7F3K-TAN-8812', testCase.tan);
       await prompt(page).getByRole('button', { name: testCase.confirmed }).click();
     }
 
@@ -509,7 +554,7 @@ test('the connection test walks product id and PIN then saves the trace', async 
   await expect(productIDField).toHaveAttribute('type', 'password');
   await expect(productIDField).toHaveAttribute('autocomplete', 'off');
   await productIDField.fill('INVENTED-PRODUCT-ID');
-  await prompt(page).getByRole('button', { name: 'OK', exact: true }).click();
+  await prompt(page).getByRole('button', { name: 'Continue', exact: true }).click();
 
   await expect(
     prompt(page).getByRole('heading', { name: 'PIN for Sparkasse', exact: true }),
@@ -519,7 +564,7 @@ test('the connection test walks product id and PIN then saves the trace', async 
   const pinField = prompt(page).getByRole('textbox', { name: 'PIN', exact: true });
   await expect(pinField).toHaveAttribute('type', 'password');
   await pinField.fill('INVENTED-PIN-2468');
-  await prompt(page).getByRole('button', { name: 'OK', exact: true }).click();
+  await prompt(page).getByRole('button', { name: 'Send PIN', exact: true }).click();
 
   await expect(prompt(page)).toHaveCount(0);
   const panel = connectionPanel(page);

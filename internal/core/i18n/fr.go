@@ -130,7 +130,7 @@ var frTexts = [NumKeys]string{ // #nosec G101 -- UI labels such as "PIN" or "Pas
 	FetchHistoryHint:                    "Les opérations déjà importées sont ignorées. Les banques limitent la profondeur de l'historique et demandent souvent un TAN au-delà de 90 jours.",
 	Fetch:                               "Récupérer",
 	Reset:                               "Réinitialiser",
-	ClearHistoryStart:                   "Effacer le début de l'historique",
+	ClearHistoryStart:                   "Supprimer la date de début",
 	NextSyncFrom:                        "prochaine récupération depuis %s",
 	ConnectionSettings:                  "Paramètres de connexion",
 	RenameConnection:                    "Renommer",
@@ -969,4 +969,8 @@ var frTexts = [NumKeys]string{ // #nosec G101 -- UI labels such as "PIN" or "Pas
 	ErrorBankListMissingColumn:          "La liste des banques n'a pas de colonne %s.",
 	TransactionsFilters:                 "Filtres",
 	TransactionsFiltersActive:           "Filtres (%d)",
+	SendPin:                             "Envoyer le code PIN",
+	ConfirmTan:                          "Confirmer le TAN",
+	UseSelection:                        "Utiliser la sélection",
+	ContinueAction:                      "Continuer",
 }

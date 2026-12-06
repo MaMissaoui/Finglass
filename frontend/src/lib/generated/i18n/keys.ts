@@ -968,6 +968,10 @@ export const keys = [
   'ErrorBankListMissingColumn',
   'TransactionsFilters',
   'TransactionsFiltersActive',
+  'SendPin',
+  'ConfirmTan',
+  'UseSelection',
+  'ContinueAction',
 ] as const;
 
 export type Key = (typeof keys)[number];

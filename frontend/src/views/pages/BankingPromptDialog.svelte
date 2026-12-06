@@ -35,6 +35,7 @@
   let productID = $state('');
   let remember = $state(false);
   let selected = $state(-1);
+  let choiceGroup: HTMLDivElement | undefined = $state();
 
   function clearSecrets(): void {
     pin = '';
@@ -107,6 +108,30 @@
     await onAnswerChoice(prompt.id, choice.id);
   }
 
+  function moveChoice(index: number, step: number): void {
+    const count = prompt.choices.length;
+    if (count === 0) {
+      return;
+    }
+    const next = (index + step + count) % count;
+    selected = next;
+    choiceGroup?.querySelectorAll<HTMLButtonElement>('[role="radio"]')[next]?.focus();
+  }
+
+  function choiceKeydown(event: KeyboardEvent, index: number): void {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      moveChoice(index, 1);
+    } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
+      event.preventDefault();
+      moveChoice(index, -1);
+    } else if (event.key === 'Enter') {
+      event.preventDefault();
+      selected = index;
+      void submitChoice();
+    }
+  }
+
   async function cancelChoice(): Promise<void> {
     selected = -1;
     await onCancelChoice(prompt.id);
@@ -140,7 +165,7 @@
       <div class="actions dialog-actions">
         <TextButton text={t('Cancel')} onclick={() => void cancelProductID()} />
         <PrimaryButton
-          text={t('Ok')}
+          text={t('ContinueAction')}
           enabled={productID !== ''}
           onclick={() => void submitProductID()}
         />
@@ -164,27 +189,34 @@
 
       <div class="actions dialog-actions">
         <TextButton text={t('Cancel')} onclick={() => void cancelPin()} />
-        <PrimaryButton text={t('Ok')} enabled={pin !== ''} onclick={() => void submitPin()} />
+        <PrimaryButton text={t('SendPin')} enabled={pin !== ''} onclick={() => void submitPin()} />
       </div>
     {:else if prompt.kind === 'choice'}
-      <div class="choices" role="listbox" aria-label={prompt.title}>
+      <div class="choices" role="radiogroup" aria-label={prompt.title} bind:this={choiceGroup}>
         {#each prompt.choices as choice, index (choice.id)}
           <button
             type="button"
-            role="option"
+            role="radio"
             class="choice"
             class:selected={selected === index}
-            aria-selected={selected === index}
+            aria-checked={selected === index}
+            tabindex={selected === index || (selected < 0 && index === 0) ? 0 : -1}
             onclick={() => (selected = index)}
+            onkeydown={(event) => choiceKeydown(event, index)}
           >
-            {choice.label}
+            <span class="radio" class:checked={selected === index} aria-hidden="true"></span>
+            <span class="choice-label">{choice.label}</span>
           </button>
         {/each}
       </div>
 
       <div class="actions dialog-actions">
         <TextButton text={t('Cancel')} onclick={() => void cancelChoice()} />
-        <PrimaryButton text={t('Ok')} enabled={selected >= 0} onclick={() => void submitChoice()} />
+        <PrimaryButton
+          text={t('UseSelection')}
+          enabled={selected >= 0}
+          onclick={() => void submitChoice()}
+        />
       </div>
     {:else if prompt.kind === 'tan'}
       <div class="fields">
@@ -208,7 +240,11 @@
 
       <div class="actions dialog-actions">
         <TextButton text={t('Cancel')} onclick={() => void cancelTan()} />
-        <PrimaryButton text={t('Ok')} enabled={tan !== ''} onclick={() => void submitTan()} />
+        <PrimaryButton
+          text={t('ConfirmTan')}
+          enabled={tan !== ''}
+          onclick={() => void submitTan()}
+        />
       </div>
     {:else if prompt.kind === 'decoupled'}
       <div class="actions dialog-actions">
@@ -303,10 +339,11 @@
   .choice {
     display: flex;
     align-items: center;
+    gap: 10px;
     width: 100%;
     min-height: 34px;
     padding: 4px 10px;
-    border: 0;
+    border: 1px solid transparent;
     border-radius: var(--radius-small);
     background: transparent;
     color: var(--color-text);
@@ -322,6 +359,7 @@
   }
 
   .choice.selected {
+    border-color: var(--color-primary);
     background: var(--color-selected);
     color: var(--color-on-selected);
   }
@@ -329,6 +367,36 @@
   .choice:focus-visible {
     outline: 2px solid var(--color-primary);
     outline-offset: -2px;
+  }
+
+  .radio {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--color-control-border);
+    border-radius: 50%;
+    background: transparent;
+  }
+
+  .choice.selected .radio {
+    border-color: var(--color-primary);
+  }
+
+  .radio.checked::after {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-primary);
+    content: '';
+  }
+
+  .choice-label {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   .challenge {
