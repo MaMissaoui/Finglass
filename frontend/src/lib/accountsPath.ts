@@ -23,7 +23,10 @@ export interface BalancePathGeometry {
 }
 
 /** Builds the SVG path FinDesk's detail chart uses for one balance history. */
-export function balancePathGeometry(points: readonly BalancePoint[]): BalancePathGeometry {
+export function balancePathGeometry(
+  points: readonly BalancePoint[],
+  minorExponent = 2,
+): BalancePathGeometry {
   const first = points[0];
   if (first === undefined) {
     return { path: '', lowMinor: 0, highMinor: 0, endX: 0, endY: 0 };
@@ -42,6 +45,17 @@ export function balancePathGeometry(points: readonly BalancePoint[]): BalancePat
     if (point.minor > high) {
       high = point.minor;
     }
+  }
+
+  if (high === low) {
+    // A flat series sits in the middle of the chart; pad the domain so the
+    // axis labels describe the same range the line is drawn in, exactly as
+    // the Go service does (one currency unit, or a tenth of the value).
+    const unit = 10 ** minorExponent;
+    const absolute = Math.abs(high);
+    const padding = Math.max(unit, Math.trunc(absolute / 10));
+    low = high - padding;
+    high = high + padding;
   }
 
   const span = high - low;

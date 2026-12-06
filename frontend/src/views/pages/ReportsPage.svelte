@@ -542,6 +542,7 @@
               accent={dto.taxReceiptsMissing ? 'caution' : 'muted'}
               tone={dto.taxReceiptsMissing ? 'text' : 'success'}
               interactive={dto.taxReceiptsMissing}
+              wrap
               {compact}
               onclick={() => setMissingOnly(true)}
             />
@@ -673,7 +674,7 @@
     display: flex;
     flex: none;
     width: clamp(253px, calc(28px + 25vw), 380px);
-    min-width: 0;
+    min-width: max-content;
   }
 
   .mode :global(.segmented) {

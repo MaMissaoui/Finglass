@@ -129,6 +129,7 @@ function money(
   const formatted = new Intl.NumberFormat(localeOf(language), {
     style: 'currency',
     currency,
+    currencyDisplay: 'narrowSymbol',
     minimumFractionDigits: fractionDigits,
     maximumFractionDigits: fractionDigits,
   })

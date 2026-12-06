@@ -1019,12 +1019,12 @@
   }
 
   .account-subtitle {
-    overflow: hidden;
     color: var(--color-muted-text);
     font-size: var(--type-body-small-size);
     font-weight: var(--type-body-small-weight);
-    white-space: nowrap;
-    text-overflow: ellipsis;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    white-space: normal;
   }
 
   .badge-column {

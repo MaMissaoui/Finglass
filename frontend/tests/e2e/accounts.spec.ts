@@ -309,6 +309,20 @@ test('further currencies keep their sign and colour', async ({ page }) => {
   await expect(negative).toHaveCSS('color', alert);
 });
 
+test('the account subtitle keeps its date at 800 px in French', async ({ page }) => {
+  await goto(page, 'accounts-de-light', 800, 560);
+  await page.getByTestId('language-button').click();
+  await page.getByRole('menuitemradio', { name: 'Français' }).click();
+
+  const subtitle = page.getByTestId('account-row-1').locator('.account-subtitle');
+  await expect(subtitle).toContainText('Dernière récupération 12.11.2026');
+  const sizes = await subtitle.evaluate((element) => ({
+    scroll: element.scrollWidth,
+    client: element.clientWidth,
+  }));
+  expect(sizes.scroll).toBeLessThanOrEqual(sizes.client);
+});
+
 test('the Accounts header figures and actions do not overlap at 800 px', async ({ page }) => {
   const cases = [
     {
@@ -608,6 +622,42 @@ test('the detail view selects a window and closes', async ({ page }) => {
   await expect(flat).not.toBeVisible();
 
   await expectClean(watcher);
+});
+
+test('the account detail end label clears the chart line', async ({ page }) => {
+  await goto(page, 'accounts-detail', 1100, 720);
+  const detail = page.getByTestId('account-detail');
+  await expect(detail).toBeVisible();
+  await expect(detail.locator('svg.plot text.end-label')).toBeVisible();
+
+  const result = await detail.evaluate((root) => {
+    const path = root.querySelector<SVGPathElement>('svg.plot path.line');
+    const label = root.querySelector<SVGTextElement>('svg.plot text.end-label');
+    if (path === null || label === null) {
+      throw new Error('the detail chart is missing');
+    }
+    const box = label.getBBox();
+    const length = path.getTotalLength();
+    const samples = 400;
+    const hits: { index: number; x: number; y: number }[] = [];
+    for (let index = 0; index < samples; index += 1) {
+      const point = path.getPointAtLength((index / (samples - 1)) * length);
+      if (
+        point.x >= box.x &&
+        point.x <= box.x + box.width &&
+        point.y >= box.y &&
+        point.y <= box.y + box.height
+      ) {
+        hits.push({ index, x: point.x, y: point.y });
+      }
+    }
+    return {
+      hits,
+      box: { x: box.x, y: box.y, width: box.width, height: box.height },
+    };
+  });
+
+  expect(result.hits, JSON.stringify(result)).toEqual([]);
 });
 
 test('the account panel filters, selects and manages groups', async ({ page }) => {

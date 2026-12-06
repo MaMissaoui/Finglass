@@ -845,6 +845,22 @@ test('a BLZ error is shown below the BLZ field, not the bank name', async ({ pag
   await expect(nameField.getByText('BLZ must be 8 digits')).toHaveCount(0);
 });
 
+test('an online-only field error stays hidden while Offline is selected', async ({ page }) => {
+  await goto(page, 'accounts-add-online-bank');
+  const dialog = page.getByTestId('accounts-dialog');
+
+  // The scenario carries a BLZ error, but Offline has no BLZ field.
+  await expect(dialog.getByRole('alert')).toHaveCount(0);
+  await expect(dialog.getByText('BLZ must be 8 digits')).toHaveCount(0);
+
+  await page.getByRole('radio', { name: 'Online banking (FinTS)' }).click();
+  const blz = dialog.getByLabel('BLZ (8 digits)');
+  await expect(blz).toHaveAttribute('aria-invalid', 'true');
+  const alerts = dialog.getByRole('alert');
+  await expect(alerts).toHaveCount(1);
+  await expect(alerts).toHaveText('BLZ must be 8 digits');
+});
+
 test('the add-online-bank dialog fills an empty server address and keeps a typed one', async ({
   page,
 }) => {

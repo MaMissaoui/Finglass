@@ -4,6 +4,7 @@
     AccountDetailRowDTO,
   } from '../../../bindings/github.com/MaMissaoui/Finglass/internal/bind/models';
   import { BankBadge, SegmentedButton, TextButton } from '../../lib/components';
+  import { endLabelPlacement, parseChartPoints } from '../../lib/charts/endLabel';
 
   let {
     accounts,
@@ -45,8 +46,27 @@
   const dotX = $derived(Math.min(Math.max(accounts.detailEndX, 6), 694));
   const dotY = $derived(Math.min(Math.max(accounts.detailEndY, 6), 194));
   const labelX = $derived(Math.min(694, dotX + 6));
-  const endLabelAbove = $derived(accounts.detailEndY > 100);
-  const labelY = $derived(endLabelAbove ? Math.max(14, dotY - 8) : Math.min(194, dotY + 20));
+  const chartPoints = $derived(parseChartPoints(accounts.detailPath));
+  const labelWidth = $derived(Math.max(40, accounts.detailEndLabel.length * 7.5));
+  const labelAscent = 14;
+  const labelDescent = 4;
+  const aboveY = $derived(Math.max(14, dotY - 8));
+  const belowY = $derived(Math.min(194, dotY + 20));
+  const labelPlacement = $derived(
+    endLabelPlacement(chartPoints, dotX, dotY, {
+      width: labelWidth,
+      height: labelAscent + labelDescent,
+      aboveGap: dotY - (aboveY + labelDescent),
+      belowGap: belowY - labelAscent - dotY,
+      aboveLimit: dotY - 14 - labelDescent,
+      belowLimit: 194 - labelAscent - dotY,
+    }),
+  );
+  const labelY = $derived(
+    labelPlacement.side === 'above'
+      ? dotY - labelPlacement.offset - labelDescent
+      : dotY + labelPlacement.offset + labelAscent,
+  );
 
   function toneClass(tone: string): string {
     if (tone === 'negative') {

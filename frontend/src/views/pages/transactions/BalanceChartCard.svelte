@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Icon } from '../../../lib/components';
+  import { endLabelPlacement, parseChartPoints } from '../../../lib/charts/endLabel';
 
   let {
     dto,
@@ -26,7 +27,24 @@
 
   const dotLeft = $derived(`${Math.min(99, Math.max(1, (dto.chartEndX / 700) * 100))}%`);
   const dotTop = $derived(`${Math.min(97, Math.max(3, (dto.chartEndY / 200) * 100))}%`);
-  const endLabelAbove = $derived(dto.chartEndY > 100);
+  const chartPoints = $derived(parseChartPoints(dto.chartLine));
+  const labelWidth = $derived(Math.max(90, dto.chartEndLabel.length * 12 + 20));
+  const labelHeight = 18;
+  const labelPlacement = $derived(
+    endLabelPlacement(chartPoints, dto.chartEndX, dto.chartEndY, {
+      width: labelWidth,
+      height: labelHeight,
+      aboveGap: 6,
+      belowGap: 6,
+      aboveLimit: dto.chartEndY - labelHeight,
+      belowLimit: 200 - labelHeight - dto.chartEndY,
+    }),
+  );
+  const labelAbove = $derived(labelPlacement.side === 'above');
+  const labelEdgeY = $derived(
+    labelAbove ? dto.chartEndY - labelPlacement.offset : dto.chartEndY + labelPlacement.offset,
+  );
+  const labelTop = $derived(`${(labelEdgeY / 200) * 100}%`);
 </script>
 
 <div class="chart-card" class:collapsed={dto.chartCollapsed} data-testid="balance-chart">
@@ -60,8 +78,8 @@
         <span class="end-dot" style:left={dotLeft} style:top={dotTop}></span>
         <span
           class="end-label"
-          class:above={endLabelAbove}
-          style:top={dotTop}
+          class:above={labelAbove}
+          style:top={labelTop}
           data-testid="balance-chart-end-label"
         >
           {dto.chartEndLabel}
@@ -224,12 +242,11 @@
     font-weight: var(--type-label-weight);
     line-height: 1.2;
     white-space: nowrap;
-    transform: translateY(6px);
     pointer-events: none;
   }
 
   .end-label.above {
-    transform: translateY(calc(-100% - 6px));
+    transform: translateY(-100%);
   }
 
   .dates {

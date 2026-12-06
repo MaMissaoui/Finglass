@@ -290,16 +290,6 @@
     min-width: 0;
   }
 
-  .cell :global(.outlined-field) {
-    display: flex;
-    width: 100%;
-  }
-
-  .cell :global(.trigger) {
-    width: 100%;
-    justify-content: space-between;
-  }
-
   .hint {
     margin: 0;
     color: var(--color-muted-text);

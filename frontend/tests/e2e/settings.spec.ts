@@ -184,6 +184,45 @@ test('the category budget cells share one right edge', async ({ page }) => {
   }
 });
 
+test('the category tax badge shows in full in French and the figures stay aligned', async ({
+  page,
+}) => {
+  for (const width of [1100, 800]) {
+    await goto(page, 'settings-categories-en-light', width, 720);
+    await page.getByTestId('language-button').click();
+    await page.getByRole('menuitemradio', { name: 'Français' }).click();
+    await expect(page.getByRole('heading', { name: 'Catégories' })).toBeVisible();
+
+    const badges = page
+      .locator('.category-row .tax-col')
+      .filter({ hasText: 'fiscalement pertinent' });
+    const badgeCount = await badges.count();
+    expect(badgeCount).toBeGreaterThan(0);
+    for (let index = 0; index < badgeCount; index += 1) {
+      const sizes = await badges
+        .nth(index)
+        .evaluate((element) => ({ scroll: element.scrollWidth, client: element.clientWidth }));
+      expect(sizes.scroll, `tax badge at ${width}px`).toBeLessThanOrEqual(sizes.client);
+    }
+
+    const taxLefts = await page
+      .locator('.category-row .tax-col')
+      .evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().left));
+    expect(taxLefts.length).toBeGreaterThan(1);
+    for (const left of taxLefts) {
+      expect(Math.abs(left - (taxLefts[0] as number))).toBeLessThanOrEqual(1);
+    }
+
+    const budgetRights = await page
+      .locator('.category-row .budget-col')
+      .evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().right));
+    expect(budgetRights.length).toBeGreaterThan(1);
+    for (const right of budgetRights) {
+      expect(Math.abs(right - (budgetRights[0] as number))).toBeLessThanOrEqual(1);
+    }
+  }
+});
+
 test('every settings state renders without a CSP or console error', async ({ page }) => {
   test.setTimeout(120_000);
   const watcher = await watch(page);
