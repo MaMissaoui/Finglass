@@ -36,7 +36,7 @@
       <p class="more">{more}</p>
     {/if}
     <p class="hint">{t('DeleteSyncedHint')}</p>
-    <div class="actions">
+    <div class="actions dialog-actions">
       <TextButton text={t('Cancel')} onclick={onCancel} />
       <PrimaryButton text={t('Delete')} destructive onclick={onConfirm} />
     </div>

@@ -473,3 +473,57 @@ test('the page pulls its state on mount', async ({ page }) => {
   );
   expect(calls).toBeGreaterThanOrEqual(1);
 });
+
+test('an account with a balance column keeps Description and the totals readable', async ({
+  page,
+}) => {
+  for (const collapsed of [false, true]) {
+    await goto(page, 'transactions-chart-en', 1100, 720);
+    if (collapsed) {
+      await page.getByRole('button', { name: 'Collapse sidebar' }).click();
+      await expect(page.getByTestId('sidebar')).toHaveClass(/collapsed/);
+      await expect(page.getByTestId('account-panel')).toBeVisible();
+    } else {
+      await expect(page.getByTestId('account-panel')).toHaveCount(0);
+    }
+
+    const clipped = await page
+      .locator('.summary .figure-amount, .summary .figure-count')
+      .evaluateAll((elements) =>
+        elements.map((element) => ({
+          text: element.textContent ?? '',
+          overflow: element.scrollWidth - element.clientWidth,
+        })),
+      );
+    expect(clipped.length).toBeGreaterThan(0);
+    for (const figure of clipped) {
+      expect(figure.overflow, `${figure.text} is cut`).toBeLessThanOrEqual(1);
+    }
+
+    const description = page.locator('.col-description');
+    const descriptionBox = await description.boundingBox();
+    expect(descriptionBox).not.toBeNull();
+    expect(descriptionBox?.width ?? 0).toBeGreaterThanOrEqual(140);
+
+    const rows = page.getByTestId('transactions-list').locator('.row:not(.pending)');
+    expect(await rows.count()).toBeGreaterThan(0);
+    const overlapping = await rows.evaluateAll((elements) =>
+      elements.flatMap((element, index) => {
+        const balance = element.querySelector('.balance');
+        const more = element.querySelector('button.more');
+        if (balance === null || more === null) {
+          return [];
+        }
+        const balanceBox = balance.getBoundingClientRect();
+        const moreBox = more.getBoundingClientRect();
+        const overlaps =
+          balanceBox.left < moreBox.right &&
+          moreBox.left < balanceBox.right &&
+          balanceBox.top < moreBox.bottom &&
+          moreBox.top < balanceBox.bottom;
+        return overlaps ? [index] : [];
+      }),
+    );
+    expect(overlapping).toEqual([]);
+  }
+});

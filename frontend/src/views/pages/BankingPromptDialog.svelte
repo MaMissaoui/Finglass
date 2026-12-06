@@ -137,7 +137,7 @@
         />
       </div>
 
-      <div class="actions">
+      <div class="actions dialog-actions">
         <TextButton text={t('Cancel')} onclick={() => void cancelProductID()} />
         <PrimaryButton
           text={t('Ok')}
@@ -162,7 +162,7 @@
         {/if}
       </div>
 
-      <div class="actions">
+      <div class="actions dialog-actions">
         <TextButton text={t('Cancel')} onclick={() => void cancelPin()} />
         <PrimaryButton text={t('Ok')} enabled={pin !== ''} onclick={() => void submitPin()} />
       </div>
@@ -182,7 +182,7 @@
         {/each}
       </div>
 
-      <div class="actions">
+      <div class="actions dialog-actions">
         <TextButton text={t('Cancel')} onclick={() => void cancelChoice()} />
         <PrimaryButton text={t('Ok')} enabled={selected >= 0} onclick={() => void submitChoice()} />
       </div>
@@ -206,12 +206,12 @@
         />
       </div>
 
-      <div class="actions">
+      <div class="actions dialog-actions">
         <TextButton text={t('Cancel')} onclick={() => void cancelTan()} />
         <PrimaryButton text={t('Ok')} enabled={tan !== ''} onclick={() => void submitTan()} />
       </div>
     {:else if prompt.kind === 'decoupled'}
-      <div class="actions">
+      <div class="actions dialog-actions">
         <TextButton text={t('Cancel')} onclick={() => void onAnswerDecoupled(prompt.id, false)} />
         <PrimaryButton
           text={t('IConfirmedIt')}

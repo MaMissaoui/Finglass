@@ -441,6 +441,57 @@ test('every dialog validates and submits', async ({ page }) => {
   await expectClean(watcher);
 });
 
+async function expectDialogActionsInside(dialog: Locator, height = 720): Promise<void> {
+  const dialogBox = await boxOf(dialog);
+  const buttons = dialog.locator('.dialog-actions').getByRole('button');
+  const count = await buttons.count();
+  expect(count).toBeGreaterThan(0);
+  for (let index = 0; index < count; index += 1) {
+    const button = buttons.nth(index);
+    if (!(await button.isVisible())) {
+      continue;
+    }
+    const box = await boxOf(button);
+    expect(box.x).toBeGreaterThanOrEqual(dialogBox.x);
+    expect(box.y).toBeGreaterThanOrEqual(dialogBox.y);
+    expect(box.x + box.width).toBeLessThanOrEqual(dialogBox.x + dialogBox.width);
+    expect(box.y + box.height).toBeLessThanOrEqual(dialogBox.y + dialogBox.height);
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height).toBeLessThanOrEqual(height);
+  }
+}
+
+test('tall dialogs keep their buttons in view at 1100×720', async ({ page }) => {
+  const cases = [
+    {
+      scenario: 'accounts-connection',
+      dialog: () => page.getByTestId('accounts-dialog'),
+    },
+    {
+      scenario: 'accounts-detail',
+      dialog: () => page.getByTestId('account-detail').locator('dialog'),
+    },
+  ];
+  for (const testCase of cases) {
+    await goto(page, testCase.scenario, 1100, 720);
+    const dialog = testCase.dialog();
+    await expect(dialog).toBeVisible();
+
+    await expectDialogActionsInside(dialog);
+
+    await dialog.evaluate((element) => {
+      element.scrollTop = 0;
+    });
+    await expectDialogActionsInside(dialog);
+
+    await dialog.evaluate((element) => {
+      element.scrollTop = element.scrollHeight;
+    });
+    await expectDialogActionsInside(dialog);
+  }
+});
+
 test('the detail view selects a window and closes', async ({ page }) => {
   const watcher = await watch(page);
   await goto(page, 'accounts-detail');

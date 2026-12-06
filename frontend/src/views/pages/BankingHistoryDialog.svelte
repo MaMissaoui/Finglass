@@ -46,7 +46,7 @@
       }}
     />
 
-    <div class="actions">
+    <div class="actions dialog-actions">
       <TextButton text={t('Cancel')} onclick={onClose} />
       {#if dialog.historyHasStart}
         <TextButton text={t('ClearHistoryStart')} onclick={() => onClear(dialog.bankId)} />

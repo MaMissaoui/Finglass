@@ -261,15 +261,15 @@
 
   .col-description {
     flex: 1;
-    min-width: 0;
+    min-width: 140px;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
   }
 
   .col-category {
-    flex: none;
-    width: 112px;
+    flex: 0 1 112px;
+    min-width: 80px;
   }
 
   .col-amount {

@@ -169,6 +169,9 @@ with before/after screenshots (EN/DE, light/dark, narrow), PR.
 - [x] **D — checks:** automated accessibility check in the Playwright run (dev dependency only), failing on serious or
   critical findings; fix what it finds. Done: axe found nested buttons in the account and transaction rows (fixed);
   the "new" dot and the count badge have names.
+- [x] **UI review 2026-12-06, layout:** Transactions decides on the accounts panel from its own width (at 1100 px with
+  the sidebar open the account pill replaces it), totals wrap instead of truncating, Description keeps 140 px and the
+  balance never runs into the row menu; every modal's button row stays pinned to the bottom of a scrolling dialog.
 
 ## G11 — Windows and Linux
 

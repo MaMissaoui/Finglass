@@ -37,7 +37,7 @@
     {#if error !== ''}
       <p class="error" role="alert">{error}</p>
     {/if}
-    <div class="actions">
+    <div class="actions dialog-actions">
       <TextButton text={t('Cancel')} onclick={onClose} />
       <TextButton text={t('Reset')} onclick={onReset} />
       <PrimaryButton text={t('Apply')} onclick={() => onApply(minText, maxText)} />

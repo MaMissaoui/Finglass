@@ -43,7 +43,7 @@
         </div>
       </div>
     {/each}
-    <div class="actions">
+    <div class="actions dialog-actions">
       <TextButton text={t('Cancel')} onclick={onCancel} />
       <PrimaryButton text={confirmText} enabled={confirmEnabled} onclick={onConfirm} />
     </div>

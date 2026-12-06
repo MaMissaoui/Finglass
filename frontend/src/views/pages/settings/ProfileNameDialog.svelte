@@ -37,7 +37,7 @@
       <p class="error" role="alert">{errorText}</p>
     {/if}
 
-    <div class="actions">
+    <div class="actions dialog-actions">
       <TextButton text={cancelText} onclick={onclose} />
       <PrimaryButton text={saveText} enabled={nameText !== ''} onclick={() => onsave(nameText)} />
     </div>
