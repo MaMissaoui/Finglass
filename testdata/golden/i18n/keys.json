@@ -3380,9 +3380,9 @@
     "fr": "Des copies non chiffrées de la base sont encore sur le disque"
   },
   "PlusOtherCurrencies": {
-    "en": "+ %s in other currencies",
-    "de": "+ %s in anderen Währungen",
-    "fr": "+ %s dans d'autres devises"
+    "en": "%s in other currencies",
+    "de": "%s in anderen Währungen",
+    "fr": "%s dans d'autres devises"
   },
   "PrepareRestore": {
     "en": "Prepare restore",

@@ -14,7 +14,8 @@ import { translate, type FormatArg, type Language } from '../i18n';
  * invented; the shapes, texts and fractions follow the Go Dashboard service so
  * the page can be checked without a database.
  */
-export type MockDashboardVariant = 'normal' | 'no-carry' | 'first-run' | 'error' | 'loading';
+export type MockDashboardVariant =
+  'normal' | 'no-carry' | 'first-run' | 'error' | 'loading' | 'mixed-negative';
 
 type YearMonth = { year: number; month: number };
 
@@ -137,6 +138,14 @@ function money(
     return `+${formatted}`;
   }
   return formatted;
+}
+
+function joinedMoney(minor: number, language: Language, currency: string): string {
+  const text = money(minor, language, { currency });
+  if (minor < 0) {
+    return `\u2212 ${text.replace(/^\u2212/u, '')}`;
+  }
+  return `+ ${text}`;
 }
 
 function percent(fraction: number, language: Language): string {
@@ -625,9 +634,11 @@ export class MockDashboard {
       subtitles.push(
         translate(language, 'LoansSubtitle', money(-500000, language), money(-254963, language)),
       );
-      subtitles.push(
-        translate(language, 'PlusOtherCurrencies', money(50000, language, { currency: 'USD' })),
-      );
+      const other =
+        this.variant === 'mixed-negative'
+          ? `${joinedMoney(50000, language, 'USD')} ${joinedMoney(-4510, language, 'GBP')}`
+          : joinedMoney(50000, language, 'USD');
+      subtitles.push(translate(language, 'PlusOtherCurrencies', other));
     }
 
     const pending: number = this.pendingOverride ?? (this.variant === 'no-carry' ? 1 : 6);

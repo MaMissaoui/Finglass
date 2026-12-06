@@ -299,7 +299,7 @@ var enTexts = [NumKeys]string{ // #nosec G101 -- UI labels such as "PIN" or "Pas
 	RestartToOpenProfile:                "Restart Finglass to open %s.",
 	ProfileSwitchBusy:                   "Finish the running task before switching profiles.",
 	WrongCurrencySkipped:                "%1$d {1:booking is|bookings are} in another currency than this %2$s account and will be skipped.",
-	PlusOtherCurrencies:                 "+ %s in other currencies",
+	PlusOtherCurrencies:                 "%s in other currencies",
 	OtherCurrenciesExcluded:             "All amounts in %1$s. %2$d {2:booking|bookings} in other currencies {2:is|are} not included.",
 	PrimaryCurrency:                     "Primary currency",
 	PrimaryCurrencyHint:                 "Dashboard, budgets and reports add up bookings in this currency only. Amounts are never converted.",

@@ -14,3 +14,15 @@ export function splitCurrencyAmounts<T>(rows: readonly T[]): CurrencyAmountSplit
   }
   return { main: rows[0], further: rows.slice(1) };
 }
+
+/**
+ * Joins a further-currency amount to the figure arithmetically: a positive
+ * amount reads "+ 500,00 $", a negative one "− 45,10 $". The amount keeps its
+ * own text but loses its sign; the joiner carries it.
+ */
+export function furtherAmountText(text: string): string {
+  if (text.startsWith('\u2212') || text.startsWith('-')) {
+    return `\u2212 ${text.slice(1)}`;
+  }
+  return `+ ${text}`;
+}

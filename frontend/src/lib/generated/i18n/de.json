@@ -296,7 +296,7 @@
   "RestartToOpenProfile": "Starten Sie Finglass neu, um %s zu öffnen.",
   "ProfileSwitchBusy": "Beenden Sie zuerst die laufende Aufgabe, bevor Sie das Profil wechseln.",
   "WrongCurrencySkipped": "%1$d {1:Buchung ist|Buchungen sind} in einer anderen Währung als dieses %2$s-Konto und {1:wird|werden} übersprungen.",
-  "PlusOtherCurrencies": "+ %s in anderen Währungen",
+  "PlusOtherCurrencies": "%s in anderen Währungen",
   "OtherCurrenciesExcluded": "Alle Beträge in %1$s. %2$d {2:Buchung|Buchungen} in anderen Währungen {2:ist|sind} nicht enthalten.",
   "PrimaryCurrency": "Hauptwährung",
   "PrimaryCurrencyHint": "Übersicht, Budgets und Berichte summieren nur Buchungen in dieser Währung. Beträge werden nie umgerechnet.",

@@ -246,6 +246,28 @@ function sampleAccounts(): MockAccount[] {
   ];
 }
 
+function mixedNegativeAccounts(): MockAccount[] {
+  return [
+    ...sampleAccounts().map((account) =>
+      account.id === 2 ? { ...account, name: 'Pfund', currency: 'GBP' } : account,
+    ),
+    {
+      id: 8,
+      name: null,
+      bankId: null,
+      identifier: '9876',
+      display: '•••• 9876',
+      type: 'credit_card',
+      currency: 'USD',
+      minor: -4510,
+      lastFetched: '',
+      newCount: 0,
+      groupId: null,
+      badge: noBadge,
+    },
+  ];
+}
+
 function sampleBanks(): MockBank[] {
   return [
     {
@@ -558,7 +580,12 @@ export function createMockAccounts(scenario: string, initialLanguage: Language) 
   const empty = scenario === 'accounts-empty';
   let language = initialLanguage;
   let banks: MockBank[] = empty ? [] : sampleBanks();
-  let accounts: MockAccount[] = empty ? [] : sampleAccounts();
+  let accounts: MockAccount[] =
+    scenario === 'accounts-mixed-negative'
+      ? mixedNegativeAccounts()
+      : empty
+        ? []
+        : sampleAccounts();
   let groups: MockGroup[] = empty ? [] : sampleGroups();
   let selection: Selection = { kind: 'all' };
   const collapsedGroups = new Set<string>();
@@ -569,7 +596,7 @@ export function createMockAccounts(scenario: string, initialLanguage: Language) 
   let detailAccountId: number | null = null;
   let detailDays = 90;
   let nextBankId = 3;
-  let nextAccountId = 8;
+  let nextAccountId = scenario === 'accounts-mixed-negative' ? 9 : 8;
   let nextGroupId = 2;
   // The banking fake fills the online fields of the bank cards, as the Go
   // AccountsDTO's applyBankingCard does.
