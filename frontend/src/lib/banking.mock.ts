@@ -52,7 +52,7 @@ export interface MockHistoryDialog {
  */
 export interface MockBankingHooks {
   openAddBank(): void;
-  setDialogError(text: string): void;
+  setDialogError(text: string, field?: string): void;
   closeDialog(): void;
   addOnlineBank(bankId: number, name: string, blz: string, bic: string): void;
   removeBank(bankId: number): void;
@@ -1212,7 +1212,7 @@ export function createMockBanking(
       return state();
     }
     if (!isEightDigits(blz)) {
-      hooks.setDialogError(t('BlzMustBe8Digits'));
+      hooks.setDialogError(t('BlzMustBe8Digits'), 'blz');
       return state();
     }
     if (serverUrl.trim() === '') {
@@ -1272,7 +1272,7 @@ export function createMockBanking(
     }
     if (!bank.offline) {
       if (!isEightDigits(blz)) {
-        hooks.setDialogError(t('BlzMustBe8Digits'));
+        hooks.setDialogError(t('BlzMustBe8Digits'), 'blz');
         return state();
       }
       if (serverUrl.trim() === '') {

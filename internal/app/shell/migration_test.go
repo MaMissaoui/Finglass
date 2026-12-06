@@ -264,6 +264,138 @@ func TestTheWelcomeNeedsNoAcknowledgementAndSubmitRefusesOnce(t *testing.T) {
 	finglassPassphrase.Wipe()
 }
 
+func TestMigrationErrorsNameTheirField(t *testing.T) {
+	newProfileWizard := func(t *testing.T) *MigrationSession {
+		t.Helper()
+		install := coremigration.FinDeskInstall{Profiles: []coremigration.FinDeskProfile{{Name: "Personal"}}}
+		wizard := NewMigrationSession(install, startup.Startup{})
+		if err := wizard.BeginMigration(i18n.En, testPaths(t), testNow); err != nil {
+			t.Fatalf("begin migration: %v", err)
+		}
+		return wizard
+	}
+
+	t.Run("acknowledge", func(t *testing.T) {
+		wizard := newProfileWizard(t)
+		_, _, err := wizard.Submit(
+			i18n.En,
+			[]byte("synthetic passphrase"),
+			[]byte("synthetic passphrase"),
+			[]byte("synthetic passphrase"),
+			true,
+			false,
+		)
+		if !errors.Is(err, unlock.ErrNotAcknowledged) {
+			t.Fatalf("submit = %v, want ErrNotAcknowledged", err)
+		}
+		if got := wizard.ErrorField(); got != MigrationFieldAcknowledge {
+			t.Fatalf("error field = %q, want %q", got, MigrationFieldAcknowledge)
+		}
+	})
+
+	t.Run("wrong FinDesk passphrase", func(t *testing.T) {
+		wizard := newProfileWizard(t)
+		_, _, err := wizard.Submit(
+			i18n.En,
+			[]byte{},
+			[]byte("synthetic passphrase"),
+			[]byte("synthetic passphrase"),
+			true,
+			true,
+		)
+		if !errors.Is(err, unlock.ErrWrongPassphrase) {
+			t.Fatalf("submit = %v, want ErrWrongPassphrase", err)
+		}
+		if got := wizard.ErrorField(); got != MigrationFieldFinDesk {
+			t.Fatalf("error field = %q, want %q", got, MigrationFieldFinDesk)
+		}
+	})
+
+	t.Run("new passphrase needed", func(t *testing.T) {
+		wizard := newProfileWizard(t)
+		_, _, err := wizard.Submit(
+			i18n.En,
+			[]byte("short"),
+			[]byte("short"),
+			[]byte("short"),
+			true,
+			true,
+		)
+		if err == nil {
+			t.Fatal("a FinDesk passphrase too short for Finglass was accepted")
+		}
+		if got := wizard.ErrorField(); got != MigrationFieldNew {
+			t.Fatalf("error field = %q, want %q", got, MigrationFieldNew)
+		}
+	})
+
+	t.Run("new passphrase too short", func(t *testing.T) {
+		wizard := newProfileWizard(t)
+		_, _, err := wizard.Submit(
+			i18n.En,
+			[]byte("synthetic passphrase"),
+			[]byte("short"),
+			[]byte("short"),
+			false,
+			true,
+		)
+		if !errors.Is(err, unlock.ErrTooShort) {
+			t.Fatalf("submit = %v, want ErrTooShort", err)
+		}
+		if got := wizard.ErrorField(); got != MigrationFieldNew {
+			t.Fatalf("error field = %q, want %q", got, MigrationFieldNew)
+		}
+	})
+
+	t.Run("new passphrase with surrounding spaces", func(t *testing.T) {
+		wizard := newProfileWizard(t)
+		_, _, err := wizard.Submit(
+			i18n.En,
+			[]byte("synthetic passphrase"),
+			[]byte(" synthetic passphrase "),
+			[]byte(" synthetic passphrase "),
+			false,
+			true,
+		)
+		if !errors.Is(err, unlock.ErrSpaces) {
+			t.Fatalf("submit = %v, want ErrSpaces", err)
+		}
+		if got := wizard.ErrorField(); got != MigrationFieldNew {
+			t.Fatalf("error field = %q, want %q", got, MigrationFieldNew)
+		}
+	})
+
+	t.Run("repeat passphrase mismatch", func(t *testing.T) {
+		wizard := newProfileWizard(t)
+		_, _, err := wizard.Submit(
+			i18n.En,
+			[]byte("synthetic passphrase"),
+			[]byte("synthetic passphrase one"),
+			[]byte("synthetic passphrase two"),
+			false,
+			true,
+		)
+		if !errors.Is(err, unlock.ErrMismatch) {
+			t.Fatalf("submit = %v, want ErrMismatch", err)
+		}
+		if got := wizard.ErrorField(); got != MigrationFieldRepeat {
+			t.Fatalf("error field = %q, want %q", got, MigrationFieldRepeat)
+		}
+	})
+
+	t.Run("retryable clears the previous field", func(t *testing.T) {
+		wizard := newProfileWizard(t)
+		wizard.Retryable("synthetic error", MigrationFieldFinDesk)
+		if got := wizard.ErrorField(); got != MigrationFieldFinDesk {
+			t.Fatalf("error field = %q, want %q", got, MigrationFieldFinDesk)
+		}
+		wizard.Retryable("synthetic error", "")
+		if got := wizard.ErrorField(); got != "" {
+			t.Fatalf("error field = %q, want the whole page", got)
+		}
+	})
+}
+
 func TestASecondInstanceDoesNotApplyAStagedRestore(t *testing.T) {
 	appPaths := testPaths(t)
 	database := createTestDatabase(t, appPaths, "default")

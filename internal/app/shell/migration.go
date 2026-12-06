@@ -21,6 +21,18 @@ var (
 	ErrNoMigrationProfile = errors.New("no FinDesk profile is current")
 )
 
+// The profile-step fields a wizard error can belong to.
+const (
+	// MigrationFieldFinDesk is the FinDesk passphrase field.
+	MigrationFieldFinDesk = "findesk"
+	// MigrationFieldNew is the new Finglass passphrase field.
+	MigrationFieldNew = "new"
+	// MigrationFieldRepeat is the repeated Finglass passphrase field.
+	MigrationFieldRepeat = "repeat"
+	// MigrationFieldAcknowledge is the "no recovery" checkbox.
+	MigrationFieldAcknowledge = "acknowledge"
+)
+
 // MigrationStep is one page of the first-run migration wizard.
 type MigrationStep uint8
 
@@ -97,6 +109,7 @@ type MigrationSession struct {
 	acknowledged       bool
 	busy               bool
 	errorText          *string
+	errorField         string
 	results            []MigrationProfileResult
 }
 
@@ -199,6 +212,12 @@ func (s *MigrationSession) ErrorText() *string {
 	return copyString(s.errorText)
 }
 
+// ErrorField returns the field ErrorText belongs to, or "" for the whole
+// wizard page.
+func (s *MigrationSession) ErrorField() string {
+	return s.errorField
+}
+
 // Results returns the results so far.
 func (s *MigrationSession) Results() []MigrationProfileResult {
 	results := make([]MigrationProfileResult, len(s.results))
@@ -233,6 +252,7 @@ func (s *MigrationSession) BeginMigration(
 	if err := WelcomeAction(appPaths, true, now); err != nil {
 		text := i18n.Text(language, i18n.ErrorUnexpected)
 		s.errorText = &text
+		s.errorField = ""
 		return err
 	}
 	s.step = MigrationProfile
@@ -241,6 +261,7 @@ func (s *MigrationSession) BeginMigration(
 	s.needsNewPassphrase = false
 	s.acknowledged = false
 	s.errorText = nil
+	s.errorField = ""
 	return nil
 }
 
@@ -252,6 +273,7 @@ func (s *MigrationSession) BeginEmpty(language i18n.Language, appPaths paths.App
 	if err := WelcomeAction(appPaths, false, now); err != nil {
 		text := i18n.Text(language, i18n.ErrorUnexpected)
 		s.errorText = &text
+		s.errorField = ""
 		return err
 	}
 	return nil
@@ -285,6 +307,7 @@ func (s *MigrationSession) Submit(
 		zeroBytes(findeskInput, newInput, repeatInput)
 		text := i18n.Text(language, i18n.PassphraseAcknowledge)
 		s.errorText = &text
+		s.errorField = MigrationFieldAcknowledge
 		return nil, nil, fmt.Errorf("migration submit: %w", unlock.ErrNotAcknowledged)
 	}
 
@@ -294,6 +317,7 @@ func (s *MigrationSession) Submit(
 	if err != nil {
 		text := i18n.Text(language, i18n.WrongPassphrase)
 		s.errorText = &text
+		s.errorField = MigrationFieldFinDesk
 		return nil, nil, unlock.ErrWrongPassphrase
 	}
 
@@ -306,6 +330,7 @@ func (s *MigrationSession) Submit(
 			s.needsNewPassphrase = true
 			text := i18n.Text(language, i18n.MigrationNewPassphraseNeeded)
 			s.errorText = &text
+			s.errorField = MigrationFieldNew
 			return nil, nil, err
 		}
 	} else {
@@ -314,13 +339,28 @@ func (s *MigrationSession) Submit(
 			findeskPassphrase.Wipe()
 			text := UnlockErrorText(language, err)
 			s.errorText = &text
+			s.errorField = migrationValidateField(err)
 			return nil, nil, err
 		}
 	}
 
 	s.busy = true
 	s.errorText = nil
+	s.errorField = ""
 	return findeskPassphrase, finglassPassphrase, nil
+}
+
+// migrationValidateField names the profile-step field a new-passphrase error
+// belongs to.
+func migrationValidateField(err error) string {
+	switch {
+	case errors.Is(err, unlock.ErrTooShort), errors.Is(err, unlock.ErrSpaces):
+		return MigrationFieldNew
+	case errors.Is(err, unlock.ErrMismatch):
+		return MigrationFieldRepeat
+	default:
+		return ""
+	}
 }
 
 // PassphraseChanged updates whether the current FinDesk passphrase needs a new
@@ -389,11 +429,13 @@ func (s *MigrationSession) FailCurrent(errorText string) {
 }
 
 // Retryable sets an error without advancing: the user can retry the same
-// profile, for example after quitting FinDesk.
-func (s *MigrationSession) Retryable(errorText string) {
+// profile, for example after quitting FinDesk. field names the profile-step
+// field the text belongs to, or is empty for the whole page.
+func (s *MigrationSession) Retryable(errorText string, field string) {
 	s.busy = false
 	text := errorText
 	s.errorText = &text
+	s.errorField = field
 }
 
 // Continue computes the active Finglass profile from the migrated pairs, as
@@ -415,6 +457,7 @@ func (s *MigrationSession) Continue() ([]coremigration.SlugPair, *string, error)
 	active := coremigration.ActiveAfter(&s.install, pairs)
 	s.busy = true
 	s.errorText = nil
+	s.errorField = ""
 	return pairs, active, nil
 }
 
@@ -428,6 +471,7 @@ func (s *MigrationSession) ContinueFailed(language i18n.Language) {
 	s.busy = false
 	text := i18n.Text(language, i18n.ErrorUnexpected)
 	s.errorText = &text
+	s.errorField = ""
 }
 
 // advance moves to the next profile or to the summary.
@@ -436,6 +480,7 @@ func (s *MigrationSession) advance() {
 	s.samePassphrase = true
 	s.needsNewPassphrase = false
 	s.errorText = nil
+	s.errorField = ""
 	if s.index >= len(s.install.Profiles) {
 		s.step = MigrationSummary
 	} else {

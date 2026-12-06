@@ -10,6 +10,7 @@ import (
 
 	"github.com/MaMissaoui/Finglass/internal/app/accountpanel"
 	"github.com/MaMissaoui/Finglass/internal/app/accountsview"
+	"github.com/MaMissaoui/Finglass/internal/app/banking"
 	"github.com/MaMissaoui/Finglass/internal/app/startup"
 	"github.com/MaMissaoui/Finglass/internal/core/audit"
 	"github.com/MaMissaoui/Finglass/internal/core/civil"
@@ -226,6 +227,8 @@ func TestAccountsDialogsValidateCreateAndAuditLikeAccountsview(t *testing.T) {
 	session.AccountsSubmitAddBank("   ")
 	if dialog := session.AccountsDialog(); dialog.ErrorText != i18n.Text(i18n.En, i18n.BankNameRequired) {
 		t.Fatalf("dialog error = %q", dialog.ErrorText)
+	} else if dialog.ErrorField != banking.FieldName {
+		t.Fatalf("dialog error field = %q, want %q", dialog.ErrorField, banking.FieldName)
 	}
 
 	session.AccountsSubmitAddBank("New Bank")
@@ -295,9 +298,11 @@ func TestAccountsCloseDialogClearsTheValidationError(t *testing.T) {
 	session.AccountsSubmitAddBank("")
 	if dialog := session.AccountsDialog(); dialog.ErrorText == "" {
 		t.Fatal("the blank bank name was accepted")
+	} else if dialog.ErrorField != banking.FieldName {
+		t.Fatalf("dialog error field = %q, want %q", dialog.ErrorField, banking.FieldName)
 	}
 	session.AccountsCloseDialog()
-	if dialog := session.AccountsDialog(); dialog.Kind != "" || dialog.ErrorText != "" {
+	if dialog := session.AccountsDialog(); dialog.Kind != "" || dialog.ErrorText != "" || dialog.ErrorField != "" {
 		t.Fatalf("dialog after close = %+v", dialog)
 	}
 }

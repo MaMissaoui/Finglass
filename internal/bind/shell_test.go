@@ -668,6 +668,9 @@ func TestMigrationWizardStateFollowsTheSession(t *testing.T) {
 	if want := i18n.Text(i18n.En, i18n.PassphraseAcknowledge); unacknowledged.ErrorText != want {
 		t.Fatalf("error text = %q, want %q", unacknowledged.ErrorText, want)
 	}
+	if unacknowledged.ErrorField != shell.MigrationFieldAcknowledge {
+		t.Fatalf("error field = %q, want %q", unacknowledged.ErrorField, shell.MigrationFieldAcknowledge)
+	}
 	if unacknowledged.MigrationAcknowledged {
 		t.Fatal("the unacknowledged submit marked the wizard acknowledged")
 	}

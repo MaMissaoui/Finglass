@@ -30,6 +30,9 @@ type AccountsDialogState struct {
 	Text string
 	// ErrorText is the dialog's validation error.
 	ErrorText string
+	// ErrorField is the field ErrorText belongs to, or empty for the whole
+	// dialog.
+	ErrorField string
 	// AccountLabel is the account's identifier in the balance dialog.
 	AccountLabel string
 	// AccountName is the account name in the add and rename dialogs.
@@ -215,6 +218,7 @@ func (s *Session) AccountsOpenAddBank() {
 func (s *Session) AccountsCloseDialog() {
 	s.mu.Lock()
 	s.accountsDialog.ErrorText = ""
+	s.accountsDialog.ErrorField = ""
 	s.accountsDialog.Kind = ""
 	s.mu.Unlock()
 	s.notify(Change{Page: "accounts"})
@@ -245,6 +249,7 @@ func (s *Session) AccountsOpenAddAccount(bankID int) {
 		Text:         "",
 		AccountLabel: "",
 		ErrorText:    "",
+		ErrorField:   "",
 	}
 	s.mu.Unlock()
 	s.notify(Change{Page: "accounts"})
@@ -336,6 +341,7 @@ func (s *Session) AccountsSubmitAddBank(name string) {
 	s.mu.Lock()
 	if message := s.accounts.ValidateOfflineBank(name); message != nil {
 		s.accountsDialog.ErrorText = *message
+		s.accountsDialog.ErrorField = banking.FieldName
 		s.mu.Unlock()
 		s.notify(Change{Page: "accounts"})
 		return
@@ -366,6 +372,7 @@ func (s *Session) AccountsSubmitAddAccount(
 	}
 	if message := s.accounts.ValidateAccount(identifier, offline); message != nil {
 		s.accountsDialog.ErrorText = *message
+		s.accountsDialog.ErrorField = ""
 		s.mu.Unlock()
 		s.notify(Change{Page: "accounts"})
 		return
@@ -374,6 +381,7 @@ func (s *Session) AccountsSubmitAddAccount(
 	currency, err := money.NewCurrency(currencyCode)
 	if err != nil {
 		s.accountsDialog.ErrorText = i18n.Text(s.language, i18n.ErrorUnexpected)
+		s.accountsDialog.ErrorField = ""
 		s.mu.Unlock()
 		s.notify(Change{Page: "accounts"})
 		return
@@ -381,6 +389,7 @@ func (s *Session) AccountsSubmitAddAccount(
 	balance, err := money.ParseDecimal(balanceText, currency)
 	if err != nil {
 		s.accountsDialog.ErrorText = i18n.Text(s.language, i18n.BalanceNotANumber)
+		s.accountsDialog.ErrorField = ""
 		s.mu.Unlock()
 		s.notify(Change{Page: "accounts"})
 		return
@@ -421,6 +430,7 @@ func (s *Session) AccountsSubmitBalance(accountID int, balanceText string, accou
 	balance, err := money.ParseDecimal(balanceText, previousBalance.Currency)
 	if err != nil {
 		s.accountsDialog.ErrorText = i18n.Text(s.language, i18n.EnterValidBalance)
+		s.accountsDialog.ErrorField = ""
 		s.mu.Unlock()
 		s.notify(Change{Page: "accounts"})
 		return
@@ -695,6 +705,7 @@ func (s *Session) accountsAccountLocked(accountID int) *accountsview.AccountItem
 
 func (s *Session) closeAccountsDialogLocked() {
 	s.accountsDialog.ErrorText = ""
+	s.accountsDialog.ErrorField = ""
 	s.accountsDialog.Kind = ""
 }
 

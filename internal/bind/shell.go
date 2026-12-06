@@ -51,6 +51,7 @@ type ShellDTO struct {
 	Restored       bool   `json:"restored"`
 	StartupError   bool   `json:"startupError"`
 	ErrorText      string `json:"errorText"`
+	ErrorField     string `json:"errorField"`
 	ProfileLabel   string `json:"profileLabel"`
 	ProfileName    string `json:"profileName"`
 	PassphraseHint string `json:"passphraseHint"`
@@ -591,6 +592,7 @@ func (s *Shell) snapshot() ShellDTO {
 		if text := wizard.ErrorText(); text != nil {
 			dto.ErrorText = *text
 		}
+		dto.ErrorField = wizard.ErrorField()
 		dto.MigrationStep = shell.StepName(wizard.Step())
 		dto.MigrationProfileNames = wizard.ProfileNames()
 		dto.MigrationProfileHeading = wizard.ProfileHeading(language)
@@ -632,7 +634,7 @@ func (s *Shell) language() i18n.Language {
 
 func (s *Shell) publishMigrationFailure(language i18n.Language, err error) {
 	if errors.Is(err, findeskimport.ErrWrongPassphrase) {
-		s.wizard.Retryable(i18n.Text(language, i18n.WrongPassphrase))
+		s.wizard.Retryable(i18n.Text(language, i18n.WrongPassphrase), shell.MigrationFieldFinDesk)
 		return
 	}
 
@@ -640,14 +642,14 @@ func (s *Shell) publishMigrationFailure(language i18n.Language, err error) {
 	if errors.As(err, &importError) {
 		switch importError.Kind {
 		case findeskimport.KindSourceChanged, findeskimport.KindNotFound, findeskimport.KindIO:
-			s.wizard.Retryable(importError.Message(language))
+			s.wizard.Retryable(importError.Message(language), "")
 			return
 		}
 	}
 
 	var migrationError *coremigration.MigrationError
 	if errors.As(err, &migrationError) && migrationError.Kind == coremigration.MigrationIO {
-		s.wizard.Retryable(migrationError.Message(language))
+		s.wizard.Retryable(migrationError.Message(language), "")
 		return
 	}
 

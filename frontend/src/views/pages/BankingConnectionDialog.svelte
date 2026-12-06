@@ -41,6 +41,13 @@
     pinForgetAfter === '2' ? t('PinForgetAfterSecond') : t('PinForgetAfterFirst'),
   );
 
+  // The field the error belongs to is on screen; otherwise the error falls
+  // back to the general slot.
+  const errorFieldVisible = $derived(
+    dialog.errorField === 'name' ||
+      (!dialog.offline && (dialog.errorField === 'blz' || dialog.errorField === 'server')),
+  );
+
   function save(): void {
     onSave(dialog.bankId, name, blz, userID, serverURL, pinForgetAfter);
   }
@@ -56,13 +63,28 @@
   >
     <h2>{dialog.title}</h2>
 
-    <OutlinedField label={t('ConnectionName')} bind:value={name} />
+    <OutlinedField
+      label={t('ConnectionName')}
+      bind:value={name}
+      error={dialog.errorField === 'name'}
+      supportingText={dialog.errorField === 'name' ? dialog.errorText : ''}
+    />
     <p class="hint">{t('ConnectionNameHint')}</p>
 
     {#if !dialog.offline}
-      <OutlinedField label={t('BlzDigits')} bind:value={blz} />
+      <OutlinedField
+        label={t('BlzDigits')}
+        bind:value={blz}
+        error={dialog.errorField === 'blz'}
+        supportingText={dialog.errorField === 'blz' ? dialog.errorText : ''}
+      />
       <OutlinedField label={t('UserIdLogin')} bind:value={userID} />
-      <OutlinedField label={t('FintsServerUrl')} bind:value={serverURL} />
+      <OutlinedField
+        label={t('FintsServerUrl')}
+        bind:value={serverURL}
+        error={dialog.errorField === 'server'}
+        supportingText={dialog.errorField === 'server' ? dialog.errorText : ''}
+      />
 
       {#if dialog.connectionPinText !== ''}
         <p class="hint">{dialog.connectionPinText}</p>
@@ -90,7 +112,7 @@
       <p class="hint">{t('PinForgetAfterHint')}</p>
     {/if}
 
-    {#if dialog.errorText !== ''}
+    {#if dialog.errorText !== '' && !errorFieldVisible}
       <p class="error" role="alert">{dialog.errorText}</p>
     {/if}
 

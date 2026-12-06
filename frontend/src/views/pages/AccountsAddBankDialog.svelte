@@ -39,6 +39,13 @@
   let searchToken = 0;
   let blzToken = 0;
 
+  // The field the error belongs to is on screen; otherwise the error falls
+  // back to the general slot.
+  const errorFieldVisible = $derived(
+    dialog.errorField === 'name' ||
+      (online && (dialog.errorField === 'blz' || dialog.errorField === 'server')),
+  );
+
   async function updateSearch(text: string): Promise<void> {
     search = text;
     const token = ++searchToken;
@@ -156,6 +163,8 @@
     <OutlinedField
       label={t('BankName')}
       bind:value={name}
+      error={dialog.errorField === 'name'}
+      supportingText={dialog.errorField === 'name' ? dialog.errorText : ''}
       onaccepted={(value) => {
         if (value !== '' && !online) {
           onSubmitOffline(value);
@@ -167,6 +176,8 @@
       <OutlinedField
         label={t('BlzDigits')}
         bind:value={blz}
+        error={dialog.errorField === 'blz'}
+        supportingText={dialog.errorField === 'blz' ? dialog.errorText : ''}
         oninput={(value) => updateBlz(value)}
       />
 
@@ -176,12 +187,17 @@
 
       <OutlinedField label={t('BicOptional')} bind:value={bic} />
       <OutlinedField label={t('UserIdLogin')} bind:value={userID} />
-      <OutlinedField label={t('FintsServerUrl')} bind:value={serverURL} />
+      <OutlinedField
+        label={t('FintsServerUrl')}
+        bind:value={serverURL}
+        error={dialog.errorField === 'server'}
+        supportingText={dialog.errorField === 'server' ? dialog.errorText : ''}
+      />
 
       <p class="hint">{t('AskBankForFints')}</p>
     {/if}
 
-    {#if dialog.errorText !== ''}
+    {#if dialog.errorText !== '' && !errorFieldVisible}
       <p class="error" role="alert">{dialog.errorText}</p>
     {/if}
 

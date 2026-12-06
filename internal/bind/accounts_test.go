@@ -526,6 +526,9 @@ func TestAccountsActionsReturnAndPublishTheChangedDTO(t *testing.T) {
 	if invalid.Dialog.ErrorText != i18n.Text(i18n.En, i18n.BankNameRequired) {
 		t.Fatalf("dialog error = %q", invalid.Dialog.ErrorText)
 	}
+	if invalid.Dialog.ErrorField != bankingcore.FieldName {
+		t.Fatalf("dialog error field = %q, want %q", invalid.Dialog.ErrorField, bankingcore.FieldName)
+	}
 
 	if _, err := fixture.accounts.SubmitAddBank("New Bank"); err != nil {
 		t.Fatalf("SubmitAddBank: %v", err)

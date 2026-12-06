@@ -363,6 +363,55 @@ func TestAddBankAccessValidatesNameBlzAndAnHTTPSURL(t *testing.T) {
 		t.Fatalf("load: %v", err)
 	}
 
+	fieldCases := []struct {
+		name      string
+		fieldErr  *FieldError
+		wantField string
+		wantText  i18n.Key
+	}{
+		{
+			name:      "empty name",
+			fieldErr:  state.ValidateBankAccess("  ", "37040044"),
+			wantField: FieldName,
+			wantText:  i18n.BankNameRequired,
+		},
+		{
+			name:      "bad BLZ",
+			fieldErr:  state.ValidateBankAccess("Bank", "1234"),
+			wantField: FieldBLZ,
+			wantText:  i18n.BlzMustBe8Digits,
+		},
+		{
+			name:      "empty server URL",
+			fieldErr:  state.ValidateServerURL("  "),
+			wantField: FieldServerURL,
+			wantText:  i18n.ErrorServerUrlRequired,
+		},
+		{
+			name:      "non-HTTPS server URL",
+			fieldErr:  state.ValidateServerURL("http://fints.example"),
+			wantField: FieldServerURL,
+			wantText:  i18n.ErrorServerUrlMustBeHttps,
+		},
+	}
+	for _, testCase := range fieldCases {
+		if testCase.fieldErr == nil {
+			t.Fatalf("%s: no field error", testCase.name)
+		}
+		if testCase.fieldErr.Field != testCase.wantField {
+			t.Fatalf("%s: field = %q, want %q", testCase.name, testCase.fieldErr.Field, testCase.wantField)
+		}
+		if want := i18n.Text(i18n.En, testCase.wantText); testCase.fieldErr.Message != want {
+			t.Fatalf("%s: message = %q, want %q", testCase.name, testCase.fieldErr.Message, want)
+		}
+	}
+	if fieldErr := state.ValidateBankAccess("Bank", "37040044"); fieldErr != nil {
+		t.Fatalf("valid bank access = %+v", fieldErr)
+	}
+	if fieldErr := state.ValidateServerURL("https://fints.example"); fieldErr != nil {
+		t.Fatalf("valid server URL = %+v", fieldErr)
+	}
+
 	if err := state.AddBankAccess(context.Background(), database, service, "  ", "37040044", "", "user", "https://fints.example"); err == nil {
 		t.Fatal("a blank name was accepted")
 	}

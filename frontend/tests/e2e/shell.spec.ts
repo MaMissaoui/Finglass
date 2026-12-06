@@ -164,7 +164,18 @@ test('the reference screenshots', async ({ page }) => {
 
   await goto(page, 'migration-wrong-passphrase', 560, 800, 'dark');
   await expect(page.getByRole('heading', { name: 'Profil 2 von 2: Business' })).toBeVisible();
-  await expect(page.getByTestId('migration-error')).toHaveText('Falsche Passphrase.');
+  const wrongPassphrase = page
+    .getByTestId('migration-error')
+    .or(page.getByText('Falsche Passphrase.'));
+  await expect(wrongPassphrase).toHaveText('Falsche Passphrase.');
+  const findeskPassphrase = page.getByLabel('FinDesk-Passphrase');
+  await expect(findeskPassphrase).toHaveAttribute('aria-invalid', 'true');
+  await expect(
+    page
+      .locator('.outlined-field')
+      .filter({ has: findeskPassphrase })
+      .getByText('Falsche Passphrase.'),
+  ).toBeVisible();
   await shot(page, 'migration-wrong-passphrase-de-dark');
 
   await goto(page, 'migration-summary', 560, 800);

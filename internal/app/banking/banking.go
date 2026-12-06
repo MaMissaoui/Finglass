@@ -46,7 +46,22 @@ const (
 	auditSyncAll              = "SYNC_ALL"
 
 	codeInvalid = "INVALID"
+
+	// FieldName is the bank name field in a dialog.
+	FieldName = "name"
+	// FieldBLZ is the bank code field in a dialog.
+	FieldBLZ = "blz"
+	// FieldServerURL is the FinTS server URL field in a dialog.
+	FieldServerURL = "server"
 )
+
+// FieldError is a validation message and the field it belongs to.
+type FieldError struct {
+	// Field is the field name, one of the Field constants.
+	Field string
+	// Message is the localized validation message.
+	Message string
+}
 
 // SyncAllProgress is the progress of a "Sync all" run.
 type SyncAllProgress struct {
@@ -336,16 +351,16 @@ func (s *BankingState) Refresh(ctx context.Context, database *db.Database, servi
 	return nil
 }
 
-// ValidateBankAccess validates a bank's name and BLZ; it returns an error text
-// or nil.
-func (s *BankingState) ValidateBankAccess(name, blz string) *string {
+// ValidateBankAccess validates a bank's name and BLZ; it returns an error and
+// the field it belongs to, or nil.
+func (s *BankingState) ValidateBankAccess(name, blz string) *FieldError {
 	if strings.TrimSpace(name) == "" {
 		message := i18n.Text(s.Language, i18n.BankNameRequired)
-		return &message
+		return &FieldError{Field: FieldName, Message: message}
 	}
 	if !isEightDigits(strings.TrimSpace(blz)) {
 		message := i18n.Text(s.Language, i18n.BlzMustBe8Digits)
-		return &message
+		return &FieldError{Field: FieldBLZ, Message: message}
 	}
 	return nil
 }
@@ -359,15 +374,15 @@ func ValidServerURL(serverURL string) bool {
 }
 
 // ValidateServerURL validates the FinTS server URL: it is required and must use
-// HTTPS.
-func (s *BankingState) ValidateServerURL(serverURL string) *string {
+// HTTPS. It returns an error and the field it belongs to, or nil.
+func (s *BankingState) ValidateServerURL(serverURL string) *FieldError {
 	if strings.TrimSpace(serverURL) == "" {
 		message := i18n.Text(s.Language, i18n.ErrorServerUrlRequired)
-		return &message
+		return &FieldError{Field: FieldServerURL, Message: message}
 	}
 	if !ValidServerURL(serverURL) {
 		message := i18n.Text(s.Language, i18n.ErrorServerUrlMustBeHttps)
-		return &message
+		return &FieldError{Field: FieldServerURL, Message: message}
 	}
 	return nil
 }
@@ -384,11 +399,11 @@ func (s *BankingState) AddBankAccess(
 	userID,
 	serverURL string,
 ) error {
-	if message := s.ValidateBankAccess(name, blz); message != nil {
-		return s.recordErrorMessage(*message)
+	if fieldError := s.ValidateBankAccess(name, blz); fieldError != nil {
+		return s.recordErrorMessage(fieldError.Message)
 	}
-	if message := s.ValidateServerURL(serverURL); message != nil {
-		return s.recordErrorMessage(*message)
+	if fieldError := s.ValidateServerURL(serverURL); fieldError != nil {
+		return s.recordErrorMessage(fieldError.Message)
 	}
 
 	cleanName := strings.TrimSpace(name)
@@ -453,11 +468,11 @@ func (s *BankingState) UpdateConnection(
 		return s.finishUpdate(ctx, database, service, id, bank, updated, updateErr)
 	}
 
-	if message := s.ValidateBankAccess(name, blz); message != nil {
-		return s.recordErrorMessage(*message)
+	if fieldError := s.ValidateBankAccess(name, blz); fieldError != nil {
+		return s.recordErrorMessage(fieldError.Message)
 	}
-	if message := s.ValidateServerURL(serverURL); message != nil {
-		return s.recordErrorMessage(*message)
+	if fieldError := s.ValidateServerURL(serverURL); fieldError != nil {
+		return s.recordErrorMessage(fieldError.Message)
 	}
 
 	updated, updateErr := service.UpdateConnection(ctx, database, id, name, blz, userID, serverURL)

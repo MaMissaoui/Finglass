@@ -541,6 +541,31 @@ func TestChangingALoginFieldDeletesTheRememberedPin(t *testing.T) {
 	}
 }
 
+func TestAddOnlineBankValidationNamesTheFieldAndCloseClearsIt(t *testing.T) {
+	store := banksync.NewMemoryCredentialStore()
+	gateway := newBankingTestGateway()
+	session, _, _ := newBankingSession(t, store, gateway)
+
+	session.BankingOpenAddBank()
+	if dialog := session.AccountsDialog(); dialog.Kind != "add-bank" {
+		t.Fatalf("dialog = %+v", dialog)
+	}
+
+	session.BankingSubmitAddOnlineBank("Bank", "1234", "", "user", "https://fints.example")
+	dialog := session.AccountsDialog()
+	if dialog.ErrorText != i18n.Text(i18n.En, i18n.BlzMustBe8Digits) {
+		t.Fatalf("dialog error = %q", dialog.ErrorText)
+	}
+	if dialog.ErrorField != banking.FieldBLZ {
+		t.Fatalf("dialog error field = %q, want %q", dialog.ErrorField, banking.FieldBLZ)
+	}
+
+	session.AccountsCloseDialog()
+	if dialog := session.AccountsDialog(); dialog.ErrorField != "" || dialog.ErrorText != "" {
+		t.Fatalf("dialog after close = %+v", dialog)
+	}
+}
+
 func TestRemovingAProfileForgetsItsRememberedPins(t *testing.T) {
 	store := banksync.NewMemoryCredentialStore()
 	dir := t.TempDir()
