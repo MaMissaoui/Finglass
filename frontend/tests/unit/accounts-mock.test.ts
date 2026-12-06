@@ -15,7 +15,7 @@ describe('accounts.mock', () => {
       translate('en', 'AccountsLoansLabel'),
     ]);
     expect(state.figures[0]?.values.map((value) => value.text)).toEqual(['€8,531.67', '$500.00']);
-    expect(state.figures[1]?.values[0]?.text).toBe('-€5,000.00');
+    expect(state.figures[1]?.values[0]?.text).toBe('−€5,000.00');
     expect(state.bankCards.map((card) => card.name)).toEqual([
       'Bank Norwegian',
       'Sparkasse',
@@ -26,7 +26,7 @@ describe('accounts.mock', () => {
       'Dollar',
       'Festgeld',
     ]);
-    expect(state.bankCards[2]?.totals[0]?.text).toBe('-€5,045.10');
+    expect(state.bankCards[2]?.totals[0]?.text).toBe('−€5,045.10');
   });
 
   it('builds the panel rows and the saved selection', () => {

@@ -290,7 +290,7 @@ test('rows select by click, shift range, select all and clear', async ({ page })
 
   await rows.nth(0).click({ modifiers: ['Meta'] });
   await expect(page.getByText('1 selected', { exact: true })).toBeVisible();
-  await expect(page.locator('.selection-totals')).toHaveText('-€60.00');
+  await expect(page.locator('.selection-totals')).toHaveText('−€60.00');
 
   await rows.nth(2).click({ modifiers: ['Shift'] });
   await expect(page.getByText('3 selected', { exact: true })).toBeVisible();
@@ -526,7 +526,7 @@ test('the detail panel opens, changes category and closes', async ({ page }) => 
   const detail = page.getByTestId('transaction-detail');
   await expect(detail).toBeVisible();
   await expect(detail.getByRole('heading', { name: 'Bürobedarf GmbH' })).toBeVisible();
-  await expect(detail.getByText('-€60.00', { exact: true })).toBeVisible();
+  await expect(detail.getByText('−€60.00', { exact: true })).toBeVisible();
   await detail.getByRole('button', { name: /Category: Office/ }).click();
   await page.getByRole('option', { name: 'Health (tax)', exact: true }).click();
   await expect(detail.getByRole('button', { name: /Category: Health/ })).toBeVisible();

@@ -276,7 +276,7 @@ test('hovering a chart month shows its band, tooltip and figures', async ({ page
   await expect(tooltip).toBeVisible();
   await expect(tooltip.getByText('September 2026', { exact: true })).toBeVisible();
   await expect(tooltip.getByText('+€1,590.00', { exact: true })).toBeVisible();
-  await expect(tooltip.getByText('-€179.99', { exact: true })).toBeVisible();
+  await expect(tooltip.getByText('−€179.99', { exact: true })).toBeVisible();
   await expect(tooltip.getByText('Income', { exact: true })).toBeVisible();
   await expect(tooltip.getByText('Expenses', { exact: true })).toBeVisible();
 

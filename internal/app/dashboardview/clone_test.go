@@ -67,7 +67,7 @@ func cloneTestState() DashboardState {
 			TaxRows:                 []CategoryRowView{{Label: "Donations", PercentText: "100%", AmountText: "€10.00", Color: "#3BC7B0", CategoryID: &category, IsMore: false, Fraction: 1}},
 			MonthBars: []MonthBarView{{
 				Year: 2026, Month: 10, Label: "Oct", Title: "October 2026",
-				Income: carry, Expenses: carry, IncomeText: "+€10.00", ExpensesText: "-€10.00",
+				Income: carry, Expenses: carry, IncomeText: "+€10.00", ExpensesText: "−€10.00",
 				IncomeFraction: 0.5, ExpensesFraction: 0.5, Partial: true,
 			}},
 			MonthProgress:      0.5,
@@ -79,11 +79,11 @@ func cloneTestState() DashboardState {
 			}},
 			Upcoming: []UpcomingRowView{{
 				Name: "Spotify", NextDate: balanceDate, DateText: "30.09.2026",
-				Amount: movements, AmountText: "-€25.00", Meta: "Monthly", IsIncome: false,
+				Amount: movements, AmountText: "−€25.00", Meta: "Monthly", IsIncome: false,
 			}},
 			RecentTransactions: []TransactionRowView{{
 				ID: 11, Date: balanceDate, DateText: "30.09.2026", Title: "Bakery",
-				Meta: "Food", Amount: movements, AmountText: "-€25.00", IsExpense: true,
+				Meta: "Food", Amount: movements, AmountText: "−€25.00", IsExpense: true,
 				Partner: &partner,
 			}},
 			StatementLines: []StatementLineView{{

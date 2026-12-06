@@ -25,6 +25,10 @@ import (
 // NoBreakSpace keeps a number and its unit together.
 const NoBreakSpace = '\u00a0'
 
+// MinusSign is the typographic minus sign U+2212 that screen amounts use; it
+// is as wide as the plus sign. Machine-facing text keeps the ASCII hyphen.
+const MinusSign = '\u2212'
+
 // separators returns the decimal and grouping separators of lang.
 func separators(lang i18n.Language) (rune, rune) {
 	switch lang {
@@ -114,12 +118,23 @@ func groupDigits(digits string, separator rune) string {
 	return grouped.String()
 }
 
-// Money formats "€1,234.56" / "-€1,234.56"; with signed, positive amounts get a
-// leading "+".
+// Money formats "€1,234.56" / "−€1,234.56"; with signed, positive amounts get
+// a leading "+". The negative sign is MinusSign, for the screen.
 //
 // German puts the number first, separated from the trimmed symbol by a no-break
 // space: "2.450,37 €".
 func Money(amount money.Money, lang i18n.Language, signed bool) string {
+	return moneyWithSign(amount, lang, signed, MinusSign)
+}
+
+// MoneyPlain formats like Money but with the ASCII hyphen, for machine-facing
+// text such as import reports and audit details.
+func MoneyPlain(amount money.Money, lang i18n.Language, signed bool) string {
+	return moneyWithSign(amount, lang, signed, '-')
+}
+
+// moneyWithSign formats the amount with minus as the negative sign.
+func moneyWithSign(amount money.Money, lang i18n.Language, signed bool, minus rune) string {
 	decimalSeparator, groupingSeparator := separators(lang)
 	exponent := amount.Currency.MinorExponent()
 	absolute := absoluteMinor(amount.Minor)
@@ -137,7 +152,7 @@ func Money(amount money.Money, lang i18n.Language, signed bool) string {
 	}
 	sign := ""
 	if amount.Minor < 0 {
-		sign = "-"
+		sign = string(minus)
 	} else if signed && amount.Minor > 0 {
 		sign = "+"
 	}
@@ -150,7 +165,7 @@ func Money(amount money.Money, lang i18n.Language, signed bool) string {
 }
 
 // WholeMoney formats whole currency units for chart axes: "€4,000" / "€4.000";
-// German puts the number first: "4.000 €".
+// German puts the number first: "4.000 €". Like Money, negatives use MinusSign.
 func WholeMoney(amount money.Money, lang i18n.Language) string {
 	_, groupingSeparator := separators(lang)
 	exponent := amount.Currency.MinorExponent()
@@ -166,7 +181,7 @@ func WholeMoney(amount money.Money, lang i18n.Language) string {
 	digits := groupDigits(strconv.FormatUint(rounded, 10), groupingSeparator)
 	sign := ""
 	if amount.Minor < 0 {
-		sign = "-"
+		sign = string(MinusSign)
 	}
 	symbol := symbolFor(amount.Currency)
 
@@ -355,9 +370,12 @@ func ParseDecimal(text string) (decimal.Decimal, bool) {
 }
 
 // ParseAmount parses user input like "1.234,56", "1,234.56", "-12.5" or "12".
-// It reports false if it isn't a number.
+// It also accepts the screen's MinusSign in place of the hyphen, so a formatted
+// amount prefilled into an editable field parses back. It reports false if it
+// isn't a number.
 func ParseAmount(input string) (decimal.Decimal, bool) {
 	text := strings.TrimSpace(input)
+	text = strings.ReplaceAll(text, string(MinusSign), "-")
 	text = strings.NewReplacer("€", "", " ", "", string(NoBreakSpace), "").Replace(text)
 	if text == "" {
 		return decimal.Decimal{}, false

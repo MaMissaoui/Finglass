@@ -131,7 +131,7 @@ describe('the transactions mock', () => {
     expect(dto.hasChart).toBe(true);
     expect(dto.chartLine).toMatch(/^M /);
     expect(dto.chartAxisTop).toBe('€2,564');
-    expect(dto.chartAxisBottom).toBe('-€447');
+    expect(dto.chartAxisBottom).toBe('−€447');
     expect(dto.chartEndLabel).toBe('€2,305.37');
     expect(dto.chartEndX).toBe(700);
     const collapsed = mock.toggleChart();
@@ -142,7 +142,7 @@ describe('the transactions mock', () => {
     const dto = fresh('transactions-detail-en').state();
     expect(dto.detailOpen).toBe(true);
     expect(dto.detailTitle).toBe('Spotify');
-    expect(dto.detailAmount).toBe('-€9.99');
+    expect(dto.detailAmount).toBe('−€9.99');
     expect(dto.detailExpense).toBe(true);
     expect(dto.detailDate).toBe('10.08.2026');
     expect(dto.detailAccount).toBe('Gemeinschaftskonto Haushalt und Reisen');

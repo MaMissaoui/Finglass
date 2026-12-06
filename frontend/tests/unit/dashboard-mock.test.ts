@@ -31,7 +31,7 @@ describe('the mock dashboard fake', () => {
     expect(dto.availableValue).toBe('€2,450.37');
     expect(dto.availableTone).toBe('positive');
     expect(dto.availableSubtitle).toBe(
-      'Loans -€5,000.00 · net -€2,549.63\n+ $500.00 in other currencies',
+      'Loans −€5,000.00 · net −€2,549.63\n+ $500.00 in other currencies',
     );
 
     expect(dto.statementLines.map((line) => line.kind)).toEqual([
@@ -43,8 +43,8 @@ describe('the mock dashboard fake', () => {
     ]);
     expect(dto.statementLines[0]?.label).toBe('Carried over from September 2026');
     expect(dto.statementLines[1]?.amountText).toBe('+€1,600.00');
-    expect(dto.statementLines[2]?.amountText).toBe('-€145.00');
-    expect(dto.statementLines[3]?.amountText).toBe('-€190.00');
+    expect(dto.statementLines[2]?.amountText).toBe('−€145.00');
+    expect(dto.statementLines[3]?.amountText).toBe('−€190.00');
     expect(dto.statementLines[4]?.amountText).toBe('€2,450.37');
 
     expect(dto.pendingValue).toBe('6');
@@ -76,7 +76,7 @@ describe('the mock dashboard fake', () => {
     expect(dto.monthBars.slice(0, 5).some((bar) => bar.partial)).toBe(false);
     expect(dto.monthBars[4]?.title).toBe('September 2026');
     expect(dto.monthBars[4]?.incomeText).toBe('+€1,590.00');
-    expect(dto.monthBars[4]?.expensesText).toBe('-€179.99');
+    expect(dto.monthBars[4]?.expensesText).toBe('−€179.99');
     expect(dto.chartAxisTop).toBe('€2,000');
     expect(dto.chartAxisMid).toBe('€1,000');
     expect(dto.chartAxisZero).toBe('€0');

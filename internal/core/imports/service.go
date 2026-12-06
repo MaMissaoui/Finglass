@@ -120,7 +120,7 @@ func formatReportMoney(amount decimal.Decimal, currency money.Currency) string {
 	if converted, err := AmountToMoney(amount, currency); err == nil {
 		minor = converted.Minor
 	}
-	return format.Money(money.Money{Minor: minor, Currency: currency}, i18n.En, false)
+	return format.MoneyPlain(money.Money{Minor: minor, Currency: currency}, i18n.En, false)
 }
 
 // Summary returns the summary for a single file.

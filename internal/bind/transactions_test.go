@@ -423,7 +423,7 @@ func TestTransactionsServiceActionsChangeTheDTO(t *testing.T) {
 		return !dto.Loading && dto.AccountIndex > 0 && len(dto.Rows) > 0
 	})
 	if !dto.Rows[0].Pending || dto.Rows[0].Title != "Pending partner" ||
-		dto.Rows[0].AmountText != "-€0.50" {
+		dto.Rows[0].AmountText != "−€0.50" {
 		t.Fatalf("pending row = %+v", dto.Rows[0])
 	}
 	if !dto.HasBalance || !dto.HasChart || !dto.HasBalanceColumn {
@@ -663,7 +663,7 @@ func TestTransactionsServiceDeleteMultiDeleteAndBatch(t *testing.T) {
 		switch row.Amount {
 		case "+€20.00":
 			seenIncome = true
-		case "-€5.00":
+		case "−€5.00":
 			seenExpense = true
 		}
 	}
@@ -732,7 +732,7 @@ func TestTransactionsRowsPutPendingLinesFirst(t *testing.T) {
 	if rows[0].Title != "Pending partner" {
 		t.Fatalf("pending title = %q", rows[0].Title)
 	}
-	if rows[0].AmountText != "-€0.50" {
+	if rows[0].AmountText != "−€0.50" {
 		t.Fatalf("pending amount = %q", rows[0].AmountText)
 	}
 	if rows[1].Title != "Partner 2" || rows[2].Title != "Partner 1" {
@@ -861,7 +861,7 @@ func TestTransactionsReapplyGroupRowsKeepTheTickState(t *testing.T) {
 	if len(rows) != 1 {
 		t.Fatalf("rows = %+v", rows)
 	}
-	if rows[0].Title != "Uncategorized → Food" || rows[0].Detail != "2 · -€42.00" {
+	if rows[0].Title != "Uncategorized → Food" || rows[0].Detail != "2 · −€42.00" {
 		t.Fatalf("row = %+v", rows[0])
 	}
 	if rows[0].Ticked || rows[0].FromID != -1 || rows[0].ToID != 7 {

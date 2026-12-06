@@ -46,7 +46,7 @@ func TestMoneyFormatting(t *testing.T) {
 	if got := Money(eur(123_450), i18n.En, false); got != "€1,234.50" {
 		t.Errorf("Money = %q", got)
 	}
-	if got := Money(eur(-4_567), i18n.En, false); got != "-€45.67" {
+	if got := Money(eur(-4_567), i18n.En, false); got != "\u2212€45.67" {
 		t.Errorf("Money = %q", got)
 	}
 	if got := Money(eur(320_000), i18n.En, true); got != "+€3,200.00" {
@@ -60,6 +60,32 @@ func TestMoneyFormatting(t *testing.T) {
 	}
 	if got := CurrencySymbol(currency(t, "USD")); got != "$" {
 		t.Errorf("CurrencySymbol(USD) = %q", got)
+	}
+}
+
+func TestNegativeAmountsUseTheTypographicMinusOnScreen(t *testing.T) {
+	if string(MinusSign) != "\u2212" {
+		t.Fatalf("MinusSign = %q, want U+2212", string(MinusSign))
+	}
+	tests := []struct {
+		name string
+		got  string
+		want string
+	}{
+		{"en money", Money(eur(-4_567), i18n.En, false), "\u2212€45.67"},
+		{"de money", Money(eur(-4_567), i18n.De, false), "\u221245,67\u00a0€"},
+		{"fr money", Money(eur(-4_567), i18n.Fr, false), "\u2212€45,67"},
+		{"en signed", Money(eur(-4_567), i18n.En, true), "\u2212€45.67"},
+		{"en whole", WholeMoney(eur(-400_049), i18n.En), "\u2212€4,000"},
+		{"de whole", WholeMoney(eur(-400_049), i18n.De), "\u22124.000\u00a0€"},
+		{"fr whole", WholeMoney(eur(-400_049), i18n.Fr), "\u2212€4\u202f000"},
+		{"en plain", MoneyPlain(eur(-4_567), i18n.En, false), "-€45.67"},
+		{"de plain", MoneyPlain(eur(-4_567), i18n.De, false), "-45,67\u00a0€"},
+	}
+	for _, test := range tests {
+		if test.got != test.want {
+			t.Errorf("%s = %q, want %q", test.name, test.got, test.want)
+		}
 	}
 }
 
@@ -94,7 +120,7 @@ func TestWholeMoneyRoundsHalfUp(t *testing.T) {
 	if got := WholeMoney(eur(400_050), i18n.En); got != "€4,001" {
 		t.Errorf("WholeMoney = %q", got)
 	}
-	if got := WholeMoney(eur(-400_049), i18n.En); got != "-€4,000" {
+	if got := WholeMoney(eur(-400_049), i18n.En); got != "\u2212€4,000" {
 		t.Errorf("WholeMoney = %q", got)
 	}
 	if got := WholeMoney(eur(400_000), i18n.De); got != "4.000\u00a0€" {
@@ -114,7 +140,7 @@ func TestGermanMoneyPutsTheNumberBeforeTheSymbol(t *testing.T) {
 		{"en 245037", Money(eur(245_037), i18n.En, false), "€2,450.37"},
 		{"en whole", WholeMoney(eur(400_000), i18n.En), "€4,000"},
 		{"de 245037", Money(eur(245_037), i18n.De, false), "2.450,37\u00a0€"},
-		{"de negative", Money(eur(-500_000), i18n.De, false), "-5.000,00\u00a0€"},
+		{"de negative", Money(eur(-500_000), i18n.De, false), "\u22125.000,00\u00a0€"},
 		{"de signed", Money(eur(43_100), i18n.De, true), "+431,00\u00a0€"},
 		{"de whole", WholeMoney(eur(400_000), i18n.De), "4.000\u00a0€"},
 		{"de usd", Money(usd(t, 50_000), i18n.De, false), "500,00\u00a0$"},
@@ -281,6 +307,24 @@ func TestAmountParsingAcceptsGermanAndEnglishInput(t *testing.T) {
 	}
 }
 
+func TestParseAmountAcceptsTheTypographicMinus(t *testing.T) {
+	got, ok := ParseAmount("\u221212,50")
+	want, wantOK := ParseAmount("-12,50")
+	if !ok || !wantOK {
+		t.Fatalf("ParseAmount failed: %v, %v", ok, wantOK)
+	}
+	if got.String() != want.String() {
+		t.Errorf("ParseAmount(\"−12,50\") = %q, want %q", got.String(), want.String())
+	}
+	for _, lang := range []i18n.Language{i18n.En, i18n.De, i18n.Fr} {
+		text := Money(eur(-4_567), lang, false)
+		parsed, ok := ParseAmount(text)
+		if !ok || parsed.String() != decimal.New(-4_567, 2).String() {
+			t.Errorf("ParseAmount(%q) = %q, %v; want -45.67", text, parsed.String(), ok)
+		}
+	}
+}
+
 func TestParseDecimalRejectsNumbersThatWouldExpandIntoBillionsOfDigits(t *testing.T) {
 	for _, input := range []string{"1E999999999", "-1E999999999", "1E-999999999"} {
 		if got, ok := ParseDecimal(input); ok {
@@ -344,7 +388,7 @@ func TestParseAmountCapsTheSameValuesAndKeepsItsSeparatorHandling(t *testing.T) 
 
 func TestAnUnknownCurrencyCodeKeepsItsCodeAndSign(t *testing.T) {
 	xyz := currency(t, "XYZ")
-	if got := Money(money.Money{Minor: -5, Currency: xyz}, i18n.En, false); got != "-XYZ 0.05" {
+	if got := Money(money.Money{Minor: -5, Currency: xyz}, i18n.En, false); got != "\u2212XYZ 0.05" {
 		t.Errorf("Money(XYZ) = %q", got)
 	}
 	if got := CurrencySymbol(xyz); got != "XYZ" {

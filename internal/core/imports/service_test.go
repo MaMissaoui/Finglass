@@ -302,6 +302,17 @@ func TestStatementIBANSelectsTheAccountAndBalanceIsTakenFromTheNewestBooking(t *
 	}
 }
 
+func TestTheImportReportKeepsTheASCIIHyphenInNegativeBalances(t *testing.T) {
+	report := ImportReport{BalanceUpdated: g3iDecimalPointer("-910.01"), Currency: money.EUR}
+	summary := report.Summary()
+	if !strings.Contains(summary, "Balance set to -€910.01") {
+		t.Errorf("summary = %q, want the ASCII hyphen", summary)
+	}
+	if strings.Contains(summary, "\u2212") {
+		t.Errorf("summary = %q, want no typographic minus in machine-facing text", summary)
+	}
+}
+
 func TestNewestFirstFilesWithRunningBalancesAreInsertedChronologically(t *testing.T) {
 	d := g3iDatabase(t)
 	accountID := g3iAccount(t, d, g3iStringPointer("DE89370400440532013000"), 0, model.AccountTypeChecking)

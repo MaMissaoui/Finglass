@@ -315,10 +315,10 @@ func TestAccountsFiguresPutThePrimaryCurrencyOnTheFigureLine(t *testing.T) {
 			!figures[1].Secondary {
 			t.Fatalf("loans figure = %+v", figures[1])
 		}
-		if got := texts(figures[0]); !reflect.DeepEqual(got, []string{"-€90.00"}) {
+		if got := texts(figures[0]); !reflect.DeepEqual(got, []string{"−€90.00"}) {
 			t.Fatalf("values = %+v", got)
 		}
-		if got := texts(figures[1]); !reflect.DeepEqual(got, []string{"-€90.00"}) {
+		if got := texts(figures[1]); !reflect.DeepEqual(got, []string{"−€90.00"}) {
 			t.Fatalf("loan values = %+v", got)
 		}
 		if got := figures[0].Values[0].Tone; got != "loan" {
@@ -488,7 +488,7 @@ func TestAccountsDetailMapsRowsTitleSummaryAndPath(t *testing.T) {
 	if len(dto.DetailRows) != 2 {
 		t.Fatalf("detail rows = %+v", dto.DetailRows)
 	}
-	if dto.DetailRows[0].Title != "Bakery" || dto.DetailRows[0].AmountText != "-€5.00" ||
+	if dto.DetailRows[0].Title != "Bakery" || dto.DetailRows[0].AmountText != "−€5.00" ||
 		!dto.DetailRows[0].Expense {
 		t.Fatalf("detail row = %+v", dto.DetailRows[0])
 	}
