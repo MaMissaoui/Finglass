@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 
@@ -101,6 +101,27 @@ async function useFrench(page: Page): Promise<void> {
   await page.getByRole('menuitemradio', { name: 'Français' }).click();
 }
 
+type Rect = { x: number; y: number; width: number; height: number };
+
+async function rect(locator: Locator): Promise<Rect> {
+  const box = await locator.boundingBox();
+  expect(box).not.toBeNull();
+  return box as Rect;
+}
+
+// The rows of a report table must be packed at their own height: no gap
+// between consecutive rows, and the row's text centred on its dividers.
+async function expectPackedRows(rows: Locator, rowHeight: number, text: string): Promise<void> {
+  expect(await rows.count()).toBeGreaterThan(1);
+  const first = await rect(rows.nth(0));
+  const second = await rect(rows.nth(1));
+  expect(first.height).toBeCloseTo(rowHeight, 0);
+  expect(second.y - first.y).toBeCloseTo(rowHeight, 0);
+  const label = await rect(rows.nth(1).locator(text));
+  const offset = label.y + label.height / 2 - (second.y + second.height / 2);
+  expect(Math.abs(offset)).toBeLessThanOrEqual(1);
+}
+
 test('the Reports reference screenshots', async ({ page }) => {
   await goto(page, 'reports-summary-en-light', 1100, 720);
   await expect(pageRoot(page)).toBeVisible();
@@ -173,6 +194,20 @@ test('the Reports reference screenshots', async ({ page }) => {
   await goto(page, 'reports-export-menu-en-light', 1100, 720);
   await openExport(page);
   await shot(page, 'reports-export-menu-en-light');
+});
+
+test('the monthly and recurring rows sit exactly one row height apart', async ({ page }) => {
+  const watcher = await watch(page);
+
+  await goto(page, 'reports-monthly-en-light', 1100, 720);
+  await expect(page.getByText('Monthly income & expenses – 2026')).toBeVisible();
+  await expectPackedRows(page.locator('.monthly-row'), 40, '.monthly-month');
+
+  await goto(page, 'reports-recurring-en-light', 1100, 720);
+  await expect(page.getByText('Subscriptions, contracts and regular income')).toBeVisible();
+  await expectPackedRows(page.locator('.recurring-row'), 52, '.recurring-title-cell');
+
+  await expectClean(watcher);
 });
 
 test('the tabs switch to their own content', async ({ page }) => {
