@@ -1864,6 +1864,81 @@
     "de": "FinDesk-Ordner wählen…",
     "fr": "Choisir le dossier FinDesk…"
   },
+  "FinDeskImportCountAccountGroups": {
+    "en": "%d {1:account group|account groups}",
+    "de": "%d {1:Kontogruppe|Kontogruppen}",
+    "fr": "%d {1:groupe de comptes|groupes de comptes}"
+  },
+  "FinDeskImportCountAccounts": {
+    "en": "%d {1:account|accounts}",
+    "de": "%d {1:Konto|Konten}",
+    "fr": "%d {1:compte|comptes}"
+  },
+  "FinDeskImportCountBankConnections": {
+    "en": "%d {1:bank connection|bank connections}",
+    "de": "%d {1:Bankverbindung|Bankverbindungen}",
+    "fr": "%d {1:connexion bancaire|connexions bancaires}"
+  },
+  "FinDeskImportCountCategories": {
+    "en": "%d {1:category|categories}",
+    "de": "%d {1:Kategorie|Kategorien}",
+    "fr": "%d {1:catégorie|catégories}"
+  },
+  "FinDeskImportCountDeletedBookings": {
+    "en": "%d {1:deleted booking|deleted bookings}",
+    "de": "%d {1:gelöschte Buchung|gelöschte Buchungen}",
+    "fr": "%d {1:écriture supprimée|écritures supprimées}"
+  },
+  "FinDeskImportCountDocuments": {
+    "en": "%d {1:document|documents}",
+    "de": "%d {1:Dokument|Dokumente}",
+    "fr": "%d {1:document|documents}"
+  },
+  "FinDeskImportCountLeftBehindOrders": {
+    "en": "%d {1:payment order left behind|payment orders left behind}",
+    "de": "%d {1:Zahlungsauftrag blieb zurück|Zahlungsaufträge blieben zurück}",
+    "fr": "%d {1:ordre de paiement laissé de côté|ordres de paiement laissés de côté}"
+  },
+  "FinDeskImportCountMissingFiles": {
+    "en": "%d {1:document with a missing file|documents with a missing file}",
+    "de": "%d {1:Dokument mit fehlender Datei|Dokumente mit fehlender Datei}",
+    "fr": "%d {1:document avec un fichier manquant|documents avec un fichier manquant}"
+  },
+  "FinDeskImportCountOCRTexts": {
+    "en": "%d OCR {1:text|texts}",
+    "de": "%d OCR-{1:Text|Texte}",
+    "fr": "%d {1:texte OCR|textes OCR}"
+  },
+  "FinDeskImportCountPendingBookings": {
+    "en": "%d {1:pending booking|pending bookings}",
+    "de": "%d {1:vorgemerkte Buchung|vorgemerkte Buchungen}",
+    "fr": "%d {1:écriture en attente|écritures en attente}"
+  },
+  "FinDeskImportCountRefusedDocuments": {
+    "en": "%d {1:document could not be copied|documents could not be copied}",
+    "de": "%d {1:Dokument konnte nicht kopiert werden|Dokumente konnten nicht kopiert werden}",
+    "fr": "%d {1:document n'a pas pu être copié|documents n'ont pas pu être copiés}"
+  },
+  "FinDeskImportCountRules": {
+    "en": "%d {1:rule|rules}",
+    "de": "%d {1:Regel|Regeln}",
+    "fr": "%d {1:règle|règles}"
+  },
+  "FinDeskImportCountSettings": {
+    "en": "%d {1:setting|settings}",
+    "de": "%d {1:Einstellung|Einstellungen}",
+    "fr": "%d {1:paramètre|paramètres}"
+  },
+  "FinDeskImportCountSkipped": {
+    "en": "%d {1:row skipped|rows skipped}",
+    "de": "%d {1:übersprungene Zeile|übersprungene Zeilen}",
+    "fr": "%d {1:ligne ignorée|lignes ignorées}"
+  },
+  "FinDeskImportCountTransactions": {
+    "en": "%d {1:transaction|transactions}",
+    "de": "%d {1:Umsatz|Umsätze}",
+    "fr": "%d {1:opération|opérations}"
+  },
   "FinDeskImportFailedTitle": {
     "en": "FinDesk import failed",
     "de": "FinDesk-Import fehlgeschlagen",
@@ -1873,6 +1948,11 @@
     "en": "Copies accounts, bank connections, categories, rules, bookings and documents from FinDesk into the open profile. Payment orders and remembered PINs are not imported.",
     "de": "Kopiert Konten, Bankverbindungen, Kategorien, Regeln, Buchungen und Dokumente aus FinDesk in das geöffnete Profil. Zahlungsaufträge und gespeicherte PINs werden nicht importiert.",
     "fr": "Copie les comptes, connexions bancaires, catégories, règles, écritures et documents de FinDesk dans le profil ouvert. Les ordres de paiement et les codes PIN mémorisés ne sont pas importés."
+  },
+  "FinDeskImportNothing": {
+    "en": "Nothing to import",
+    "de": "Nichts zu übernehmen",
+    "fr": "Rien à importer"
   },
   "FinDeskImportReportTitle": {
     "en": "FinDesk import finished",
@@ -1893,11 +1973,6 @@
     "en": "Skipped: %d rows without their account, category or document, %d invalid rows, %d with a fractional cent amount, and %d settings Finglass does not use.",
     "de": "Übersprungen: %d Zeilen ohne ihr Konto, ihre Kategorie oder ihr Dokument, %d ungültige Zeilen, %d mit Bruchteilen eines Cents und %d Einstellungen, die Finglass nicht verwendet.",
     "fr": "Ignorés : %d lignes sans leur compte, catégorie ou document, %d lignes invalides, %d avec une fraction de centime et %d paramètres que Finglass n'utilise pas."
-  },
-  "FinDeskImportSummary": {
-    "en": "Imported %d account groups, %d bank connections, %d accounts, %d categories, %d rules, %d transactions, %d deleted bookings, %d pending bookings, %d documents, %d OCR texts and %d settings. Skipped %d rows, %d documents with a missing file and %d refused documents. Left %d payment orders behind.",
-    "de": "Importiert: %d Kontogruppen, %d Bankverbindungen, %d Konten, %d Kategorien, %d Regeln, %d Umsätze, %d gelöschte Buchungen, %d vorgemerkte Buchungen, %d Dokumente, %d OCR-Texte und %d Einstellungen. Übersprungen: %d Zeilen, %d Dokumente mit fehlender Datei und %d abgelehnte Dokumente. %d Zahlungsaufträge blieben zurück.",
-    "fr": "Importé : %d groupes de comptes, %d connexions bancaires, %d comptes, %d catégories, %d règles, %d opérations, %d écritures supprimées, %d écritures en attente, %d documents, %d textes OCR et %d paramètres. Ignoré : %d lignes, %d documents avec un fichier manquant et %d documents refusés. %d ordres de paiement laissés de côté."
   },
   "FinDeskImportTitle": {
     "en": "Import from FinDesk",

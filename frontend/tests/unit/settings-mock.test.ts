@@ -409,7 +409,7 @@ describe('settings.mock', () => {
     expect(imported.findeskPassphraseWrong).toBe(false);
     expect(imported.findeskReportOpen).toBe(true);
     expect(imported.findeskReportTitle).toBe(translate('en', 'FinDeskImportReportTitle'));
-    expect(imported.findeskReportText).toContain('Imported 1 account groups');
+    expect(imported.findeskReportText).toContain('1 account group\n2 bank connections');
     expect(imported.findeskReportText).toContain('Skipped: 1 rows without their account');
     expect(JSON.stringify(imported)).not.toContain(rightToken);
 

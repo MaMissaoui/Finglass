@@ -464,3 +464,23 @@ func TestASecondInstanceDoesNotApplyAStagedRestore(t *testing.T) {
 		t.Fatalf("a refused startup moved data aside: %v", preRestores)
 	}
 }
+
+func TestSummaryLineKeepsTheProfileNameBeforeItsCounts(t *testing.T) {
+	result := MigrationProfileResult{
+		Name: "Personal",
+		Outcome: MigrationOutcome{
+			Kind: MigrationMigrated,
+			Report: findeskimport.FinDeskImportReport{
+				Accounts:   findeskimport.ImportCounts{Imported: 3},
+				Categories: findeskimport.ImportCounts{Imported: 1},
+			},
+		},
+	}
+	line := SummaryLine(i18n.En, result)
+	if !strings.HasPrefix(line, "Personal: ") {
+		t.Fatalf("summary line = %q", line)
+	}
+	if !strings.Contains(line, "3 accounts\n1 category") {
+		t.Fatalf("summary line = %q", line)
+	}
+}

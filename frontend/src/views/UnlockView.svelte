@@ -378,6 +378,18 @@
     gap: 12px;
   }
 
+  .fields :global(.checkbox) {
+    margin-left: -11px;
+  }
+
+  .links {
+    display: flex;
+  }
+
+  .links :global(.text) {
+    margin-left: -12px;
+  }
+
   .error {
     margin: 0;
     color: var(--color-error);
@@ -407,10 +419,6 @@
     border-top-color: var(--color-primary);
     border-radius: 50%;
     animation: spin 900ms linear infinite;
-  }
-
-  .links {
-    display: flex;
   }
 
   @keyframes spin {

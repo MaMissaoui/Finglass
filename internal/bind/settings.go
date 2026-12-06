@@ -4,6 +4,7 @@ import (
 	"errors"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 
@@ -711,10 +712,14 @@ func applyBackup(
 			i18n.RestoreFileTitle,
 			i18n.Str(name),
 		)
+		createdText := candidate.Info.Created
+		if created, err := time.Parse(time.RFC3339Nano, candidate.Info.Created); err == nil {
+			createdText = format.DateTime(created.Local())
+		}
 		created := i18n.Format(
 			state.Language,
 			i18n.RestoreCreated,
-			i18n.Str(candidate.Info.Created),
+			i18n.Str(createdText),
 			i18n.Int(candidate.Info.Transactions),
 			i18n.Int(int64(candidate.Info.Documents)),
 		)

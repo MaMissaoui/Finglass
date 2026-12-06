@@ -183,6 +183,10 @@ with before/after screenshots (EN/DE, light/dark, narrow), PR.
 - [x] **UI review 2026-12-06, layout:** Transactions decides on the accounts panel from its own width (at 1100 px with
   the sidebar open the account pill replaces it), totals wrap instead of truncating, Description keeps 140 px and the
   balance never runs into the row menu; every modal's button row stays pinned to the bottom of a scrolling dialog.
+- [x] **UI review 2026-12-06, details:** restore shows a readable creation date; the FinDesk summary lists only
+  non-zero counts, one per line; first-run numbers align with their titles; unlock controls share the text's left edge;
+  categories show tax flag, budget and bookings in their own columns (second line in a narrow list); document matches
+  keep date and amount whole; a flat balance chart pads its axis and keeps the end label off the line.
 
 ## G11 — Windows and Linux
 

@@ -162,6 +162,28 @@ test('the settings reference screenshots', async ({ page }) => {
   // test below checks the policy without taking screenshots.
 });
 
+test('the restore summary shows a readable creation date', async ({ page }) => {
+  await goto(page, 'settings-restore-dialog-en');
+  const dialog = page.getByTestId('restore-dialog');
+  await expect(dialog).toBeVisible();
+  const text = await dialog.textContent();
+  expect(text).not.toMatch(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/);
+  expect(text).toContain('15.10.2026 14:34');
+});
+
+test('the category budget cells share one right edge', async ({ page }) => {
+  await goto(page, 'settings-categories-en-light');
+  const cells = page.locator('.category-row .budget-col');
+  const rightEdges = await cells.evaluateAll((nodes) =>
+    nodes.map((node) => node.getBoundingClientRect().right),
+  );
+  expect(rightEdges.length).toBeGreaterThan(1);
+  const firstEdge = rightEdges[0] ?? 0;
+  for (const right of rightEdges) {
+    expect(Math.abs(right - firstEdge)).toBeLessThanOrEqual(1);
+  }
+});
+
 test('every settings state renders without a CSP or console error', async ({ page }) => {
   test.setTimeout(120_000);
   const watcher = await watch(page);

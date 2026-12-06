@@ -180,6 +180,9 @@ test('the reference screenshots', async ({ page }) => {
 
   await goto(page, 'migration-summary', 560, 800);
   await expect(page.getByRole('heading', { name: 'Migration finished' })).toBeVisible();
+  const summary = await page.locator('.summary-line').first().textContent();
+  expect(summary).toContain('3 accounts\n1 category\n12 transactions');
+  expect(summary).not.toContain('0 ');
   await shot(page, 'migration-summary-en');
 
   await goto(page, 'shell');
