@@ -1024,6 +1024,36 @@ func TestTwoCurrenciesATransferABudgetAndALoanKeepTheirFigures(t *testing.T) {
 	}
 }
 
+func TestAvailableSubtitleJoinsFurtherCurrenciesWithTheirSign(t *testing.T) {
+	usd, err := money.NewCurrency("USD")
+	if err != nil {
+		t.Fatalf("NewCurrency(USD): %v", err)
+	}
+	gbp, err := money.NewCurrency("GBP")
+	if err != nil {
+		t.Fatalf("NewCurrency(GBP): %v", err)
+	}
+	figures := dashboard.DashboardFigures{
+		OtherBalances: []money.Money{
+			{Minor: 50_000, Currency: usd},
+			{Minor: -4_510, Currency: gbp},
+		},
+	}
+	tests := []struct {
+		language i18n.Language
+		want     string
+	}{
+		{i18n.En, "+ $500.00 − £45.10 in other currencies"},
+		{i18n.De, "+ 500,00\u00a0$ − 45,10\u00a0£ in anderen Währungen"},
+		{i18n.Fr, "+ $500,00 − £45,10 dans d'autres devises"},
+	}
+	for _, test := range tests {
+		if got := availableSubtitle(figures, test.language); got != test.want {
+			t.Errorf("%s subtitle = %q, want %q", test.language.Code(), got, test.want)
+		}
+	}
+}
+
 func periodPointer(period transactionsview.Period) *transactionsview.Period {
 	return &period
 }

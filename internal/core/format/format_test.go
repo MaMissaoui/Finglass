@@ -63,6 +63,29 @@ func TestMoneyFormatting(t *testing.T) {
 	}
 }
 
+func TestJoinedMoneyKeepsTheSignOnTheJoiner(t *testing.T) {
+	tests := []struct {
+		name string
+		got  string
+		want string
+	}{
+		{"en positive", JoinedMoney(eur(50_000), i18n.En), "+ €500.00"},
+		{"en zero", JoinedMoney(eur(0), i18n.En), "+ €0.00"},
+		{"en negative", JoinedMoney(eur(-4_510), i18n.En), "− €45.10"},
+		{"de positive", JoinedMoney(eur(50_000), i18n.De), "+ 500,00\u00a0€"},
+		{"de zero", JoinedMoney(eur(0), i18n.De), "+ 0,00\u00a0€"},
+		{"de negative", JoinedMoney(eur(-4_510), i18n.De), "− 45,10\u00a0€"},
+		{"fr positive", JoinedMoney(eur(50_000), i18n.Fr), "+ €500,00"},
+		{"fr zero", JoinedMoney(eur(0), i18n.Fr), "+ €0,00"},
+		{"fr negative", JoinedMoney(eur(-4_510), i18n.Fr), "− €45,10"},
+	}
+	for _, test := range tests {
+		if test.got != test.want {
+			t.Errorf("%s = %q, want %q", test.name, test.got, test.want)
+		}
+	}
+}
+
 func TestNegativeAmountsUseTheTypographicMinusOnScreen(t *testing.T) {
 	if string(MinusSign) != "\u2212" {
 		t.Fatalf("MinusSign = %q, want U+2212", string(MinusSign))

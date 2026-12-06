@@ -163,6 +163,7 @@ test('the Accounts page renders every scenario without a CSP or console error', 
 
   const scenarios = [
     'accounts',
+    'accounts-mixed-negative',
     'accounts-de-light',
     'accounts-de-dark',
     'accounts-empty',
@@ -280,6 +281,32 @@ test('loans stay ink while a credit card overdraft is alert', async ({ page }) =
   await expect(loan).toHaveCSS('color', ink);
   await expect(loansFigure).toHaveCSS('color', ink);
   await expect(card).toHaveCSS('color', alert);
+});
+
+test('further currencies keep their sign and colour', async ({ page }) => {
+  await goto(page, 'accounts-mixed-negative');
+  const further = page.getByTestId('accounts-figure-further').first();
+  const positive = further.locator('span').filter({ hasText: '+ £500.00' });
+  const negative = further.locator('span').filter({ hasText: '− $45.10' });
+  await expect(positive).toHaveCount(1);
+  await expect(negative).toHaveCount(1);
+
+  const ink = await page
+    .getByTestId('accounts-figure')
+    .first()
+    .locator('.figure-amount')
+    .evaluate((element) => getComputedStyle(element).color);
+  const alert = await page.evaluate(() => {
+    const probe = document.createElement('span');
+    probe.style.color = 'var(--color-error)';
+    document.body.append(probe);
+    const colour = getComputedStyle(probe).color;
+    probe.remove();
+    return colour;
+  });
+
+  await expect(positive).toHaveCSS('color', ink);
+  await expect(negative).toHaveCSS('color', alert);
 });
 
 test('the Accounts header figures and actions do not overlap at 800 px', async ({ page }) => {

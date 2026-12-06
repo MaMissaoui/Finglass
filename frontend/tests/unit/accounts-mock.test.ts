@@ -29,6 +29,20 @@ describe('accounts.mock', () => {
     expect(state.bankCards[2]?.totals[0]?.text).toBe('−€5,045.10');
   });
 
+  it('serves a negative further currency next to a positive one', () => {
+    const state = fake('accounts-mixed-negative').state();
+    expect(state.figures[0]?.values.map((value) => value.text)).toEqual([
+      '€8,531.67',
+      '£500.00',
+      '−$45.10',
+    ]);
+    expect(state.figures[0]?.values.map((value) => value.tone)).toEqual([
+      'positive',
+      'positive',
+      'negative',
+    ]);
+  });
+
   it('builds the panel rows and the saved selection', () => {
     const state = fake().state();
     expect(state.panelRows.map((row) => row.label)).toEqual([

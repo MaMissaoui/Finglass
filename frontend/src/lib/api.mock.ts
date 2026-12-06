@@ -335,6 +335,7 @@ const dashboardScenarios: Record<string, DashboardScenario> = {
   'dashboard-full-de-light': { language: 'de', theme: 'light', variant: 'normal' },
   'dashboard-first-run-en': { language: 'en', theme: 'light', variant: 'first-run' },
   'dashboard-no-carry-en-light': { language: 'en', theme: 'light', variant: 'no-carry' },
+  'dashboard-mixed-negative': { language: 'en', theme: 'light', variant: 'mixed-negative' },
   'dashboard-month-menu-en-light': { language: 'en', theme: 'light', variant: 'normal' },
   'dashboard-chart-hover-en-light': { language: 'en', theme: 'light', variant: 'normal' },
   'dashboard-system-en': { language: 'en', theme: 'system', variant: 'normal' },
@@ -533,6 +534,7 @@ function initialState(scenario: string): MockState {
     case 'accounts-add-account':
     case 'accounts-detail':
     case 'accounts-panel':
+    case 'accounts-mixed-negative':
     case 'accounts-de-light':
     case 'accounts-de-dark':
     case 'accounts-detail-flat-de':

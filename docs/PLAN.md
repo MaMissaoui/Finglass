@@ -195,6 +195,8 @@ with before/after screenshots (EN/DE, light/dark, narrow), PR.
   detail, "Of which loans"); other negative balances stay alert; multi-currency totals carry each currency's own tone.
 - [x] **UI review 2026-12-06, minus sign:** negative amounts on screen use "−" (U+2212); exports, import reports and
   audit text keep "-"; amount input accepts either.
+- [x] **UI review 2026-12-06, further currencies:** an amount in another currency joins its figure as "+ x" or
+  "− x" in its own colour (Accounts header and panel, dashboard "in other currencies").
 
 ## G11 — Windows and Linux
 

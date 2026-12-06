@@ -12,7 +12,7 @@
     SearchField,
     TextButton,
   } from '../../lib/components';
-  import { splitCurrencyAmounts } from '../../lib/currencyAmounts';
+  import { furtherAmountText, splitCurrencyAmounts } from '../../lib/currencyAmounts';
 
   let {
     rows,
@@ -211,7 +211,12 @@
               {#if split.further.length > 0}
                 <span class="amount-further">
                   {#each split.further as amount (amount.text)}
-                    <span>+ {amount.text}</span>
+                    <span
+                      class:muted={amountClass(row, amount.tone) === 'muted'}
+                      class:negative={amountClass(row, amount.tone) === 'negative'}
+                    >
+                      {furtherAmountText(amount.text)}
+                    </span>
                   {/each}
                 </span>
               {/if}
@@ -621,7 +626,23 @@
     margin-left: var(--space-xs);
   }
 
+  .amount-further span {
+    color: var(--color-text);
+  }
+
+  .amount-further span.muted {
+    color: var(--color-muted-text);
+  }
+
+  .amount-further span.negative {
+    color: var(--color-error);
+  }
+
   .row.selected .amount {
+    color: var(--color-on-selected);
+  }
+
+  .row.selected .amount-further span {
     color: var(--color-on-selected);
   }
 

@@ -1318,12 +1318,12 @@ func availableSubtitle(figures dashboard.DashboardFigures, language i18n.Languag
 	if len(figures.OtherBalances) > 0 {
 		amounts := make([]string, 0, len(figures.OtherBalances))
 		for _, amount := range figures.OtherBalances {
-			amounts = append(amounts, format.Money(amount, language, false))
+			amounts = append(amounts, format.JoinedMoney(amount, language))
 		}
 		lines = append(lines, i18n.Format(
 			language,
 			i18n.PlusOtherCurrencies,
-			i18n.Str(strings.Join(amounts, " · ")),
+			i18n.Str(strings.Join(amounts, " ")),
 		))
 	}
 

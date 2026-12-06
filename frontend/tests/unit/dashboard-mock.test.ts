@@ -98,6 +98,13 @@ describe('the mock dashboard fake', () => {
     expect(dto.viewAllLabel).toBe('View all');
   });
 
+  it('serves one positive and one negative other currency', async () => {
+    const dto = await apiFor('dashboard-mixed-negative').dashboardState();
+    expect(dto.availableSubtitle).toBe(
+      'Loans −€5,000.00 · net −€2,549.63\n+ $500.00 − £45.10 in other currencies',
+    );
+  });
+
   it('speaks German without changing the figures', async () => {
     const dto = await apiFor('dashboard-de-light').dashboardState();
     expect(dto.monthLabel).toBe('Oktober 2026');

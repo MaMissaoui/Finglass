@@ -164,6 +164,18 @@ func moneyWithSign(amount money.Money, lang i18n.Language, signed bool, minus ru
 	return sign + symbol + formatted
 }
 
+// JoinedMoney formats a further-currency amount with an arithmetic joiner:
+// "+ €500.00" when the amount is zero or positive, "− €45.10" when it is
+// negative. The amount itself carries no sign; the joiner carries it, so the
+// line reads as an addition or a subtraction.
+func JoinedMoney(amount money.Money, lang i18n.Language) string {
+	text := Money(amount, lang, false)
+	if amount.Minor < 0 {
+		return string(MinusSign) + " " + strings.TrimPrefix(text, string(MinusSign))
+	}
+	return "+ " + text
+}
+
 // WholeMoney formats whole currency units for chart axes: "€4,000" / "€4.000";
 // German puts the number first: "4.000 €". Like Money, negatives use MinusSign.
 func WholeMoney(amount money.Money, lang i18n.Language) string {

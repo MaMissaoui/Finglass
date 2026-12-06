@@ -3,7 +3,7 @@
   import type { AccountsDTO, Api, BankingDTO, PromptDTO, ShellDTO } from '../../lib/api';
   import type { LastTraceDTO } from '../../../bindings/github.com/MaMissaoui/Finglass/internal/bind/models';
   import { Icon, MessageBanner, PrimaryButton, SecondaryButton } from '../../lib/components';
-  import { splitCurrencyAmounts } from '../../lib/currencyAmounts';
+  import { furtherAmountText, splitCurrencyAmounts } from '../../lib/currencyAmounts';
   import { languageFromCode, translate, type FormatArg, type Language } from '../../lib/i18n';
   import AccountDetail from './AccountDetail.svelte';
   import AccountPanel from './AccountPanel.svelte';
@@ -342,7 +342,12 @@
               {#if split.further.length > 0}
                 <div class="figure-further" data-testid="accounts-figure-further">
                   {#each split.further as amount (amount.text)}
-                    <span>+ {amount.text}</span>
+                    <span
+                      class:muted={noteAmountTone(amount.tone) === 'muted'}
+                      class:negative={noteAmountTone(amount.tone) === 'negative'}
+                    >
+                      {furtherAmountText(amount.text)}
+                    </span>
                   {/each}
                 </div>
               {/if}
@@ -649,6 +654,18 @@
 
   .figure-further span + span {
     margin-left: var(--space-xs);
+  }
+
+  .figure-further span {
+    color: var(--color-text);
+  }
+
+  .figure-further span.muted {
+    color: var(--color-muted-text);
+  }
+
+  .figure-further span.negative {
+    color: var(--color-error);
   }
 
   @media (max-width: 960px) {

@@ -299,7 +299,7 @@ var frTexts = [NumKeys]string{ // #nosec G101 -- UI labels such as "PIN" or "Pas
 	RestartToOpenProfile:                "Redémarrez Finglass pour ouvrir %s.",
 	ProfileSwitchBusy:                   "Terminez d'abord la tâche en cours avant de changer de profil.",
 	WrongCurrencySkipped:                "%1$d {1:opération est|opérations sont} dans une autre devise que ce compte en %2$s et {1:sera ignorée|seront ignorées}.",
-	PlusOtherCurrencies:                 "+ %s dans d'autres devises",
+	PlusOtherCurrencies:                 "%s dans d'autres devises",
 	OtherCurrenciesExcluded:             "Tous les montants en %1$s. %2$d {2:opération|opérations} dans d'autres devises {2:n'est pas incluse|ne sont pas incluses}.",
 	PrimaryCurrency:                     "Devise principale",
 	PrimaryCurrencyHint:                 "Le tableau de bord, les budgets et les rapports ne totalisent que les opérations dans cette devise. Les montants ne sont jamais convertis.",
