@@ -581,8 +581,8 @@ func TestTheCipherIsPinned(t *testing.T) {
 	if err != nil {
 		t.Fatalf("CipherInfo: %v", err)
 	}
-	if !strings.HasPrefix(version, "4.20.0") {
-		t.Fatalf("cipher version = %q, want it to start with 4.20.0", version)
+	if !strings.HasPrefix(version, "4.21.0") {
+		t.Fatalf("cipher version = %q, want it to start with 4.21.0", version)
 	}
 	if provider != "libtomcrypt" {
 		t.Fatalf("cipher provider = %q, want libtomcrypt", provider)
