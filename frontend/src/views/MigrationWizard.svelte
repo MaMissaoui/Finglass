@@ -251,7 +251,7 @@
     <h1>{t('MigrationSummaryTitle')}</h1>
     <p>{t('MigrationSummaryText')}</p>
     {#each dto.migrationSummaryLines as line (line)}
-      <p class="muted">{line}</p>
+      <p class="muted summary-line">{line}</p>
     {/each}
     {#if errorText !== ''}
       <p class="error" role="alert" data-testid="migration-error">{errorText}</p>
@@ -298,6 +298,10 @@
   .muted {
     color: var(--color-muted-text);
     font-size: var(--type-body-size);
+  }
+
+  .summary-line {
+    white-space: pre-line;
   }
 
   .small {

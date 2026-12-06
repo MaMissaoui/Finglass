@@ -410,7 +410,7 @@ test('the FinDesk import asks for its passphrase, reports, closes and cancels', 
   let report = page.getByTestId('findesk-report-dialog');
   await expect(report).toBeVisible();
   await expect(report.getByRole('heading', { name: 'FinDesk import finished' })).toBeVisible();
-  await expect(report.getByText('Imported 1 account groups')).toBeVisible();
+  await expect(report).toContainText('1 account group');
   await expectNoSecrets(page, watcher.consoleLines, [
     wrongFindeskPassphrase,
     rightFindeskPassphrase,

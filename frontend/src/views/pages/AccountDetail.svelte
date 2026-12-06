@@ -45,7 +45,8 @@
   const dotX = $derived(Math.min(Math.max(accounts.detailEndX, 6), 694));
   const dotY = $derived(Math.min(Math.max(accounts.detailEndY, 6), 194));
   const labelX = $derived(Math.min(694, dotX + 6));
-  const labelY = $derived(Math.min(194, dotY + 20));
+  const endLabelAbove = $derived(accounts.detailEndY > 100);
+  const labelY = $derived(endLabelAbove ? Math.max(14, dotY - 8) : Math.min(194, dotY + 20));
 
   function toneClass(tone: string): string {
     if (tone === 'negative') {

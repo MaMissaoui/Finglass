@@ -20,6 +20,7 @@ import (
 	"github.com/MaMissaoui/Finglass/internal/core/backup"
 	"github.com/MaMissaoui/Finglass/internal/core/civil"
 	"github.com/MaMissaoui/Finglass/internal/core/db/kdftest"
+	"github.com/MaMissaoui/Finglass/internal/core/format"
 	"github.com/MaMissaoui/Finglass/internal/core/i18n"
 	"github.com/MaMissaoui/Finglass/internal/core/model"
 	"github.com/MaMissaoui/Finglass/internal/core/paths"
@@ -307,6 +308,13 @@ func TestSettingsDTOShowsProfilesBackupAndFindesk(t *testing.T) {
 	if strings.Contains(dto.RestoreTitle, "private") {
 		t.Fatalf("the restore title leaks the folder: %q", dto.RestoreTitle)
 	}
+	created, err := time.Parse(time.RFC3339, "2026-11-13T08:00:00Z")
+	if err != nil {
+		t.Fatalf("parse the fixture creation date: %v", err)
+	}
+	if !strings.Contains(dto.RestoreText, "Created "+format.DateTime(created.Local())) {
+		t.Fatalf("the restore text does not show the formatted creation date: %q", dto.RestoreText)
+	}
 	if dto.RestorePassphraseFile != "finglass-backup-2026-11-13.zip" {
 		t.Fatalf("passphrase file = %q", dto.RestorePassphraseFile)
 	}
@@ -330,6 +338,25 @@ func TestSettingsDTOShowsProfilesBackupAndFindesk(t *testing.T) {
 
 func pointer[T any](value T) *T {
 	return &value
+}
+
+func TestRestoreTextKeepsAnUnparseableCreationDate(t *testing.T) {
+	state := *settingsview.New(i18n.En)
+	state.RestoreCandidate = &settingsview.RestoreCandidate{
+		Backup: "backup.zip",
+		Info:   backup.Info{Created: "not a timestamp", Transactions: 1, Documents: 1},
+	}
+	dto := settingsDTO(
+		state,
+		shell.SettingsDialogState{},
+		0,
+		nil,
+		findesk.FindeskImportState{Language: i18n.En},
+		false,
+	)
+	if !strings.Contains(dto.RestoreText, "Created not a timestamp") {
+		t.Fatalf("the raw creation date was not kept: %q", dto.RestoreText)
+	}
 }
 
 // newEmptySettingsBindFixture starts the Settings service on an empty database,

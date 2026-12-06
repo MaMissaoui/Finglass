@@ -494,7 +494,7 @@ func TestAccountsBalancePathMatchesTheV034Geometry(t *testing.T) {
 		{Date: civil.FromTime(testNow), Balance: money.Money{Minor: 100, Currency: eur}},
 	}
 	chart = accountsBalancePath(flat, i18n.En)
-	if chart.AxisTop == "" || chart.AxisBottom != "" {
+	if chart.AxisTop != "€2" || chart.AxisBottom != "€0" {
 		t.Fatalf("flat axes = %q / %q", chart.AxisTop, chart.AxisBottom)
 	}
 	middle := accountsChartPadding + 0.5*(accountsChartHeight-2*accountsChartPadding)

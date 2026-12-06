@@ -259,7 +259,7 @@ func (s *FindeskImportState) fail(err error) (*findeskimport.FinDeskImportReport
 	return nil, err
 }
 
-// ReportText returns the full success report: the one-line summary (which
+// ReportText returns the full success report: the per-count summary (which
 // already names documents, settings and payment orders) plus why rows were
 // skipped.
 func ReportText(report *findeskimport.FinDeskImportReport, language i18n.Language) string {

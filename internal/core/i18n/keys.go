@@ -844,7 +844,6 @@ const (
 	ErrorFinDeskWrongPassphrase
 	ErrorFinDeskNotFinDesk
 	ErrorFinDeskTargetNotEmpty
-	FinDeskImportSummary
 	FinDeskImportTitle
 	FinDeskImportHint
 	FinDeskImportChooseFolder
@@ -978,10 +977,26 @@ const (
 	ConfirmTan
 	UseSelection
 	ContinueAction
+	FinDeskImportCountAccountGroups
+	FinDeskImportCountBankConnections
+	FinDeskImportCountAccounts
+	FinDeskImportCountCategories
+	FinDeskImportCountRules
+	FinDeskImportCountTransactions
+	FinDeskImportCountDeletedBookings
+	FinDeskImportCountPendingBookings
+	FinDeskImportCountDocuments
+	FinDeskImportCountOCRTexts
+	FinDeskImportCountSettings
+	FinDeskImportCountSkipped
+	FinDeskImportCountMissingFiles
+	FinDeskImportCountRefusedDocuments
+	FinDeskImportCountLeftBehindOrders
+	FinDeskImportNothing
 )
 
 // NumKeys is the number of keys.
-const NumKeys = 971
+const NumKeys = 986
 
 // keyNames holds the variant name of every key, indexed by Key.
 var keyNames = [NumKeys]string{ // #nosec G101 -- key names such as "Pin", not credentials.
@@ -1822,7 +1837,6 @@ var keyNames = [NumKeys]string{ // #nosec G101 -- key names such as "Pin", not c
 	ErrorFinDeskWrongPassphrase:         "ErrorFinDeskWrongPassphrase",
 	ErrorFinDeskNotFinDesk:              "ErrorFinDeskNotFinDesk",
 	ErrorFinDeskTargetNotEmpty:          "ErrorFinDeskTargetNotEmpty",
-	FinDeskImportSummary:                "FinDeskImportSummary",
 	FinDeskImportTitle:                  "FinDeskImportTitle",
 	FinDeskImportHint:                   "FinDeskImportHint",
 	FinDeskImportChooseFolder:           "FinDeskImportChooseFolder",
@@ -1956,6 +1970,22 @@ var keyNames = [NumKeys]string{ // #nosec G101 -- key names such as "Pin", not c
 	ConfirmTan:                          "ConfirmTan",
 	UseSelection:                        "UseSelection",
 	ContinueAction:                      "ContinueAction",
+	FinDeskImportCountAccountGroups:     "FinDeskImportCountAccountGroups",
+	FinDeskImportCountBankConnections:   "FinDeskImportCountBankConnections",
+	FinDeskImportCountAccounts:          "FinDeskImportCountAccounts",
+	FinDeskImportCountCategories:        "FinDeskImportCountCategories",
+	FinDeskImportCountRules:             "FinDeskImportCountRules",
+	FinDeskImportCountTransactions:      "FinDeskImportCountTransactions",
+	FinDeskImportCountDeletedBookings:   "FinDeskImportCountDeletedBookings",
+	FinDeskImportCountPendingBookings:   "FinDeskImportCountPendingBookings",
+	FinDeskImportCountDocuments:         "FinDeskImportCountDocuments",
+	FinDeskImportCountOCRTexts:          "FinDeskImportCountOCRTexts",
+	FinDeskImportCountSettings:          "FinDeskImportCountSettings",
+	FinDeskImportCountSkipped:           "FinDeskImportCountSkipped",
+	FinDeskImportCountMissingFiles:      "FinDeskImportCountMissingFiles",
+	FinDeskImportCountRefusedDocuments:  "FinDeskImportCountRefusedDocuments",
+	FinDeskImportCountLeftBehindOrders:  "FinDeskImportCountLeftBehindOrders",
+	FinDeskImportNothing:                "FinDeskImportNothing",
 }
 
 // keysByName is built from keyNames, so the two cannot drift apart.

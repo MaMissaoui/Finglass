@@ -300,8 +300,11 @@ func TestTheFixtureImportsWithTheExpectedCounts(t *testing.T) {
 	}
 
 	summary := report.Summary(i18n.En)
-	if !strings.HasPrefix(summary, "Imported 1 account groups") {
+	if !strings.HasPrefix(summary, "1 account group") {
 		t.Errorf("summary = %q", summary)
+	}
+	if strings.Contains(summary, "0 ") {
+		t.Errorf("summary lists a zero count: %q", summary)
 	}
 	if summary == report.Summary(i18n.De) {
 		t.Error("German summary equals English")
@@ -1191,5 +1194,83 @@ func TestABudgetWithTooManyDecimalsKeepsItsCategory(t *testing.T) {
 	}
 	if got := scalarInt64(t, target, "SELECT count(*) FROM rules WHERE category_id = 1"); got != 1 {
 		t.Errorf("rules for category 1 = %d, want 1", got)
+	}
+}
+
+func TestSummaryListsOnlyNonZeroCountsPerLanguage(t *testing.T) {
+	report := FinDeskImportReport{
+		Accounts:                        ImportCounts{Imported: 3},
+		Categories:                      ImportCounts{Imported: 1},
+		Transactions:                    ImportCounts{Imported: 120},
+		Documents:                       DocumentImportCounts{Refused: 2},
+		ServerURLsFilled:                1,
+		BankConnectionsWithoutServerURL: 2,
+	}
+	tests := []struct {
+		language i18n.Language
+		first    []string
+	}{
+		{
+			i18n.En,
+			[]string{
+				"3 accounts",
+				"1 category",
+				"120 transactions",
+				"2 documents could not be copied",
+			},
+		},
+		{
+			i18n.De,
+			[]string{
+				"3 Konten",
+				"1 Kategorie",
+				"120 Umsätze",
+				"2 Dokumente konnten nicht kopiert werden",
+			},
+		},
+		{
+			i18n.Fr,
+			[]string{
+				"3 comptes",
+				"1 catégorie",
+				"120 opérations",
+				"2 documents n'ont pas pu être copiés",
+			},
+		},
+	}
+	for _, test := range tests {
+		lines := strings.Split(report.Summary(test.language), "\n")
+		if len(lines) < len(test.first) {
+			t.Fatalf("%s summary has %d lines, want at least %d: %q",
+				test.language.Code(), len(lines), len(test.first), lines)
+		}
+		for index, want := range test.first {
+			if lines[index] != want {
+				t.Errorf("%s summary line %d = %q, want %q",
+					test.language.Code(), index, lines[index], want)
+			}
+		}
+		for _, line := range lines {
+			if strings.HasPrefix(line, "0 ") {
+				t.Errorf("%s summary lists a zero count: %q", test.language.Code(), line)
+			}
+		}
+	}
+}
+
+func TestSummarySaysNothingToImportWhenEveryCountIsZero(t *testing.T) {
+	report := FinDeskImportReport{}
+	tests := []struct {
+		language i18n.Language
+		want     string
+	}{
+		{i18n.En, "Nothing to import"},
+		{i18n.De, "Nichts zu übernehmen"},
+		{i18n.Fr, "Rien à importer"},
+	}
+	for _, test := range tests {
+		if got := report.Summary(test.language); got != test.want {
+			t.Errorf("%s summary = %q, want %q", test.language.Code(), got, test.want)
+		}
 	}
 }

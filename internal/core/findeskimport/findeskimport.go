@@ -12,6 +12,7 @@ package findeskimport
 
 import (
 	"errors"
+	"strings"
 	"time"
 
 	"github.com/MaMissaoui/Finglass/internal/core/db"
@@ -142,42 +143,59 @@ func (r FinDeskImportReport) TotalSkipped() int {
 		r.Settings.Skipped
 }
 
-// Summary returns a one-line, user-visible summary in language.
+// Summary returns a user-visible summary in language: one line per non-zero
+// count, or one "nothing" line, followed by the server-URL lines.
 func (r FinDeskImportReport) Summary(language i18n.Language) string {
-	text := i18n.Format(
-		language,
-		i18n.FinDeskImportSummary,
-		i18n.Int(int64(r.AccountGroups.Imported)),
-		i18n.Int(int64(r.BankConnections.Imported)),
-		i18n.Int(int64(r.Accounts.Imported)),
-		i18n.Int(int64(r.Categories.Imported)),
-		i18n.Int(int64(r.Rules.Imported)),
-		i18n.Int(int64(r.Transactions.Imported)),
-		i18n.Int(int64(r.DeletedBookings.Imported)),
-		i18n.Int(int64(r.PendingBookings.Imported)),
-		i18n.Int(int64(r.Documents.Copied)),
-		i18n.Int(int64(r.OCRTexts.Imported)),
-		i18n.Int(int64(r.Settings.Imported)),
-		i18n.Int(int64(r.TotalSkipped())),
-		i18n.Int(int64(r.Documents.Missing)),
-		i18n.Int(int64(r.Documents.Refused)),
-		i18n.Int(int64(r.PaymentOrdersLeftBehind)),
-	)
+	counts := []struct {
+		key   i18n.Key
+		count int
+	}{
+		{i18n.FinDeskImportCountAccountGroups, r.AccountGroups.Imported},
+		{i18n.FinDeskImportCountBankConnections, r.BankConnections.Imported},
+		{i18n.FinDeskImportCountAccounts, r.Accounts.Imported},
+		{i18n.FinDeskImportCountCategories, r.Categories.Imported},
+		{i18n.FinDeskImportCountRules, r.Rules.Imported},
+		{i18n.FinDeskImportCountTransactions, r.Transactions.Imported},
+		{i18n.FinDeskImportCountDeletedBookings, r.DeletedBookings.Imported},
+		{i18n.FinDeskImportCountPendingBookings, r.PendingBookings.Imported},
+		{i18n.FinDeskImportCountDocuments, r.Documents.Copied},
+		{i18n.FinDeskImportCountOCRTexts, r.OCRTexts.Imported},
+		{i18n.FinDeskImportCountSettings, r.Settings.Imported},
+		{i18n.FinDeskImportCountSkipped, r.TotalSkipped()},
+		{i18n.FinDeskImportCountMissingFiles, r.Documents.Missing},
+		{i18n.FinDeskImportCountRefusedDocuments, r.Documents.Refused},
+		{i18n.FinDeskImportCountLeftBehindOrders, r.PaymentOrdersLeftBehind},
+	}
+
+	lines := make([]string, 0, len(counts)+2)
+	for _, count := range counts {
+		if count.count == 0 {
+			continue
+		}
+		lines = append(lines, i18n.Format(
+			language,
+			count.key,
+			i18n.Int(int64(count.count)),
+		))
+	}
+	if len(lines) == 0 {
+		lines = append(lines, i18n.Text(language, i18n.FinDeskImportNothing))
+	}
 	if r.ServerURLsFilled > 0 {
-		text += " " + i18n.Format(
+		lines = append(lines, i18n.Format(
 			language,
 			i18n.FinDeskImportServerURLsFilled,
 			i18n.Int(int64(r.ServerURLsFilled)),
-		)
+		))
 	}
 	if r.BankConnectionsWithoutServerURL > 0 {
-		text += " " + i18n.Format(
+		lines = append(lines, i18n.Format(
 			language,
 			i18n.FinDeskImportServerURLsMissing,
 			i18n.Int(int64(r.BankConnectionsWithoutServerURL)),
-		)
+		))
 	}
-	return text
+	return strings.Join(lines, "\n")
 }
 
 // ErrorKind identifies a FinDesk import failure.

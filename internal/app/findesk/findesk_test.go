@@ -223,7 +223,7 @@ func TestTheStateImportsTheFixtureAndReportsTheCounts(t *testing.T) {
 	}
 
 	text := state.ReportText()
-	if text == nil || !strings.Contains(*text, "payment orders") {
+	if text == nil || !strings.Contains(*text, "payment order") {
 		t.Errorf("report text = %v", text)
 	}
 }
@@ -312,16 +312,20 @@ func TestReportTextBreaksDownEverySkippedRowOnce(t *testing.T) {
 	}
 
 	text := ReportText(report, i18n.En)
-	if !strings.Contains(text, "Imported 0 account groups") {
+	if !strings.Contains(text, "4 transactions") {
 		t.Errorf("text = %q", text)
 	}
-	if !strings.Contains(text, "2 documents, 0 OCR texts and 5 settings") {
+	if !strings.Contains(text, "2 documents") || !strings.Contains(text, "5 settings") {
 		t.Errorf("text = %q", text)
 	}
-	if !strings.Contains(text, "Skipped 7 rows, 2 documents with a missing file and 1 refused documents") {
+	if !strings.Contains(text, "7 rows skipped") {
 		t.Errorf("text = %q", text)
 	}
-	if !strings.Contains(text, "Left 7 payment orders behind") {
+	if !strings.Contains(text, "2 documents with a missing file") ||
+		!strings.Contains(text, "1 document could not be copied") {
+		t.Errorf("text = %q", text)
+	}
+	if !strings.Contains(text, "7 payment orders left behind") {
 		t.Errorf("text = %q", text)
 	}
 	if !strings.Contains(
@@ -331,7 +335,7 @@ func TestReportTextBreaksDownEverySkippedRowOnce(t *testing.T) {
 	) {
 		t.Errorf("text = %q", text)
 	}
-	if lines := len(strings.Split(strings.TrimSuffix(text, "\n"), "\n")); lines != 2 {
+	if lines := len(strings.Split(strings.TrimSuffix(text, "\n"), "\n")); lines != 8 {
 		t.Errorf("lines = %d, text = %q", lines, text)
 	}
 }

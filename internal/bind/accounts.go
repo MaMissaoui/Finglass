@@ -1116,6 +1116,25 @@ func accountsBalancePath(history []balance.BalancePoint, language i18n.Language)
 		}
 	}
 	currency := history[0].Balance.Currency
+	if high == low {
+		// A flat series sits in the middle of the chart; pad the domain so the
+		// axis labels describe the same range the line is drawn in.
+		unit := int64(1)
+		for exponent := uint32(0); exponent < currency.MinorExponent(); exponent++ {
+			unit *= 10
+		}
+		value := high
+		absolute := value
+		if absolute < 0 {
+			absolute = -absolute
+		}
+		padding := unit
+		if tenth := absolute / 10; tenth > padding {
+			padding = tenth
+		}
+		low = value - padding
+		high = value + padding
+	}
 	span := high - low
 
 	var path strings.Builder

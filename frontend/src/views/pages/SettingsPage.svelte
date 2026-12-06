@@ -513,30 +513,34 @@
         {#each dto.categoryRows as row (rowKey(row))}
           <div class="category-row" data-category-id={row.id}>
             <span class="colour-dot" style:background={row.colour} aria-hidden="true"></span>
-            <span class="row-name">{row.name}</span>
-            {#if row.transfer}
-              <span class="small">{t('CategoryTransferLabel')}</span>
-            {/if}
-            {#if row.taxRelevant}
-              <span class="tax">{t('TaxRelevant')}</span>
-            {/if}
-            {#if row.budgetText !== ''}
-              <span class="small">{row.budgetText}</span>
-            {/if}
-            <span class="small">{row.usageText}</span>
-            <IconButton
-              icon="edit"
-              label={t('Edit')}
-              iconSize={20}
-              onclick={() => run(() => api.settingsOpenEditCategory(row.id))}
-            />
-            <IconButton
-              icon="delete"
-              label={t('Delete')}
-              iconSize={20}
-              destructive
-              onclick={() => run(() => api.settingsOpenDeleteCategory(row.id))}
-            />
+            <span class="name-cell">
+              <span class="row-name">{row.name}</span>
+              {#if row.transfer}
+                <span class="small">{t('CategoryTransferLabel')}</span>
+              {/if}
+            </span>
+            <span class="row-figures">
+              <span class="tax tax-col">
+                {#if row.taxRelevant}{t('TaxRelevant')}{/if}
+              </span>
+              <span class="small budget-col" data-testid="category-budget">{row.budgetText}</span>
+              <span class="small usage-col">{row.usageText}</span>
+            </span>
+            <span class="row-actions">
+              <IconButton
+                icon="edit"
+                label={t('Edit')}
+                iconSize={20}
+                onclick={() => run(() => api.settingsOpenEditCategory(row.id))}
+              />
+              <IconButton
+                icon="delete"
+                label={t('Delete')}
+                iconSize={20}
+                destructive
+                onclick={() => run(() => api.settingsOpenDeleteCategory(row.id))}
+              />
+            </span>
           </div>
         {/each}
 
@@ -1231,6 +1235,7 @@
 
   .list-body {
     display: flex;
+    container-type: inline-size;
     flex-direction: column;
     gap: 12px;
   }
@@ -1252,8 +1257,58 @@
   .category-row {
     display: flex;
     align-items: center;
-    gap: 8px;
-    height: 46px;
+    gap: 6px;
+    min-height: 46px;
+  }
+
+  .name-cell {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .name-cell .row-name {
+    flex: 0 1 auto;
+  }
+
+  .row-figures,
+  .row-actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* A narrow list keeps the name readable: the figures move to a second line,
+     still in fixed columns so they line up from row to row. */
+  @container (max-width: 560px) {
+    .category-row {
+      display: grid;
+      grid-template-columns: 12px minmax(0, 1fr) auto;
+      grid-template-areas:
+        'dot name actions'
+        '. figures figures';
+      row-gap: 0;
+      padding: 4px 0 8px;
+    }
+
+    .colour-dot {
+      grid-area: dot;
+    }
+
+    .name-cell {
+      grid-area: name;
+    }
+
+    .row-actions {
+      grid-area: actions;
+    }
+
+    .row-figures {
+      grid-area: figures;
+    }
   }
 
   .colour-dot {
@@ -1286,6 +1341,32 @@
     font-size: var(--type-label-small-size);
     font-weight: var(--type-label-small-weight);
     white-space: nowrap;
+  }
+
+  .tax-col {
+    flex: none;
+    width: 100px;
+    overflow: hidden;
+    text-align: right;
+    text-overflow: ellipsis;
+  }
+
+  .budget-col {
+    flex: none;
+    width: 104px;
+    overflow: hidden;
+    text-align: right;
+    text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .usage-col {
+    flex: none;
+    width: 80px;
+    overflow: hidden;
+    text-align: right;
+    text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums;
   }
 
   .rule-row {

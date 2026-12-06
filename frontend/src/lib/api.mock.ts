@@ -343,12 +343,13 @@ const dashboardScenarios: Record<string, DashboardScenario> = {
 };
 
 // A migration report is runtime data the Go wizard puts into the DTO, not a
-// translation key. This is the empty report the reference screenshot shows.
-const emptyMigrationReport =
-  'Imported 0 account groups, 0 bank connections, 0 accounts, 0 categories, 0 rules, ' +
-  '0 transactions, 0 deleted bookings, 0 pending bookings, 0 documents, 0 OCR texts ' +
-  'and 0 settings. Skipped 0 rows, 0 documents with a missing file and 0 refused ' +
-  'documents. Left 0 payment orders behind.';
+// translation key. This is the report the reference screenshot shows.
+const migrationReport = [
+  '3 accounts',
+  '1 category',
+  '12 transactions',
+  '2 documents could not be copied',
+].join('\n');
 
 function scenarioName(): string {
   if (typeof location === 'undefined') {
@@ -649,7 +650,7 @@ function initialState(scenario: string): MockState {
       state.mode = 'migrate';
       state.migrationStep = 'summary';
       state.migrationSummaryLines = [
-        translate('en', 'MigrationProfileMigrated', 'Personal', emptyMigrationReport),
+        translate('en', 'MigrationProfileMigrated', 'Personal', migrationReport),
         translate('en', 'MigrationProfileSkipped', 'Business'),
       ];
       break;
@@ -882,7 +883,7 @@ export function createMockApi(scenario = scenarioName()): Api {
       state.migrationSummaryLines.push(
         outcome === 'skipped'
           ? translate(state.language, 'MigrationProfileSkipped', name)
-          : translate(state.language, 'MigrationProfileMigrated', name, emptyMigrationReport),
+          : translate(state.language, 'MigrationProfileMigrated', name, migrationReport),
       );
     }
     state.migrationProfileIndex += 1;

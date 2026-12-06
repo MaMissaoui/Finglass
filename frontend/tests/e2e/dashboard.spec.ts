@@ -197,6 +197,25 @@ test('the month header moves, selects and returns to the current month', async (
   await expect(page.getByRole('button', { name: 'October 2026' })).toBeVisible();
 });
 
+test('the first-run step numbers sit on their titles first line', async ({ page }) => {
+  await goto(page, 'dashboard-first-run-en');
+  const steps = page.locator('.step');
+  await expect(steps.first()).toBeVisible();
+  const count = await steps.count();
+  expect(count).toBeGreaterThan(0);
+  for (let index = 0; index < count; index += 1) {
+    const number = await steps.nth(index).locator('.number').boundingBox();
+    const title = await steps.nth(index).locator('h3').boundingBox();
+    expect(number).not.toBeNull();
+    expect(title).not.toBeNull();
+    if (number && title) {
+      const numberCentre = number.y + number.height / 2;
+      const titleCentre = title.y + title.height / 2;
+      expect(Math.abs(numberCentre - titleCentre)).toBeLessThanOrEqual(4);
+    }
+  }
+});
+
 test('every dashboard link lands on its screen', async ({ page }) => {
   await goto(page, 'dashboard-en-light');
   await expectDashboard(page);

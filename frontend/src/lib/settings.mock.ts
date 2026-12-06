@@ -74,7 +74,7 @@ const referenceProfiles = ['Personal', 'Business'];
 
 /** The reference backup's file name and manifest data. */
 export const mockBackupFile = 'finglass-backup-2026-10-15.zip';
-const mockBackupCreated = '2026-10-15T12:34:56Z';
+const mockBackupCreated = '15.10.2026 14:34';
 const mockBackupTransactions = 42;
 const mockBackupDocuments = 3;
 
@@ -699,25 +699,27 @@ export function createMockSettings(options: MockSettingsOptions = {}): MockSetti
   }
 
   function findeskReport(): string {
-    const summary = translate(
-      language,
-      'FinDeskImportSummary',
-      1,
-      2,
-      3,
-      4,
-      5,
-      42,
-      0,
-      0,
-      2,
-      0,
-      8,
-      8,
-      2,
-      1,
-      1,
-    );
+    const counts: [string, number][] = [
+      ['FinDeskImportCountAccountGroups', 1],
+      ['FinDeskImportCountBankConnections', 2],
+      ['FinDeskImportCountAccounts', 3],
+      ['FinDeskImportCountCategories', 4],
+      ['FinDeskImportCountRules', 5],
+      ['FinDeskImportCountTransactions', 42],
+      ['FinDeskImportCountDeletedBookings', 0],
+      ['FinDeskImportCountPendingBookings', 0],
+      ['FinDeskImportCountDocuments', 2],
+      ['FinDeskImportCountOCRTexts', 0],
+      ['FinDeskImportCountSettings', 8],
+      ['FinDeskImportCountSkipped', 8],
+      ['FinDeskImportCountMissingFiles', 2],
+      ['FinDeskImportCountRefusedDocuments', 1],
+      ['FinDeskImportCountLeftBehindOrders', 1],
+    ];
+    const summary = counts
+      .filter(([, count]) => count > 0)
+      .map(([key, count]) => translate(language, key, count))
+      .join('\n');
     return `${summary}\n${translate(language, 'FinDeskImportSkipped', 1, 1, 1, 2)}`;
   }
 

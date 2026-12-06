@@ -86,7 +86,7 @@
 
   .step {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 12px;
   }
 
@@ -97,6 +97,7 @@
     justify-content: center;
     width: 28px;
     height: 28px;
+    margin-top: -5px;
     border-radius: 14px;
     background: var(--color-selected);
     color: var(--color-on-selected);
@@ -130,6 +131,10 @@
     display: flex;
     justify-content: flex-start;
     padding-top: 4px;
+  }
+
+  .action :global(.text) {
+    margin-left: -12px;
   }
 
   .primary-action {
