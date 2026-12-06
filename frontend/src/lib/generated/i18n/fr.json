@@ -963,5 +963,7 @@
   "BankListSkippedReason": "%s : %d",
   "ErrorBankListTooLarge": "Le fichier de la liste des banques dépasse 10 Mo.",
   "ErrorBankListUseCsv": "Choisissez la version .csv de la liste DK.",
-  "ErrorBankListMissingColumn": "La liste des banques n'a pas de colonne %s."
+  "ErrorBankListMissingColumn": "La liste des banques n'a pas de colonne %s.",
+  "TransactionsFilters": "Filtres",
+  "TransactionsFiltersActive": "Filtres (%d)"
 }

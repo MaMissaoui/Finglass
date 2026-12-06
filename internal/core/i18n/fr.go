@@ -967,4 +967,6 @@ var frTexts = [NumKeys]string{ // #nosec G101 -- UI labels such as "PIN" or "Pas
 	ErrorBankListTooLarge:               "Le fichier de la liste des banques dépasse 10 Mo.",
 	ErrorBankListUseCsv:                 "Choisissez la version .csv de la liste DK.",
 	ErrorBankListMissingColumn:          "La liste des banques n'a pas de colonne %s.",
+	TransactionsFilters:                 "Filtres",
+	TransactionsFiltersActive:           "Filtres (%d)",
 }

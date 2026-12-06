@@ -38,13 +38,47 @@
   let searchText = $state('');
   let moreMenuOpen = $state(false);
   let pageWidth = $state(1440);
+  let windowWidth = $state(typeof window === 'undefined' ? 1440 : window.innerWidth);
+  let filtersOpen = $state(false);
+  let filtersWrap = $state<HTMLDivElement>();
+  let filtersButton = $state<HTMLButtonElement>();
   let searchTimer: ReturnType<typeof setTimeout> | undefined;
 
   const language = $derived<Language>(languageFromCode(shell.language));
   const panelShown = $derived(pageWidth >= 1000);
   const panelWide = $derived(pageWidth >= 1040);
+  const filtersCollapsed = $derived(pageWidth < 900 && windowWidth < 900);
   const incomeSplit = $derived(splitCurrencyAmounts(dto?.incomeAmounts ?? []));
   const expenseSplit = $derived(splitCurrencyAmounts(dto?.expenseAmounts ?? []));
+
+  const activeFilterCount = $derived.by(() => {
+    if (dto === null) {
+      return 0;
+    }
+    let count = 0;
+    if (dto.periodExtra !== '' || dto.periodIndex !== 5) {
+      count += 1;
+    }
+    if (dto.categoryIndex !== 0) {
+      count += 1;
+    }
+    if (!panelShown && dto.hasAccounts && dto.accountIndex !== 0) {
+      count += 1;
+    }
+    if (dto.directionIndex !== 0) {
+      count += 1;
+    }
+    if (dto.amountLabel !== t('AmountFilterAny')) {
+      count += 1;
+    }
+    return count;
+  });
+
+  const filtersLabel = $derived(
+    activeFilterCount === 0
+      ? t('TransactionsFilters')
+      : t('TransactionsFiltersActive', activeFilterCount),
+  );
 
   function t(key: string, ...args: FormatArg[]): string {
     return translate(language, key, ...args);
@@ -68,6 +102,14 @@
       searchTimer = undefined;
       void run(() => api.transactionsSearch(text));
     }, 250);
+  }
+
+  function closeFilters(): void {
+    if (!filtersOpen) {
+      return;
+    }
+    filtersOpen = false;
+    filtersButton?.focus();
   }
 
   function closeTopLayer(): void {
@@ -114,6 +156,10 @@
       void run(() => api.transactionsCloseDetail());
       return;
     }
+    if (filtersOpen) {
+      closeFilters();
+      return;
+    }
     moreMenuOpen = false;
   }
 
@@ -155,9 +201,20 @@
         }
       });
 
+    const onPointerDown = (event: PointerEvent): void => {
+      if (!filtersOpen) {
+        return;
+      }
+      if (filtersWrap && !filtersWrap.contains(event.target as Node)) {
+        closeFilters();
+      }
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+
     return () => {
       disposed = true;
       stop();
+      document.removeEventListener('pointerdown', onPointerDown);
       if (searchTimer !== undefined) {
         clearTimeout(searchTimer);
       }
@@ -166,12 +223,57 @@
 </script>
 
 <svelte:window
+  bind:innerWidth={windowWidth}
   onkeydown={(event) => {
     if (event.key === 'Escape') {
       closeTopLayer();
     }
   }}
 />
+
+{#snippet filterPills(page: TransactionsDTO)}
+  <FilterPill
+    label={page.periodExtra !== ''
+      ? page.periodExtra
+      : (page.periodOptions[page.periodIndex] ?? '')}
+    options={page.periodOptions}
+    selected={page.periodExtra !== '' ? -1 : page.periodIndex}
+    icon="date_range"
+    onchosen={(index) => {
+      if (index === page.periodOptions.length - 1) {
+        void run(() => api.transactionsOpenRange());
+      } else {
+        void run(() => api.transactionsPeriodChanged(index));
+      }
+    }}
+  />
+  <FilterPill
+    label={page.categoryOptions[page.categoryIndex] ?? ''}
+    options={page.categoryOptions}
+    selected={page.categoryIndex}
+    onchosen={(index) => run(() => api.transactionsCategoryChanged(index))}
+  />
+  {#if !panelShown && page.hasAccounts}
+    <FilterPill
+      label={page.accountOptions[page.accountIndex] ?? ''}
+      options={page.accountOptions}
+      selected={page.accountIndex}
+      onchosen={(index) => run(() => api.transactionsAccountChanged(index))}
+    />
+  {/if}
+  <FilterPill
+    label={page.directionOptions[page.directionIndex] ?? ''}
+    options={page.directionOptions}
+    selected={page.directionIndex}
+    onchosen={(index) => run(() => api.transactionsDirectionChanged(index))}
+  />
+  <FilterPill
+    label={page.amountLabel}
+    options={[]}
+    opensMenu={false}
+    onactivate={() => run(() => api.transactionsOpenAmount())}
+  />
+{/snippet}
 
 <div class="transactions-page" data-testid="transactions-page" bind:clientWidth={pageWidth}>
   {#if dto === null}
@@ -294,49 +396,35 @@
             oninput={searchChanged}
           />
         </div>
-        <div class="filters">
-          <FilterPill
-            label={dto.periodExtra !== ''
-              ? dto.periodExtra
-              : (dto.periodOptions[dto.periodIndex] ?? '')}
-            options={dto.periodOptions}
-            selected={dto.periodExtra !== '' ? -1 : dto.periodIndex}
-            icon="date_range"
-            onchosen={(index) => {
-              if (index === (dto?.periodOptions.length ?? 0) - 1) {
-                void run(() => api.transactionsOpenRange());
-              } else {
-                void run(() => api.transactionsPeriodChanged(index));
-              }
-            }}
-          />
-          <FilterPill
-            label={dto.categoryOptions[dto.categoryIndex] ?? ''}
-            options={dto.categoryOptions}
-            selected={dto.categoryIndex}
-            onchosen={(index) => run(() => api.transactionsCategoryChanged(index))}
-          />
-          {#if !panelShown && dto.hasAccounts}
-            <FilterPill
-              label={dto.accountOptions[dto.accountIndex] ?? ''}
-              options={dto.accountOptions}
-              selected={dto.accountIndex}
-              onchosen={(index) => run(() => api.transactionsAccountChanged(index))}
-            />
-          {/if}
-          <FilterPill
-            label={dto.directionOptions[dto.directionIndex] ?? ''}
-            options={dto.directionOptions}
-            selected={dto.directionIndex}
-            onchosen={(index) => run(() => api.transactionsDirectionChanged(index))}
-          />
-          <FilterPill
-            label={dto.amountLabel}
-            options={[]}
-            opensMenu={false}
-            onactivate={() => run(() => api.transactionsOpenAmount())}
-          />
-        </div>
+        {#if filtersCollapsed}
+          <div class="filters filters-collapsed" bind:this={filtersWrap}>
+            <button
+              bind:this={filtersButton}
+              type="button"
+              class="filters-button"
+              aria-expanded={filtersOpen}
+              aria-controls={filtersOpen ? 'transactions-filters-popover' : undefined}
+              onclick={() => (filtersOpen = !filtersOpen)}
+            >
+              <span class="label">{filtersLabel}</span>
+              <span class="arrow"><Icon name="arrow_drop_down" size={16} /></span>
+            </button>
+            {#if filtersOpen}
+              <div
+                class="filters-popover"
+                id="transactions-filters-popover"
+                role="group"
+                aria-label={t('TransactionsFilters')}
+              >
+                {@render filterPills(dto)}
+              </div>
+            {/if}
+          </div>
+        {:else}
+          <div class="filters">
+            {@render filterPills(dto)}
+          </div>
+        {/if}
       </div>
 
       {#if dto.showBack}
@@ -738,6 +826,67 @@
     flex: 0 1 auto;
     flex-wrap: wrap;
     gap: 8px;
+  }
+
+  .filters-collapsed {
+    position: relative;
+    display: block;
+    flex: none;
+  }
+
+  .filters-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: var(--size-control-height);
+    min-width: max-content;
+    padding: 0 10px 0 14px;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: var(--color-control-fill);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: var(--type-label-size);
+    font-weight: var(--type-label-weight);
+    cursor: pointer;
+  }
+
+  .filters-button:hover {
+    background: var(--color-control-fill-hover);
+  }
+
+  .filters-button:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  .filters-button .label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .filters-button .arrow {
+    display: inline-flex;
+    flex: none;
+    color: var(--color-muted-text);
+  }
+
+  .filters-popover {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 4px);
+    right: 0;
+    display: flex;
+    width: max-content;
+    min-width: 220px;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px;
+    border: 1px solid var(--color-divider);
+    border-radius: var(--radius-menu);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-menu);
   }
 
   .back {

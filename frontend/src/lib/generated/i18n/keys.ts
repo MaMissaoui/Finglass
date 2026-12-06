@@ -966,6 +966,8 @@ export const keys = [
   'ErrorBankListTooLarge',
   'ErrorBankListUseCsv',
   'ErrorBankListMissingColumn',
+  'TransactionsFilters',
+  'TransactionsFiltersActive',
 ] as const;
 
 export type Key = (typeof keys)[number];

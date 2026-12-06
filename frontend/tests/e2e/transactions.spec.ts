@@ -368,6 +368,93 @@ test('the custom-range, amount and delete dialogs validate and submit', async ({
   await expectClean(watcher);
 });
 
+test('pending rows stay upright and muted', async ({ page }) => {
+  const watcher = await watch(page);
+  await goto(page, 'transactions-chart-en', 1440, 720);
+
+  const pending = page.getByTestId('transactions-list').locator('.row.pending');
+  await expect(pending.first()).toBeVisible();
+  const styles = await pending.evaluateAll((rows) =>
+    rows.flatMap((row) =>
+      ['.date', '.title', '.amount'].flatMap((selector) => {
+        const element = row.querySelector(selector);
+        return element === null
+          ? []
+          : [{ selector, fontStyle: getComputedStyle(element).fontStyle }];
+      }),
+    ),
+  );
+  expect(styles.length).toBeGreaterThan(0);
+  for (const style of styles) {
+    expect(style.fontStyle, `${style.selector} is slanted`).toBe('normal');
+  }
+
+  await expectClean(watcher);
+});
+
+test('selected rows keep a visible checked checkbox and one batch-control style', async ({
+  page,
+}) => {
+  const watcher = await watch(page);
+  await goto(page, 'transactions-selection-en', 1440, 720);
+
+  const selected = page.getByTestId('transactions-list').locator('.row.selected');
+  await expect(selected).toHaveCount(3);
+  for (let index = 0; index < 3; index += 1) {
+    const checkbox = selected.nth(index).getByRole('checkbox');
+    await expect(checkbox).toBeVisible();
+    await expect(checkbox).toHaveAttribute('aria-checked', 'true');
+  }
+
+  const bar = page.getByTestId('selection-bar');
+  const category = bar.getByRole('button', { name: 'Category', exact: true });
+  const tax = bar.getByRole('button', { name: 'Tax', exact: true });
+  const [categoryStyle, taxStyle] = await Promise.all(
+    [category, tax].map((control) =>
+      control.evaluate((element) => {
+        const style = getComputedStyle(element);
+        return {
+          border: style.border,
+          backgroundColor: style.backgroundColor,
+        };
+      }),
+    ),
+  );
+  expect(categoryStyle).toEqual(taxStyle);
+
+  await expectClean(watcher);
+});
+
+test('narrow pages fold the filters into one button', async ({ page }) => {
+  const watcher = await watch(page);
+  await goto(page, 'transactions-en-light', 800, 560);
+
+  const filterButton = page.getByRole('button', { name: 'Filters', exact: true });
+  await expect(filterButton).toBeVisible();
+  await expect(page.locator('.filters .pill')).toHaveCount(0);
+
+  await filterButton.click();
+  const popover = page.getByRole('group', { name: 'Filters', exact: true });
+  await expect(popover).toBeVisible();
+  await expect(popover.getByRole('button', { name: 'All categories', exact: true })).toBeVisible();
+
+  await popover.getByRole('button', { name: 'All categories', exact: true }).click();
+  await page.getByRole('option', { name: 'Food', exact: true }).click();
+  await expect(page.locator('.figure-count')).toHaveText('6');
+  const activeButton = page.getByRole('button', { name: 'Filters (1)', exact: true });
+  await expect(activeButton).toBeVisible();
+
+  await page.keyboard.press('Escape');
+  await expect(popover).toHaveCount(0);
+  await expect(activeButton).toBeFocused();
+
+  await goto(page, 'transactions-en-light', 1100, 720);
+  await expect(page.getByRole('button', { name: 'This & last year', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Filters', exact: true })).toHaveCount(0);
+
+  await expectClean(watcher);
+});
+
 test('the localized dialog errors follow the DTO language', async ({ page }) => {
   const watcher = await watch(page);
   await goto(page, 'transactions-de-light', 1440, 900);

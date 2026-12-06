@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { TransactionsDTO } from '../../../lib/api';
   import { Icon } from '../../../lib/components';
-  import ActionPicker from './ActionPicker.svelte';
+  import FilterPill from './FilterPill.svelte';
   import TransactionRow from './TransactionRow.svelte';
 
   let {
@@ -41,13 +41,18 @@
       <span class="selection-count">{dto.selectionCountText}</span>
       <span class="selection-totals">{dto.selectionTotalsText}</span>
       <div class="selection-spacer"></div>
-      <ActionPicker
+      <FilterPill
         label={t('CategoryMenu')}
         options={dto.categoryNames}
-        primary
+        selected={-1}
         onchosen={onBatchCategory}
       />
-      <ActionPicker label={t('TaxMenu')} options={dto.taxOptions} onchosen={onBatchTax} />
+      <FilterPill
+        label={t('TaxMenu')}
+        options={dto.taxOptions}
+        selected={-1}
+        onchosen={onBatchTax}
+      />
       <button type="button" class="text-action" onclick={onSelectAll}>{t('SelectAll')}</button>
       <button type="button" class="text-action" onclick={onClearSelection}>
         {t('ClearSelection')}
@@ -115,6 +120,7 @@
         <TransactionRow
           {row}
           hasBalanceColumn={dto.hasBalanceColumn}
+          selectionVisible={dto.selectionVisible}
           {t}
           {onOpen}
           {onToggleSelect}
