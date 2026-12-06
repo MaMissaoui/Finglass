@@ -229,6 +229,71 @@ func secretServicePID(t *testing.T) int {
 	return int(pid)
 }
 
+// TestLinuxStoreDHAESSessionRoundTrips opens a fresh DH-AES session for every
+// round and checks that the exact secret comes back. With the old key
+// derivation about one session in 256 used a different key, so this fails with
+// about 98% probability.
+func TestLinuxStoreDHAESSessionRoundTrips(t *testing.T) {
+	store := linuxTestStore(t, time.Now)
+	if !store.IsAvailable() {
+		t.Fatal("the system credential store is not available")
+	}
+
+	for i := 0; i < 1000; i++ {
+		store.mu.Lock()
+		store.wipeSessionLocked()
+		store.mu.Unlock()
+
+		secret := []byte(fmt.Sprintf("dh-aes-round-trip-%d", i))
+		if err := store.Write(storetest.Account, secret); err != nil {
+			t.Fatalf("round %d: Write: %v", i, err)
+		}
+		got, found, err := store.Read(storetest.Account)
+		if err != nil {
+			t.Fatalf("round %d: Read: %v", i, err)
+		}
+		if !found {
+			t.Fatalf("round %d: Read = absent", i)
+		}
+		if !bytes.Equal(got, secret) {
+			t.Fatalf("round %d: Read = %q, want %q", i, got, secret)
+		}
+	}
+}
+
+// TestLinuxStoreDHAESSessionProperties checks that prepare opens a DH-AES
+// session with a 16-byte key and that the session encrypts a fresh secret.
+func TestLinuxStoreDHAESSessionProperties(t *testing.T) {
+	store := linuxTestStore(t, time.Now)
+	if !store.IsAvailable() {
+		t.Fatal("the system credential store is not available")
+	}
+
+	store.mu.Lock()
+	session := store.session
+	store.mu.Unlock()
+	if session == nil {
+		t.Fatal("the store has no session after a successful availability check")
+	}
+	if session.Mode != secretservice.AuthenticationDHAES {
+		t.Fatalf("session mode = %q, want %q", session.Mode, secretservice.AuthenticationDHAES)
+	}
+	if len(session.AESKey) != 16 {
+		t.Fatalf("AES key length = %d, want 16", len(session.AESKey))
+	}
+
+	secret, err := session.NewSecret([]byte("x"))
+	if err != nil {
+		t.Fatalf("NewSecret: %v", err)
+	}
+	if len(secret.Parameters) != 16 {
+		t.Fatalf("IV length = %d, want 16", len(secret.Parameters))
+	}
+	if bytes.Equal(secret.Value, []byte("x")) {
+		t.Fatal("NewSecret returned the plaintext value")
+	}
+}
+
 // TestLinuxStoreHungDaemonCostsOneDeadline stops the keyring daemon and asserts
 // that a failed availability check costs one deadline, keeps the client and
 // never opens a plaintext session. It is gated twice because stopping the

@@ -4,8 +4,10 @@ package credstore
 
 import (
 	"context"
+	"crypto/rand"
 	"errors"
 	"fmt"
+	"math/big"
 	"sync"
 	"time"
 
@@ -25,7 +27,7 @@ const (
 
 	// defaultCallTimeout bounds every D-Bus call this file makes itself.
 	defaultCallTimeout = 2 * time.Second
-	// defaultSessionOpenTimeout bounds the library's DH-AES handshake.
+	// defaultSessionOpenTimeout bounds the DH-AES handshake.
 	defaultSessionOpenTimeout = 3 * time.Second
 	// unavailableCache is how long an unavailable result is remembered, so a
 	// hung or absent service is not asked again on every UI refresh.
@@ -205,7 +207,7 @@ func (l *linuxStore) prepare() error {
 		l.client = client
 	}
 	if l.session == nil {
-		session, err := openSession(l.client)
+		session, err := l.openSession()
 		if err != nil {
 			l.handleOpenSessionErrorLocked(err)
 			return credentials.ErrUnavailable
@@ -249,15 +251,66 @@ func (l *linuxStore) collectionLocked() (bool, error) {
 // openSession opens a DH-AES encrypted session. Plaintext is used only when
 // the service refuses DH-AES with an error reply; a timeout, a closed
 // connection or any other failure returns the error, never a plaintext session.
-func openSession(client *secretservice.SecretService) (*secretservice.Session, error) {
-	session, err := client.OpenSession(secretservice.AuthenticationDHAES)
-	if err == nil {
-		return session, nil
-	}
-	if errorKind(err) != reply {
+func (l *linuxStore) openSession() (*secretservice.Session, error) {
+	private, public, err := newDHKeypair(rand.Reader)
+	if err != nil {
 		return nil, err
 	}
-	return client.OpenSession(secretservice.AuthenticationInsecurePlain)
+	// The public value goes out in its minimal big-endian form, as the library
+	// always sent it: only the shared secret needs the fixed width, and a
+	// daemon that refused another encoding would trigger the plaintext
+	// fallback below.
+	publicBytes := public.Bytes()
+
+	ctx, cancel := context.WithTimeout(context.Background(), l.sessionOpenTimeout)
+	var output kdbus.Variant
+	var path kdbus.ObjectPath
+	err = l.client.ServiceObj().
+		CallWithContext(ctx, "org.freedesktop.Secret.Service.OpenSession", 0,
+			secretservice.AuthenticationDHAES, kdbus.MakeVariant(publicBytes)).
+		Store(&output, &path)
+	cancel()
+	if err != nil {
+		// A call that somehow returned a path still owns a session that must
+		// not be leaked.
+		l.closeSessionAt(path)
+		if errorKind(err) == reply {
+			return l.client.OpenSession(secretservice.AuthenticationInsecurePlain)
+		}
+		return nil, err
+	}
+
+	theirPublicBytes, ok := output.Value().([]byte)
+	if !ok {
+		l.closeSessionAt(path)
+		return nil, errors.New("credential store session open failed: invalid DH-AES reply")
+	}
+	theirPublic := new(big.Int).SetBytes(theirPublicBytes)
+	key, err := dhAESKey(theirPublic, private)
+	if err != nil {
+		l.closeSessionAt(path)
+		return nil, err
+	}
+	return &secretservice.Session{
+		Mode:    secretservice.AuthenticationDHAES,
+		Path:    path,
+		Public:  public,
+		Private: private,
+		AESKey:  key,
+	}, nil
+}
+
+// closeSessionAt closes a session that was opened but cannot be used. The
+// error is deliberately ignored: a session that cannot be closed is already
+// gone.
+func (l *linuxStore) closeSessionAt(path kdbus.ObjectPath) {
+	if l.client == nil || path == "" {
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), l.callTimeout)
+	_ = l.client.Obj(path).
+		CallWithContext(ctx, "org.freedesktop.Secret.Session.Close", 0).Err
+	cancel()
 }
 
 // kind classifies a D-Bus failure by what it proves about the connection.
