@@ -436,16 +436,27 @@ func TestReportsExportsWriteTheDialogPath(t *testing.T) {
 	for _, testCase := range cases {
 		t.Run(testCase.name, func(t *testing.T) {
 			path := filepath.Join(t.TempDir(), testCase.name)
+			release := make(chan struct{})
+			var releaseOnce sync.Once
+			releaseExport := func() { releaseOnce.Do(func() { close(release) }) }
+			t.Cleanup(releaseExport)
 			fake.mu.Lock()
 			fake.filePath = path
 			fake.fileResult = true
 			fake.fileCalls = 0
+			fake.onFile = func() { <-release }
 			fake.mu.Unlock()
+			defer func() {
+				fake.mu.Lock()
+				fake.onFile = nil
+				fake.mu.Unlock()
+			}()
 
 			testCase.call()
 			waitForReports(t, session, events, "the started export", func(page ReportsPageState) bool {
 				return page.State.IsExporting
 			})
+			releaseExport()
 			page := waitForReports(t, session, events, "the finished export", func(page ReportsPageState) bool {
 				return !page.State.IsExporting && page.State.Message != nil
 			})
@@ -477,13 +488,21 @@ func TestReportsExportsWriteTheDialogPath(t *testing.T) {
 func TestReportsCancelledExportWritesNothingAndClearsExporting(t *testing.T) {
 	session, _, events := newLoadedReportsSession(t)
 	path := filepath.Join(t.TempDir(), "cancelled.csv")
+	release := make(chan struct{})
+	var releaseOnce sync.Once
+	releaseExport := func() { releaseOnce.Do(func() { close(release) }) }
+	t.Cleanup(releaseExport)
 	fake := &fakeFileDialogs{filePath: path, fileResult: false}
+	fake.mu.Lock()
+	fake.onFile = func() { <-release }
+	fake.mu.Unlock()
 	session.SetFileDialogs(fake)
 
 	session.ReportsExportCSV()
 	waitForReports(t, session, events, "the started cancelled export", func(page ReportsPageState) bool {
 		return page.State.IsExporting
 	})
+	releaseExport()
 	page := waitForReports(t, session, events, "the cancelled export", func(page ReportsPageState) bool {
 		return !page.State.IsExporting
 	})
