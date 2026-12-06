@@ -5,6 +5,7 @@
   let {
     row,
     hasBalanceColumn,
+    selectionVisible,
     t,
     onOpen,
     onToggleSelect,
@@ -14,6 +15,7 @@
   }: {
     row: TransactionRowDTO;
     hasBalanceColumn: boolean;
+    selectionVisible: boolean;
     t: (key: string) => string;
     onOpen: (id: number) => void;
     onToggleSelect: (id: number) => void;
@@ -61,6 +63,23 @@
       <span class="accent" aria-hidden="true"></span>
     {/if}
 
+    {#if selectionVisible && !row.pending}
+      <button
+        type="button"
+        class="row-check"
+        role="checkbox"
+        aria-checked={row.selected}
+        onclick={() => onToggleSelect(row.id)}
+      >
+        <span class="box" class:checked={row.selected}>
+          {#if row.selected}
+            <Icon name="check" size={14} />
+          {/if}
+        </span>
+        <span class="visually-hidden">{row.title}</span>
+      </button>
+    {/if}
+
     <button
       type="button"
       class="row-main"
@@ -69,7 +88,7 @@
       onclick={activate}
     >
       <span class="select-column">
-        {#if row.isNew}
+        {#if row.isNew && !selectionVisible}
           <span class="new-dot" aria-hidden="true"></span>
           <span class="visually-hidden">{t('NewBooking')}</span>
         {/if}
@@ -235,6 +254,44 @@
     background: var(--color-primary);
   }
 
+  .row-check {
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    left: 10px;
+    display: inline-flex;
+    width: 24px;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .row-check:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: -2px;
+  }
+
+  .box {
+    display: inline-flex;
+    width: 18px;
+    height: 18px;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--color-muted-text);
+    border-radius: var(--radius-hairline);
+    background: transparent;
+    color: var(--color-on-primary);
+  }
+
+  .box.checked {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+  }
+
   .select-column {
     display: flex;
     flex: none;
@@ -353,10 +410,6 @@
 
   .amount.negative {
     color: var(--color-money-out);
-  }
-
-  .row.pending .amount {
-    font-style: italic;
   }
 
   .balance {

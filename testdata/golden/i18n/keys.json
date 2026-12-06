@@ -4639,6 +4639,16 @@
     "de": " · Saldo %s",
     "fr": " · Solde %s"
   },
+  "TransactionsFilters": {
+    "en": "Filters",
+    "de": "Filter",
+    "fr": "Filtres"
+  },
+  "TransactionsFiltersActive": {
+    "en": "Filters (%d)",
+    "de": "Filter (%d)",
+    "fr": "Filtres (%d)"
+  },
   "TransactionsSummary": {
     "en": "%d {1:transaction|transactions} · in %s · out %s",
     "de": "%d {1:Umsatz|Umsätze} · Eingang %s · Ausgang %s",

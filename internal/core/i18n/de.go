@@ -967,4 +967,6 @@ var deTexts = [NumKeys]string{ // #nosec G101 -- UI labels such as "PIN" or "Pas
 	ErrorBankListTooLarge:               "Die Bankenlistendatei ist größer als 10 MB.",
 	ErrorBankListUseCsv:                 "Wählen Sie die .csv-Version der DK-Liste.",
 	ErrorBankListMissingColumn:          "Der Bankenliste fehlt die Spalte %s.",
+	TransactionsFilters:                 "Filter",
+	TransactionsFiltersActive:           "Filter (%d)",
 }
