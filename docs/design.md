@@ -40,7 +40,8 @@ app shows where the money stands and what needs doing, with the calm precision o
 | Control edge | `control-border` | the edge of fields, checkboxes and the search field (at least 3:1 against paper); dividers stay `rule` |
 
 Amount colours: a booking going out is ink with a leading minus; a booking coming in is inflow with "+"; a balance
-is ink when ≥ 0 and alert when < 0. Totals of expenses are ink, never red.
+is ink when ≥ 0 and alert when < 0, except a loan, which is ink with its minus; a total that is negative only because
+of loans follows the loan rule. Totals of expenses are ink, never red.
 
 ## Type
 

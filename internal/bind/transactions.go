@@ -1078,7 +1078,7 @@ func transactionsPanelRows(
 		Label:    i18n.Text(language, i18n.AllAccounts),
 		Selected: state.Selection.Kind == accountpanel.SelectionAll,
 		NewCount: accountsNewCount(allNew),
-		Totals:   accountsAmounts(state.GrandTotal, allAccounts, language, len(state.GrandTotal) > 1),
+		Totals:   accountsAmounts(state.GrandTotal, allAccounts, language),
 	})
 
 	for groupIndex := range state.Groups {
@@ -1139,7 +1139,7 @@ func transactionsPanelRows(
 			Selected:    selected,
 			Collapsed:   collapsed,
 			NewCount:    accountsNewCount(group.NewCount),
-			Totals:      accountsAmounts(group.Totals, group.Accounts, language, false),
+			Totals:      accountsAmounts(group.Totals, group.Accounts, language),
 			Logo:        badge.Logo,
 			LogoLetters: badge.Letters,
 			LogoColour:  badge.Colour,

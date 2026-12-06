@@ -52,7 +52,7 @@
     if (tone === 'negative') {
       return 'negative';
     }
-    if (tone === 'loan' || tone === 'plain' || tone === 'zero') {
+    if (tone === 'plain' || tone === 'zero') {
       return 'muted';
     }
     return '';

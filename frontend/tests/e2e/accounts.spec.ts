@@ -253,6 +253,35 @@ test('the page pulls its state on mount', async ({ page }) => {
   expect(calls).toBeGreaterThanOrEqual(1);
 });
 
+test('loans stay ink while a credit card overdraft is alert', async ({ page }) => {
+  await goto(page, 'accounts');
+
+  const colourOf = (locator: Locator) =>
+    locator.evaluate((element) => getComputedStyle(element).color);
+  const positive = page.getByTestId('account-row-1').locator('.account-amount');
+  const loan = page.getByTestId('account-row-6').locator('.account-amount');
+  const card = page.getByTestId('account-row-7').locator('.account-amount');
+  const loansFigure = page
+    .getByTestId('accounts-figure')
+    .filter({ hasText: 'Of which loans' })
+    .locator('.figure-amount');
+
+  const ink = await colourOf(positive);
+  const alert = await page.evaluate(() => {
+    const probe = document.createElement('span');
+    probe.style.color = 'var(--color-error)';
+    document.body.append(probe);
+    const colour = getComputedStyle(probe).color;
+    probe.remove();
+    return colour;
+  });
+
+  expect(ink).not.toBe(alert);
+  await expect(loan).toHaveCSS('color', ink);
+  await expect(loansFigure).toHaveCSS('color', ink);
+  await expect(card).toHaveCSS('color', alert);
+});
+
 test('the Accounts header figures and actions do not overlap at 800 px', async ({ page }) => {
   const cases = [
     {

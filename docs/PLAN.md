@@ -191,6 +191,8 @@ with before/after screenshots (EN/DE, light/dark, narrow), PR.
   non-zero counts, one per line; first-run numbers align with their titles; unlock controls share the text's left edge;
   categories show tax flag, budget and bookings in their own columns (second line in a narrow list); document matches
   keep date and amount whole; a flat balance chart pads its axis and keeps the end label off the line.
+- [x] **UI review 2026-12-06, loan colour:** a loan's negative balance is ink with its minus everywhere (rows,
+  detail, "Of which loans"); other negative balances stay alert; multi-currency totals carry each currency's own tone.
 
 ## G11 — Windows and Linux
 

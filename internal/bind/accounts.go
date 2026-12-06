@@ -569,13 +569,8 @@ func accountsFigures(state accountsview.AccountsState, language i18n.Language) [
 			key = i18n.AccountsNetLabel
 		}
 		figures = append(figures, AccountsFigureDTO{
-			Label: i18n.Format(language, key, i18n.Int(int64(len(state.Accounts)))),
-			Values: accountsAmounts(
-				state.GrandTotal,
-				allAccounts,
-				language,
-				len(state.GrandTotal) > 1,
-			),
+			Label:     i18n.Format(language, key, i18n.Int(int64(len(state.Accounts)))),
+			Values:    accountsAmounts(state.GrandTotal, allAccounts, language),
 			Secondary: false,
 		})
 	}
@@ -583,7 +578,7 @@ func accountsFigures(state accountsview.AccountsState, language i18n.Language) [
 		totals := accountgrouping.GrandTotal(loans, state.PrimaryCurrency)
 		figures = append(figures, AccountsFigureDTO{
 			Label:     i18n.Text(language, i18n.AccountsLoansLabel),
-			Values:    accountsAmounts(totals, loans, language, true),
+			Values:    accountsAmounts(totals, loans, language),
 			Secondary: true,
 		})
 	}
@@ -594,17 +589,12 @@ func accountsAmounts(
 	totals []money.CurrencyTotal,
 	accounts []accountgrouping.AccountItem,
 	language i18n.Language,
-	plain bool,
 ) []AccountAmountDTO {
 	rows := make([]AccountAmountDTO, 0, len(totals))
 	for _, total := range totals {
-		tone := "plain"
-		if !plain {
-			tone = accountsToneCode(accountgrouping.BalanceToneFor(accounts, total.Currency))
-		}
 		rows = append(rows, AccountAmountDTO{
 			Text: format.Money(money.Money{Minor: total.Total, Currency: total.Currency}, language, false),
-			Tone: tone,
+			Tone: accountsToneCode(accountgrouping.BalanceToneFor(accounts, total.Currency)),
 		})
 	}
 	return rows
@@ -795,7 +785,7 @@ func accountsBankCard(
 		Offline:          offline,
 		Collapsed:        collapsed,
 		AccountCountText: i18n.Format(language, i18n.AccountCount, i18n.Int(int64(len(accounts)))),
-		Totals:           accountsAmounts(totals, groupingAccounts, language, false),
+		Totals:           accountsAmounts(totals, groupingAccounts, language),
 		Accounts:         rows,
 		Menu:             []BankMenuItemDTO{},
 		Logo:             badge.Logo,
@@ -876,12 +866,7 @@ func accountsPanelRows(state accountsview.AccountsState, language i18n.Language)
 		Selected:    state.Selection.Kind == accountpanel.SelectionAll,
 		Collapsed:   false,
 		NewCount:    accountsNewCount(allNew),
-		Totals: accountsAmounts(
-			state.GrandTotal,
-			allAccounts,
-			language,
-			len(state.GrandTotal) > 1,
-		),
+		Totals:      accountsAmounts(state.GrandTotal, allAccounts, language),
 		Indent:      false,
 		Logo:        "",
 		LogoLetters: "",
@@ -945,7 +930,7 @@ func accountsPanelRows(state accountsview.AccountsState, language i18n.Language)
 			Selected:    selected,
 			Collapsed:   collapsed,
 			NewCount:    accountsNewCount(group.NewCount),
-			Totals:      accountsAmounts(group.Totals, group.Accounts, language, false),
+			Totals:      accountsAmounts(group.Totals, group.Accounts, language),
 			Indent:      false,
 			Logo:        badge.Logo,
 			LogoLetters: badge.Letters,

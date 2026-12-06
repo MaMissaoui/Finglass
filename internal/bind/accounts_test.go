@@ -280,6 +280,25 @@ func TestAccountsFiguresPutThePrimaryCurrencyOnTheFigureLine(t *testing.T) {
 		if got := texts(figures[0]); !reflect.DeepEqual(got, []string{"$5.00", "€10.00"}) {
 			t.Fatalf("values = %+v, want the primary currency first", got)
 		}
+		for _, value := range figures[0].Values {
+			if value.Tone != "positive" {
+				t.Fatalf("tone of %s = %q, want each currency's own tone", value.Text, value.Tone)
+			}
+		}
+	})
+
+	t.Run("two currencies, one overdrawn", func(t *testing.T) {
+		figures := accountsFigures(state([]accountsview.AccountItem{
+			account(-1_000, money.EUR, "checking"),
+			account(500, usd, "savings"),
+		}, usd), i18n.En)
+		tones := make([]string, 0, len(figures[0].Values))
+		for _, value := range figures[0].Values {
+			tones = append(tones, value.Tone)
+		}
+		if !reflect.DeepEqual(tones, []string{"positive", "negative"}) {
+			t.Fatalf("tones = %v, want the overdrawn euro total in the alert tone", tones)
+		}
 	})
 
 	t.Run("loans only", func(t *testing.T) {
@@ -301,6 +320,28 @@ func TestAccountsFiguresPutThePrimaryCurrencyOnTheFigureLine(t *testing.T) {
 		}
 		if got := texts(figures[1]); !reflect.DeepEqual(got, []string{"-€90.00"}) {
 			t.Fatalf("loan values = %+v", got)
+		}
+		if got := figures[0].Values[0].Tone; got != "loan" {
+			t.Fatalf("net tone = %q, want loan", got)
+		}
+		if got := figures[1].Values[0].Tone; got != "loan" {
+			t.Fatalf("loan tone = %q, want loan", got)
+		}
+	})
+
+	t.Run("loan with a checking overdraft", func(t *testing.T) {
+		figures := accountsFigures(state([]accountsview.AccountItem{
+			account(-9_000, money.EUR, "loan"),
+			account(-500, money.EUR, "checking"),
+		}, money.EUR), i18n.En)
+		if len(figures) != 2 {
+			t.Fatalf("figures = %+v", figures)
+		}
+		if got := figures[0].Values[0].Tone; got != "negative" {
+			t.Fatalf("net tone = %q, want negative", got)
+		}
+		if got := figures[1].Values[0].Tone; got != "loan" {
+			t.Fatalf("loan tone = %q, want loan", got)
 		}
 	})
 }
@@ -326,7 +367,7 @@ func TestAccountsServiceLoadsEveryAppliedField(t *testing.T) {
 		t.Fatalf("net values = %+v", dto.Figures[0].Values)
 	}
 	if dto.Figures[1].Label != i18n.Text(i18n.En, i18n.AccountsLoansLabel) ||
-		!dto.Figures[1].Secondary || dto.Figures[1].Values[0].Tone != "plain" {
+		!dto.Figures[1].Secondary || dto.Figures[1].Values[0].Tone != "loan" {
 		t.Fatalf("loan figure = %+v", dto.Figures[1])
 	}
 
