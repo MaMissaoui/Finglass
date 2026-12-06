@@ -16,10 +16,11 @@ describe('balancePathGeometry', () => {
     expect(geometry.endY).toBe(chartPadding);
   });
 
-  it('draws a flat history on the middle line with no range', () => {
+  it('draws a flat history on the middle line with a padded domain', () => {
     const geometry = balancePathGeometry([{ minor: 0 }, { minor: 0 }, { minor: 0 }]);
     expect(geometry.path).toBe('M 0.00 100.00 L 350.00 100.00 L 700.00 100.00');
-    expect(geometry.highMinor).toBe(geometry.lowMinor);
+    expect(geometry.highMinor).toBe(100);
+    expect(geometry.lowMinor).toBe(-100);
     expect(geometry.endY).toBe(chartHeight / 2);
   });
 

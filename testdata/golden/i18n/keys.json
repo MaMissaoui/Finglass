@@ -492,7 +492,7 @@
   "BookingsSkippedHint": {
     "en": "Bookings imported before are skipped, as are ones that match an existing booking from another source (sync or manual entry) by date and amount.",
     "de": "Bereits importierte Buchungen werden übersprungen, ebenso solche, die nach Datum und Betrag zu einer bestehenden Buchung aus anderer Quelle (Sync oder manuell) passen.",
-    "fr": "Les écritures déjà importées sont ignorées, ainsi que celles qui correspondent à une écriture existante d'une autre source (sync ou saisie manuelle) par date et montant."
+    "fr": "Les écritures déjà importées sont ignorées, ainsi que celles qui correspondent à une écriture existante d'une autre source (synchronisation ou saisie manuelle) par date et montant."
   },
   "BudgetAmount": {
     "en": "Budget %s",
@@ -2720,7 +2720,7 @@
     "fr": "Budget mensuel (€, facultatif)"
   },
   "MonthlyIncomeExpenses": {
-    "en": "Monthly income & expenses - %s",
+    "en": "Monthly income & expenses – %s",
     "de": "Monatliche Einnahmen & Ausgaben – %s",
     "fr": "Revenus et dépenses mensuels – %s"
   },
@@ -3007,7 +3007,7 @@
   "OnlineSyncAvailable": {
     "en": "online sync available",
     "de": "Online-Sync verfügbar",
-    "fr": "sync en ligne disponible"
+    "fr": "synchronisation en ligne disponible"
   },
   "OnlineSyncNotYetAvailable": {
     "en": "Online sync isn't available in Finglass yet. Import your bank's statements under Transactions.",
@@ -3302,7 +3302,7 @@
   "PinAskedEverySync": {
     "en": "Your PIN is asked for on every sync. Tick “Remember PIN for syncs” in the PIN prompt to keep it in your system's secure credential store.",
     "de": "Ihre PIN wird bei jedem Sync abgefragt. Aktivieren Sie im PIN-Dialog „PIN für Syncs merken“, um sie im sicheren Anmeldedatenspeicher Ihres Systems zu speichern.",
-    "fr": "Votre PIN est demandé à chaque sync. Cochez « Mémoriser le PIN pour les syncs » dans la boîte de dialogue pour le conserver dans le magasin d'identifiants sécurisé de votre système."
+    "fr": "Votre PIN est demandé à chaque synchronisation. Cochez « Mémoriser le PIN pour les synchronisations » dans la boîte de dialogue pour le conserver dans le magasin d'identifiants sécurisé de votre système."
   },
   "PinExplanation": {
     "en": "Online banking PIN for user %s.",
@@ -3337,7 +3337,7 @@
   "PinNeverStored": {
     "en": "Your PIN is asked for on every sync and can't be stored on this system.",
     "de": "Ihre PIN wird bei jedem Sync abgefragt und kann auf diesem System nicht gespeichert werden.",
-    "fr": "Votre PIN est demandé à chaque sync et ne peut pas être stocké sur ce système."
+    "fr": "Votre PIN est demandé à chaque synchronisation et ne peut pas être stocké sur ce système."
   },
   "PinNotSaved": {
     "en": "The PIN could not be saved in the system's secure credential store.",
@@ -3347,7 +3347,7 @@
   "PinSavedForSyncs": {
     "en": "PIN saved for syncs",
     "de": "PIN für Syncs gespeichert",
-    "fr": "PIN enregistré pour les syncs"
+    "fr": "PIN enregistré pour les synchronisations"
   },
   "PlaintextLeftoverDeletedProfile": {
     "en": "Deleted profile",
@@ -3602,7 +3602,7 @@
   "RememberPinForSyncs": {
     "en": "Remember PIN for syncs",
     "de": "PIN für Syncs merken",
-    "fr": "Mémoriser le PIN pour les syncs"
+    "fr": "Mémoriser le PIN pour les synchronisations"
   },
   "RememberedTan": {
     "en": "Remembered TAN procedure: %s",

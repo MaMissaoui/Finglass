@@ -197,6 +197,10 @@ with before/after screenshots (EN/DE, light/dark, narrow), PR.
   audit text keep "-"; amount input accepts either.
 - [x] **UI review 2026-12-06, further currencies:** an amount in another currency joins its figure as "+ x" or
   "− x" in its own colour (Accounts header and panel, dashboard "in other currencies").
+- [x] **UI review 2026-12-06, second pass:** French labels show in full (tax badge, receipts tile, custom-range
+  segment, rule scope, account last-fetch date); import column selects keep their arrow inside the field; form labels
+  align with their control; Offline hides online-only field errors; chart end labels move clear of the line; FR
+  "synchronisation" instead of "sync", EN en dash in the monthly report title.
 
 ## G11 — Windows and Linux
 

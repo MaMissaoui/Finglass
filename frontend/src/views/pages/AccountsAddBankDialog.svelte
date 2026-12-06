@@ -40,10 +40,16 @@
   let blzToken = 0;
 
   // The field the error belongs to is on screen; otherwise the error falls
-  // back to the general slot.
+  // back to the general slot. An online-only field's error has no slot while
+  // Offline is selected, so it stays hidden until Online shows it again.
   const errorFieldVisible = $derived(
     dialog.errorField === 'name' ||
       (online && (dialog.errorField === 'blz' || dialog.errorField === 'server')),
+  );
+  const generalErrorVisible = $derived(
+    dialog.errorText !== '' &&
+      !errorFieldVisible &&
+      (online || (dialog.errorField !== 'blz' && dialog.errorField !== 'server')),
   );
 
   async function updateSearch(text: string): Promise<void> {
@@ -197,7 +203,7 @@
       <p class="hint">{t('AskBankForFints')}</p>
     {/if}
 
-    {#if dialog.errorText !== '' && !errorFieldVisible}
+    {#if generalErrorVisible}
       <p class="error" role="alert">{dialog.errorText}</p>
     {/if}
 

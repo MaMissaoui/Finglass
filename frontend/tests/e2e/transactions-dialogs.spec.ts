@@ -322,6 +322,31 @@ test('the reapply dialog toggles a group, confirms and undoes', async ({ page })
   await expectClean(watcher);
 });
 
+test('the import column selects keep their arrow inside the field', async ({ page }) => {
+  await goto(page, 'transactions-import-en-light', 1440, 720);
+  const dialog = page.getByTestId('import-dialog');
+  const cells = dialog.locator('.cell');
+  const count = await cells.count();
+  expect(count).toBeGreaterThan(0);
+
+  for (let index = 0; index < count; index += 1) {
+    const cell = cells.nth(index);
+    const field = await cell.locator('.field').boundingBox();
+    const trigger = await cell.getByRole('button').boundingBox();
+    expect(field).not.toBeNull();
+    expect(trigger).not.toBeNull();
+    const fieldBox = field as { x: number; y: number; width: number; height: number };
+    const triggerBox = trigger as { x: number; y: number; width: number; height: number };
+
+    expect(triggerBox.x).toBeGreaterThanOrEqual(fieldBox.x - 0.5);
+    expect(triggerBox.y).toBeGreaterThanOrEqual(fieldBox.y - 0.5);
+    expect(triggerBox.x + triggerBox.width).toBeLessThanOrEqual(fieldBox.x + fieldBox.width + 0.5);
+    expect(triggerBox.y + triggerBox.height).toBeLessThanOrEqual(
+      fieldBox.y + fieldBox.height + 0.5,
+    );
+  }
+});
+
 test('the import preview remaps, picks an account, ticks the balance and confirms', async ({
   page,
 }) => {

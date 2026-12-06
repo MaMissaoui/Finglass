@@ -384,7 +384,7 @@
             onselect={setLanguage}
           />
         </div>
-        <div class="form-row">
+        <div class="form-row currency-row">
           <span class="form-label">{t('PrimaryCurrency')}</span>
           <div class="currency">
             <SelectPill
@@ -593,7 +593,7 @@
               <span class="rule-category">{row.categoryText}</span>
               <span class="small ellipsis">{row.pattern}</span>
               {#if row.detail !== ''}
-                <span class="small ellipsis">{row.detail}</span>
+                <span class="small rule-detail">{row.detail}</span>
               {/if}
             </div>
             <span class="small prio">{row.prioText}</span>
@@ -1208,6 +1208,19 @@
     text-align: right;
   }
 
+  /* A row with help text below its control keeps the label centred on the
+     control itself, not on the control plus the hint. */
+  .currency-row {
+    align-items: flex-start;
+  }
+
+  .currency-row .form-label {
+    display: flex;
+    height: var(--size-control-height-large);
+    align-items: center;
+    justify-content: flex-end;
+  }
+
   .currency {
     display: flex;
     flex: 1;
@@ -1345,10 +1358,8 @@
 
   .tax-col {
     flex: none;
-    width: 100px;
-    overflow: hidden;
+    width: 150px;
     text-align: right;
-    text-overflow: ellipsis;
   }
 
   .budget-col {
@@ -1371,9 +1382,9 @@
 
   .rule-row {
     display: flex;
+    min-height: 64px;
     align-items: center;
     gap: 8px;
-    height: 64px;
   }
 
   .marker {
@@ -1403,6 +1414,14 @@
   .ellipsis {
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  /* The rule's scope line may need a second line; cutting it hides the
+     restrictions the row is meant to explain. */
+  .rule-detail {
+    overflow-wrap: anywhere;
+    line-height: 1.3;
+    white-space: normal;
   }
 
   .prio {

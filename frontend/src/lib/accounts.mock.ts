@@ -366,6 +366,11 @@ function formatPlain(minor: number): string {
   return (minor / 100).toFixed(2);
 }
 
+/** The currency's minor-unit exponent, matching the Go money type. */
+function currencyExponent(currency: string): number {
+  return currency === 'JPY' ? 0 : 2;
+}
+
 function formatDate(iso: string): string {
   if (iso === '') {
     return '';
@@ -957,7 +962,7 @@ export function createMockAccounts(scenario: string, initialLanguage: Language) 
     const bank = bankFor(account);
     const label = accountLabel(account, language);
     const history = historyFor(account, language);
-    const geometry = balancePathGeometry(history.points);
+    const geometry = balancePathGeometry(history.points, currencyExponent(account.currency));
     const dailyIncome = formatAmount(history.income, account.currency, language);
     const dailyExpenses = formatAmount(history.expenses, account.currency, language);
     return {

@@ -96,6 +96,11 @@ async function openExport(page: Page): Promise<void> {
   await expect(page.getByTestId('reports-export-menu')).toBeVisible();
 }
 
+async function useFrench(page: Page): Promise<void> {
+  await page.getByTestId('language-button').click();
+  await page.getByRole('menuitemradio', { name: 'Français' }).click();
+}
+
 test('the Reports reference screenshots', async ({ page }) => {
   await goto(page, 'reports-summary-en-light', 1100, 720);
   await expect(pageRoot(page)).toBeVisible();
@@ -134,7 +139,7 @@ test('the Reports reference screenshots', async ({ page }) => {
   await shot(page, 'reports-category-en-light');
 
   await goto(page, 'reports-monthly-en-light', 1100, 720);
-  await expect(page.getByText('Monthly income & expenses - 2026')).toBeVisible();
+  await expect(page.getByText('Monthly income & expenses – 2026')).toBeVisible();
   await shot(page, 'reports-monthly-en-light');
 
   await goto(page, 'reports-monthly-de-dark', 1100, 720, 'dark');
@@ -191,7 +196,7 @@ test('the tabs switch to their own content', async ({ page }) => {
   await expect(page.getByText('Possibly tax relevant: 2 bookings')).toBeVisible();
 
   await page.getByRole('tab', { name: 'Monthly breakdown' }).click();
-  await expect(page.getByText('Monthly income & expenses - 2026')).toBeVisible();
+  await expect(page.getByText('Monthly income & expenses – 2026')).toBeVisible();
 
   await page.getByRole('tab', { name: 'Category analysis' }).click();
   await expect(page.getByText('Spending by category')).toBeVisible();
@@ -274,6 +279,37 @@ test('the custom range validates and applies', async ({ page }) => {
   await expect(page.getByText('2026', { exact: true })).toBeVisible();
   await expect(from).toHaveCount(0);
   await expectClean(watcher);
+});
+
+test('the receipts figure shows its text in full in French', async ({ page }) => {
+  for (const width of [1100, 800]) {
+    await goto(page, 'reports-tax-en-light', width, width === 800 ? 560 : 720);
+    await useFrench(page);
+    await expect(page.getByText('Justificatifs', { exact: true })).toBeVisible();
+
+    const value = page.locator('.stat .value').filter({ hasText: 'manquants' }).first();
+    await expect(value).toContainText('14 manquants');
+    const sizes = await value.evaluate((element) => ({
+      scroll: element.scrollWidth,
+      client: element.clientWidth,
+    }));
+    expect(sizes.scroll, `receipts value at ${width}px`).toBeLessThanOrEqual(sizes.client);
+  }
+});
+
+test('the French period control stays left of the year navigator at 800 px', async ({ page }) => {
+  await goto(page, 'reports-summary-en-light', 800, 560);
+  await useFrench(page);
+
+  const previous = page.getByRole('button', { name: 'Année précédente' });
+  await expect(previous).toBeVisible();
+  const segmented = await page.locator('.mode .segmented').boundingBox();
+  const navigator = await previous.boundingBox();
+  expect(segmented).not.toBeNull();
+  expect(navigator).not.toBeNull();
+  const segmentedBox = segmented as { x: number; width: number };
+  const navigatorBox = navigator as { x: number };
+  expect(segmentedBox.x + segmentedBox.width).toBeLessThanOrEqual(navigatorBox.x + 0.5);
 });
 
 test('suggestions can be accepted and dismissed', async ({ page }) => {

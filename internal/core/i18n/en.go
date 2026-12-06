@@ -421,7 +421,7 @@ var enTexts = [NumKeys]string{ // #nosec G101 -- UI labels such as "PIN" or "Pas
 	CategoriesUsed:                      "Categories used",
 	AvgMonthlyExpenses:                  "Avg monthly expenses",
 	HighestMonth:                        "Highest month",
-	MonthlyIncomeExpenses:               "Monthly income & expenses - %s",
+	MonthlyIncomeExpenses:               "Monthly income & expenses – %s",
 	ColMonth:                            "Month",
 	ColIncome:                           "Income",
 	ColExpenses:                         "Expenses",

@@ -43,6 +43,20 @@ describe('accounts.mock', () => {
     ]);
   });
 
+  it('uses the mixed accounts for the bank header totals in every language', () => {
+    const en = fake('accounts-mixed-negative').state();
+    const card = en.bankCards[0];
+    expect(card?.totals.map((total) => total.text)).toEqual(['€2,451.37', '£500.00']);
+    expect(card?.totals.map((total) => total.text)).toContain(card?.accounts[1]?.balanceText);
+    expect(card?.totals.map((total) => total.text)).not.toContain('$500.00');
+
+    const fr = createMockAccounts('accounts-mixed-negative', 'fr').state();
+    const frenchCard = fr.bankCards[0];
+    expect(frenchCard?.totals.map((total) => total.text)).toContain(
+      frenchCard?.accounts[1]?.balanceText,
+    );
+  });
+
   it('builds the panel rows and the saved selection', () => {
     const state = fake().state();
     expect(state.panelRows.map((row) => row.label)).toEqual([
@@ -204,12 +218,12 @@ describe('accounts.mock', () => {
     expect(accounts.closeDetail().detailOpen).toBe(false);
   });
 
-  it('draws the flat reference detail without a bottom axis label', () => {
+  it('draws the flat reference detail with a padded axis', () => {
     const state = createMockAccounts('accounts-detail-flat-de', 'de').state();
     expect(state.detailOpen).toBe(true);
     expect(state.detailDays).toBe(90);
-    expect(state.detailAxisTop).toBe('1\u00a0€');
-    expect(state.detailAxisBottom).toBe('');
+    expect(state.detailAxisTop).toBe('2\u00a0€');
+    expect(state.detailAxisBottom).toBe('0\u00a0€');
     expect(state.detailRows).toEqual([]);
   });
 

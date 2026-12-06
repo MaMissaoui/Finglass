@@ -105,6 +105,15 @@ describe('the mock dashboard fake', () => {
     );
   });
 
+  it('uses the narrow currency symbol in French', async () => {
+    const api = apiFor('dashboard-mixed-negative');
+    await api.setLanguage('fr');
+    const dto = await api.dashboardState();
+    expect(dto.availableSubtitle).toMatch(/500,00\s*\$/u);
+    expect(dto.availableSubtitle).toMatch(/45,10\s*£/u);
+    expect(dto.availableSubtitle).not.toContain('$US');
+  });
+
   it('speaks German without changing the figures', async () => {
     const dto = await apiFor('dashboard-de-light').dashboardState();
     expect(dto.monthLabel).toBe('Oktober 2026');

@@ -12,6 +12,7 @@
     tone = 'text',
     interactive = false,
     compact = false,
+    wrap = false,
     onclick,
     children,
   }: {
@@ -23,6 +24,7 @@
     tone?: 'text' | 'in' | 'out' | 'alert' | 'success';
     interactive?: boolean;
     compact?: boolean;
+    wrap?: boolean;
     onclick?: () => void;
     children?: Snippet;
   } = $props();
@@ -51,6 +53,7 @@
   <span
     class="value"
     class:compact
+    class:wrap
     class:in={tone === 'in'}
     class:alert={tone === 'alert'}
     class:success={tone === 'success'}
@@ -147,6 +150,16 @@
     line-height: 1;
     white-space: nowrap;
     text-overflow: ellipsis;
+  }
+
+  /* A count written as words ("14 manquants") is not an amount: give it a
+     second line rather than cutting the sentence. */
+  .value.wrap {
+    overflow: visible;
+    line-height: 1.15;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
   }
 
   .value.compact {
