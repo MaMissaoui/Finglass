@@ -210,16 +210,16 @@ input {
    matches the dialog's own padding so the buttons keep their position. */
 .dialog-actions {
   position: sticky;
-  bottom: 0;
+  /* A sticky offset is measured inside the dialog's padding, so this puts the
+     row's bottom edge on the dialog's bottom edge. Not a transform: Chromium
+     (WebView2) counts a transform as extra scroll, even in short dialogs. */
+  bottom: calc(-1 * var(--dialog-padding, 24px));
   z-index: 1;
   margin-right: calc(-1 * var(--dialog-padding, 24px));
   margin-bottom: calc(-1 * var(--dialog-padding, 24px));
   margin-left: calc(-1 * var(--dialog-padding, 24px));
   padding: 0 var(--dialog-padding, 24px) var(--dialog-padding, 24px);
   background: var(--color-surface);
-  /* The row's layout box ends one padding above the dialog; this carries its
-     surface through the dialog's bottom padding without moving the buttons. */
-  transform: translateY(var(--dialog-padding, 24px));
 }
 
 /* "Reduce motion" turns every animation and transition off; scroll jumps
