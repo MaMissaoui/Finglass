@@ -37,12 +37,12 @@
   let loadFailed = $state(false);
   let searchText = $state('');
   let moreMenuOpen = $state(false);
-  let windowWidth = $state(1440);
+  let pageWidth = $state(1440);
   let searchTimer: ReturnType<typeof setTimeout> | undefined;
 
   const language = $derived<Language>(languageFromCode(shell.language));
-  const panelShown = $derived(windowWidth >= 1000);
-  const panelWide = $derived(windowWidth >= 1280);
+  const panelShown = $derived(pageWidth >= 1000);
+  const panelWide = $derived(pageWidth >= 1040);
   const incomeSplit = $derived(splitCurrencyAmounts(dto?.incomeAmounts ?? []));
   const expenseSplit = $derived(splitCurrencyAmounts(dto?.expenseAmounts ?? []));
 
@@ -166,7 +166,6 @@
 </script>
 
 <svelte:window
-  bind:innerWidth={windowWidth}
   onkeydown={(event) => {
     if (event.key === 'Escape') {
       closeTopLayer();
@@ -174,7 +173,7 @@
   }}
 />
 
-<div class="transactions-page" data-testid="transactions-page">
+<div class="transactions-page" data-testid="transactions-page" bind:clientWidth={pageWidth}>
   {#if dto === null}
     {#if loadFailed}
       <MessageBanner
@@ -658,9 +657,11 @@
 
   .figures {
     display: flex;
+    flex: 1 1 auto;
     min-width: 0;
     align-items: flex-start;
-    gap: 28px;
+    flex-wrap: wrap;
+    gap: 8px 28px;
   }
 
   .figure {
@@ -671,22 +672,18 @@
   }
 
   .figure-label {
-    overflow: hidden;
     color: var(--color-muted-text);
     font-size: var(--type-label-small-size);
     font-weight: var(--type-label-small-weight);
     white-space: nowrap;
-    text-overflow: ellipsis;
   }
 
   .figure-count,
   .figure-amount {
-    overflow: hidden;
     color: var(--color-text);
     font-size: var(--type-title-medium-size);
     font-weight: var(--type-title-medium-weight);
     white-space: nowrap;
-    text-overflow: ellipsis;
   }
 
   .figure-amount.in {

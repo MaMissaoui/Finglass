@@ -99,7 +99,7 @@
 
       <div class="rule" role="none"></div>
 
-      <div class="footer">
+      <div class="footer dialog-actions">
         <TextButton text={t('AttachReceiptEllipsis')} onclick={onAttachReceipt} />
         {#if dto.detailCanCreateRule}
           <TextButton text={t('CreateRule')} onclick={onCreateRule} />

@@ -67,7 +67,7 @@
       onaccepted={send}
     />
 
-    <div class="actions">
+    <div class="actions dialog-actions">
       <TextButton text={cancelText} enabled={!busy} onclick={cancel} />
       <PrimaryButton text={confirmText} enabled={!busy && passphrase !== ''} onclick={send} />
       {#if busy}

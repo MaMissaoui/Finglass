@@ -26,7 +26,7 @@
   <div class="modal" role="alertdialog" aria-modal="true" aria-label={title}>
     <h2>{title}</h2>
     <p class="body-text">{text}</p>
-    <div class="actions">
+    <div class="actions dialog-actions">
       <TextButton text={cancelText} enabled={!busy} onclick={oncancel} />
       <PrimaryButton text={confirmText} enabled={!busy} destructive onclick={onconfirm} />
       {#if busy}

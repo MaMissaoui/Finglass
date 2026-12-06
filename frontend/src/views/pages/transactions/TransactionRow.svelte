@@ -111,7 +111,7 @@
               <Icon name="warning" size={16} />
             </span>
           {/if}
-          {row.balanceText}
+          <span class="balance-text">{row.balanceText}</span>
         </span>
       {/if}
     </button>
@@ -272,7 +272,7 @@
   .description {
     display: flex;
     flex: 1;
-    min-width: 0;
+    min-width: 140px;
     flex-direction: column;
     justify-content: center;
   }
@@ -318,8 +318,8 @@
 
   .category {
     display: flex;
-    flex: none;
-    width: 112px;
+    flex: 0 1 112px;
+    min-width: 80px;
     align-items: center;
     gap: 5px;
   }
@@ -366,10 +366,18 @@
     align-items: center;
     justify-content: flex-end;
     gap: 4px;
+    overflow: hidden;
     color: var(--color-text);
     font-size: var(--type-body-small-size);
     font-weight: var(--type-body-small-weight);
     white-space: nowrap;
+  }
+
+  .balance-text {
+    overflow: hidden;
+    min-width: 0;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 
   .balance.muted {

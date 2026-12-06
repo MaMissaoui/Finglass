@@ -96,7 +96,7 @@
       <p class="error" role="alert">{error}</p>
     {/if}
 
-    <div class="actions">
+    <div class="actions dialog-actions">
       <TextButton text={t('Cancel')} onclick={onClose} />
       <PrimaryButton
         text={t('Add')}

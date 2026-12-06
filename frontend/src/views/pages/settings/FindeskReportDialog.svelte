@@ -22,7 +22,7 @@
 
     <p class="body" class:error={isError}>{text}</p>
 
-    <div class="actions">
+    <div class="actions dialog-actions">
       <PrimaryButton text={closeText} onclick={onclose} />
     </div>
   </div>

@@ -98,7 +98,7 @@
       {#if dialog.errorText !== ''}
         <p class="error" role="alert">{dialog.errorText}</p>
       {/if}
-      <div class="actions">
+      <div class="actions dialog-actions">
         <TextButton text={t('Cancel')} onclick={onClose} />
         <PrimaryButton
           text={t('Add')}
@@ -131,7 +131,7 @@
       {#if dialog.errorText !== ''}
         <p class="error" role="alert">{dialog.errorText}</p>
       {/if}
-      <div class="actions">
+      <div class="actions dialog-actions">
         <TextButton text={t('Cancel')} onclick={onClose} />
         <PrimaryButton
           text={t('Add')}
@@ -160,7 +160,7 @@
       {#if dialog.errorText !== ''}
         <p class="error" role="alert">{dialog.errorText}</p>
       {/if}
-      <div class="actions">
+      <div class="actions dialog-actions">
         <TextButton text={t('Cancel')} onclick={onClose} />
         <PrimaryButton text={t('Save')} enabled={balance !== ''} onclick={submitBalance} />
       </div>
@@ -174,7 +174,7 @@
       {#if dialog.errorText !== ''}
         <p class="error" role="alert">{dialog.errorText}</p>
       {/if}
-      <div class="actions">
+      <div class="actions dialog-actions">
         <TextButton text={t('Cancel')} onclick={onClose} />
         <PrimaryButton text={t('Save')} onclick={submitRename} />
       </div>
@@ -184,7 +184,7 @@
       {#if dialog.errorText !== ''}
         <p class="error" role="alert">{dialog.errorText}</p>
       {/if}
-      <div class="actions">
+      <div class="actions dialog-actions">
         <TextButton text={t('Cancel')} onclick={onClose} />
         {#if dialog.kind === 'delete-account'}
           <PrimaryButton

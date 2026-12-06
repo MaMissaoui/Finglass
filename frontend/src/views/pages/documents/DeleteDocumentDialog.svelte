@@ -20,7 +20,7 @@
   <div class="modal" role="dialog" aria-modal="true" aria-label={title}>
     <h2>{title}</h2>
     <p class="body-text">{text}</p>
-    <div class="actions">
+    <div class="actions dialog-actions">
       <TextButton text={t('Cancel')} onclick={oncancel} />
       <PrimaryButton text={t('Delete')} destructive onclick={onconfirm} />
     </div>

@@ -129,7 +129,7 @@
 
     <p class="history">{t('HistoryReconstructed')}</p>
 
-    <div class="actions">
+    <div class="actions dialog-actions">
       <TextButton text={t('RenameAccount')} onclick={() => onRename(accounts.detailAccountId)} />
       <TextButton text={t('Close')} onclick={onClose} />
     </div>

@@ -205,6 +205,23 @@ input {
   font-size: var(--type-body-small-size);
 }
 
+/* The bottom button row of a scrolling dialog stays in view. The negative
+   margins let its surface reach the dialog's padding edges; --dialog-padding
+   matches the dialog's own padding so the buttons keep their position. */
+.dialog-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin-right: calc(-1 * var(--dialog-padding, 24px));
+  margin-bottom: calc(-1 * var(--dialog-padding, 24px));
+  margin-left: calc(-1 * var(--dialog-padding, 24px));
+  padding: 0 var(--dialog-padding, 24px) var(--dialog-padding, 24px);
+  background: var(--color-surface);
+  /* The row's layout box ends one padding above the dialog; this carries its
+     surface through the dialog's bottom padding without moving the buttons. */
+  transform: translateY(var(--dialog-padding, 24px));
+}
+
 /* "Reduce motion" turns every animation and transition off; scroll jumps
    instead of gliding. */
 @media (prefers-reduced-motion: reduce) {

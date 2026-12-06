@@ -110,7 +110,7 @@
       <p class="hint">{t('BookingsSkippedHint')}</p>
     </div>
 
-    <div class="actions">
+    <div class="actions dialog-actions">
       <TextButton text={t('Cancel')} enabled={!importing} onclick={onCancel} />
       <PrimaryButton
         text={confirmText}

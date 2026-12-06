@@ -72,7 +72,7 @@
       {@render children()}
     </div>
     {#if footer}
-      <footer>{@render footer()}</footer>
+      <footer class="dialog-actions">{@render footer()}</footer>
     {/if}
   </div>
 </dialog>

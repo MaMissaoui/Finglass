@@ -77,7 +77,7 @@
       {/if}
     </div>
 
-    <div class="actions">
+    <div class="actions dialog-actions">
       <TextButton text={cancelText} enabled={!busy} onclick={oncancel} />
       <PrimaryButton
         text={importText}

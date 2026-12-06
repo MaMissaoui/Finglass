@@ -149,7 +149,7 @@
       <p class="error" role="alert">{errorText}</p>
     {/if}
 
-    <div class="actions">
+    <div class="actions dialog-actions">
       <TextButton text={labels.cancel} onclick={onclose} />
       <PrimaryButton
         text={labels.save}
