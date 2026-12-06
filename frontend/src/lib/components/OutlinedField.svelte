@@ -138,7 +138,7 @@
     top: 50%;
     transform: translateY(-50%);
     padding: 0 4px;
-    background: var(--field-label-background, var(--color-surface));
+    background: var(--color-surface);
     color: var(--color-muted-text);
     font-size: var(--type-body-size);
     font-weight: var(--type-body-weight);
@@ -148,8 +148,15 @@
       font-size 120ms ease;
   }
 
+  /* A floating label sits on the top border: the page shows above the border
+     and the field below it, so its background is split to match both. */
   label.floating {
     top: 0;
+    background: linear-gradient(
+      to bottom,
+      var(--field-label-background, var(--color-surface)) 50%,
+      var(--color-surface) 50%
+    );
     font-size: var(--type-body-small-size);
     font-weight: var(--type-body-small-weight);
   }
