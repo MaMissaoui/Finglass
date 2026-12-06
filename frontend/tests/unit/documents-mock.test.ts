@@ -39,7 +39,7 @@ describe('documents.mock', () => {
     expect(dto.suggestions[0]).toMatchObject({
       id: 1,
       title: 'REWE Markt GmbH',
-      meta: '13.03.2026 · -€3.78',
+      meta: '13.03.2026 · −€3.78',
       badge: 'match 80%',
     });
     expect(dto.candidates).toEqual([]);
@@ -188,7 +188,7 @@ describe('documents.mock', () => {
     expect(dto.rows[0]?.meta).toBe('12.11.2026 18:46 · nicht verknüpft');
     expect(dto.selectedOcrHeading).toBe('Erkannter Text (Konfidenz 84%)');
     expect(dto.suggestions[0]?.badge).toBe('Treffer 80\u00a0%');
-    expect(dto.suggestions[0]?.meta).toBe('13.03.2026 · -3,78\u00a0€');
+    expect(dto.suggestions[0]?.meta).toBe('13.03.2026 · −3,78\u00a0€');
     expect(dto.deleteText).toBe('kassenbon.jpg und die gespeicherte Kopie werden gelöscht.');
   });
 

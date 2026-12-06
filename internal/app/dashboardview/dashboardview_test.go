@@ -843,11 +843,11 @@ func TestTheStatementUsesGermanAmounts(t *testing.T) {
 		amounts = append(amounts, line.AmountText)
 	}
 	want := []string{
-		"-2.015,00\u00a0€",
+		"−2.015,00\u00a0€",
 		"+2.000,00\u00a0€",
-		"-135,00\u00a0€",
-		"-200,00\u00a0€",
-		"-350,00\u00a0€",
+		"−135,00\u00a0€",
+		"−200,00\u00a0€",
+		"−350,00\u00a0€",
 	}
 	if !equalStrings(amounts, want) {
 		t.Fatalf("statement amounts = %q, want %q", amounts, want)
@@ -1180,7 +1180,7 @@ func TestUpcomingRecurringPaymentsBecomeRows(t *testing.T) {
 	if !strings.Contains(payment.Meta, "Monthly") {
 		t.Fatalf("meta = %q", payment.Meta)
 	}
-	if payment.AmountText != "-€9.99" {
+	if payment.AmountText != "−€9.99" {
 		t.Fatalf("amount text = %q", payment.AmountText)
 	}
 	if !strings.HasSuffix(payment.DateText, ".2026") {

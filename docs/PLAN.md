@@ -193,6 +193,8 @@ with before/after screenshots (EN/DE, light/dark, narrow), PR.
   keep date and amount whole; a flat balance chart pads its axis and keeps the end label off the line.
 - [x] **UI review 2026-12-06, loan colour:** a loan's negative balance is ink with its minus everywhere (rows,
   detail, "Of which loans"); other negative balances stay alert; multi-currency totals carry each currency's own tone.
+- [x] **UI review 2026-12-06, minus sign:** negative amounts on screen use "−" (U+2212); exports, import reports and
+  audit text keep "-"; amount input accepts either.
 
 ## G11 — Windows and Linux
 

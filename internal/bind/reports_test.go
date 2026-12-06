@@ -275,7 +275,7 @@ func TestTaxRowsFlattenSectionsGroupsAndTheMissingReceiptsFilter(t *testing.T) {
 	if all[1].Kind != "group" || all[1].Title != "Health" {
 		t.Fatalf("group row = %+v", all[1])
 	}
-	if all[1].Summary != "2 bookings · -€50.00" {
+	if all[1].Summary != "2 bookings · −€50.00" {
 		t.Fatalf("group summary = %q", all[1].Summary)
 	}
 	if len(all) != 4 {
@@ -283,7 +283,7 @@ func TestTaxRowsFlattenSectionsGroupsAndTheMissingReceiptsFilter(t *testing.T) {
 	}
 	if all[2].Kind != "booking" ||
 		all[2].AccountText != "…3000" ||
-		all[2].AmountText != "-€20.00" ||
+		all[2].AmountText != "−€20.00" ||
 		!all[2].HasReceipt ||
 		all[2].MissingReceipt ||
 		!all[2].CanReset {
@@ -300,7 +300,7 @@ func TestTaxRowsFlattenSectionsGroupsAndTheMissingReceiptsFilter(t *testing.T) {
 	if missing[2].ID != 2 || !missing[2].MissingReceipt {
 		t.Fatalf("missing booking row = %+v", missing[2])
 	}
-	if missing[1].Summary != "2 bookings · -€50.00" {
+	if missing[1].Summary != "2 bookings · −€50.00" {
 		t.Fatalf("group totals changed with the filter: %q", missing[1].Summary)
 	}
 }

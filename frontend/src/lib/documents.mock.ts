@@ -63,8 +63,8 @@ const suggestionCandidate: MockCandidate = {
   id: 1,
   title: 'REWE Markt GmbH',
   date: '13.03.2026',
-  amount: '-€3.78',
-  amountDe: '-3,78\u00a0€',
+  amount: '−€3.78',
+  amountDe: '−3,78\u00a0€',
   linkLabel: 'REWE Markt GmbH (13.03.2026)',
 };
 
@@ -74,16 +74,16 @@ const candidates: MockCandidate[] = [
     id: 2,
     title: 'Beispiel Energie AG',
     date: '05.11.2026',
-    amount: '-€37.80',
-    amountDe: '-37,80\u00a0€',
+    amount: '−€37.80',
+    amountDe: '−37,80\u00a0€',
     linkLabel: 'Beispiel Energie AG (05.11.2026)',
   },
   {
     id: 3,
     title: 'Muster Bäckerei',
     date: '12.11.2026',
-    amount: '-€4.20',
-    amountDe: '-4,20\u00a0€',
+    amount: '−€4.20',
+    amountDe: '−4,20\u00a0€',
     linkLabel: 'Muster Bäckerei (12.11.2026)',
   },
 ];

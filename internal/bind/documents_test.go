@@ -223,7 +223,7 @@ func TestDocumentDateAndMoneyTextMatchThePageFormat(t *testing.T) {
 	if got := documentDateText(date); got != "13.03.2026" {
 		t.Fatalf("date = %q", got)
 	}
-	if got := documentMoneyText(money.Money{Minor: -1234, Currency: money.EUR}, i18n.En); got != "-€12.34" {
+	if got := documentMoneyText(money.Money{Minor: -1234, Currency: money.EUR}, i18n.En); got != "−€12.34" {
 		t.Fatalf("En money = %q", got)
 	}
 	usd, err := money.NewCurrency("USD")
@@ -233,7 +233,7 @@ func TestDocumentDateAndMoneyTextMatchThePageFormat(t *testing.T) {
 	if got := documentMoneyText(money.Money{Minor: 500, Currency: usd}, i18n.En); got != "$5.00" {
 		t.Fatalf("USD money = %q", got)
 	}
-	if got := documentMoneyText(money.Money{Minor: -1234, Currency: money.EUR}, i18n.De); got != "-12,34\u00a0€" {
+	if got := documentMoneyText(money.Money{Minor: -1234, Currency: money.EUR}, i18n.De); got != "−12,34\u00a0€" {
 		t.Fatalf("De money = %q", got)
 	}
 }
@@ -269,7 +269,7 @@ func TestDocumentSuggestionRowsCarryTheBadge(t *testing.T) {
 	if len(rows) != 1 {
 		t.Fatalf("rows = %+v", rows)
 	}
-	if rows[0].Title != "Shop" || rows[0].Meta != "13.03.2026 · -€3.78" || rows[0].Badge != "match 80%" {
+	if rows[0].Title != "Shop" || rows[0].Meta != "13.03.2026 · \u2212€3.78" || rows[0].Badge != "match 80%" {
 		t.Fatalf("row = %+v", rows[0])
 	}
 }

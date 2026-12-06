@@ -773,7 +773,12 @@ export function createMockSettings(options: MockSettingsOptions = {}): MockSetti
     if (text.trim() === '') {
       return { ok: true, minor: null };
     }
-    const trimmed = text.trim().replace(/^€/u, '').replace(/€$/u, '').trim();
+    const trimmed = text
+      .trim()
+      .replace(/^€/u, '')
+      .replace(/€$/u, '')
+      .trim()
+      .replace(/^\u2212/u, '-');
     if (!/^-?\d+(?:\.\d{1,2})?$/u.test(trimmed)) {
       return { ok: false, minor: null };
     }

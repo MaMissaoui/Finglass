@@ -713,7 +713,7 @@ func TestTransactionsAddDuplicateDeleteAndMultiDelete(t *testing.T) {
 		switch row.Amount {
 		case "+€20.00":
 			seenIncome = true
-		case "-€5.00":
+		case "−€5.00":
 			seenExpense = true
 		}
 	}

@@ -200,8 +200,9 @@ func SumByCurrency[T any](items []T, primary Currency, currency func(T) Currency
 
 // ParseDecimal parses a plain decimal amount using the currency's exponent.
 //
-// It accepts a leading sign, "." or "," as decimal separator, and thousands
-// separators. When both separator characters appear, the last one is the
+// It accepts a leading sign ("+", "-" or the minus sign U+2212 that the app
+// shows on screen, so a copied amount parses), "." or "," as decimal
+// separator, and thousands separators. When both separator characters appear, the last one is the
 // decimal separator. With a single separator followed by exactly three digits,
 // and a currency whose exponent is not three, the separator is treated as a
 // thousands separator.
@@ -213,6 +214,10 @@ func ParseDecimal(text string, currency Currency) (Money, error) {
 
 	if trimmed == "" {
 		return Money{}, invalid()
+	}
+
+	if rest, ok := strings.CutPrefix(trimmed, "\u2212"); ok {
+		trimmed = "-" + rest
 	}
 
 	negative := false

@@ -178,7 +178,7 @@ export function mockMoney(
     maximumFractionDigits: 2,
   }).format(Math.abs(minor) / 100);
   if (minor < 0) {
-    return `-${formatted}`;
+    return `\u2212${formatted}`;
   }
   if (signed && minor > 0) {
     return `+${formatted}`;
@@ -194,7 +194,7 @@ function mockWholeMoney(minor: number, currency: string, language: Language): st
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
   }).format(Math.abs(minor) / 100);
-  return minor < 0 ? `-${formatted}` : formatted;
+  return minor < 0 ? `\u2212${formatted}` : formatted;
 }
 
 /** `dd.mm.yyyy` from an ISO date. */
@@ -331,14 +331,14 @@ function parseAmount(text: string): number | null {
   if (trimmed === '') {
     return null;
   }
-  const match = /^([+-])?(\d+)(?:[.,](\d{1,2}))?$/u.exec(trimmed);
+  const match = /^([+\-\u2212])?(\d+)(?:[.,](\d{1,2}))?$/u.exec(trimmed);
   if (match === null) {
     return null;
   }
   const integer = Number.parseInt(match[2] ?? '', 10);
   const fraction = Number.parseInt((match[3] ?? '').padEnd(2, '0'), 10);
   const minor = integer * 100 + fraction;
-  return Math.abs(match[1] === '-' ? -minor : minor);
+  return Math.abs(match[1] === '-' || match[1] === '\u2212' ? -minor : minor);
 }
 
 function sameSelection(left: Selection, right: Selection): boolean {

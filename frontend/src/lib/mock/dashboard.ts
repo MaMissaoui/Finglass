@@ -130,7 +130,9 @@ function money(
     currency,
     minimumFractionDigits: fractionDigits,
     maximumFractionDigits: fractionDigits,
-  }).format(minor / 100);
+  })
+    .format(minor / 100)
+    .replace(/^-/u, '\u2212');
   if (options.signed && minor > 0) {
     return `+${formatted}`;
   }

@@ -319,7 +319,7 @@ function formatAmount(minor: number, currency: string, language: Language, signe
     maximumFractionDigits: 2,
   }).format(Math.abs(value));
   if (minor < 0) {
-    return `-${formatted}`;
+    return `\u2212${formatted}`;
   }
   if (signed && minor > 0) {
     return `+${formatted}`;
@@ -335,7 +335,9 @@ function formatWhole(minor: number, currency: string, language: Language): strin
     currencyDisplay: 'narrowSymbol',
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
-  }).format(minor / 100);
+  })
+    .format(minor / 100)
+    .replace(/^-/u, '\u2212');
 }
 
 function formatPlain(minor: number): string {
@@ -356,11 +358,11 @@ function formatDate(iso: string): string {
 
 function parseBalance(text: string): number | null {
   let value = text.trim();
-  if (value === '' || !/^[+-]?[\d.,]+$/u.test(value)) {
+  if (value === '' || !/^[+\-\u2212]?[\d.,]+$/u.test(value)) {
     return null;
   }
   let negative = false;
-  if (value.startsWith('-')) {
+  if (value.startsWith('-') || value.startsWith('\u2212')) {
     negative = true;
     value = value.slice(1);
   } else if (value.startsWith('+')) {

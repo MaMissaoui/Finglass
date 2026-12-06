@@ -299,7 +299,7 @@ test('the reapply dialog toggles a group, confirms and undoes', async ({ page })
   const dialog = page.getByTestId('reapply-rules-dialog');
   await expect(dialog.getByText('New category for 2 of 11 shown bookings.')).toBeVisible();
   await expect(dialog.getByText('Food → Health', { exact: true })).toBeVisible();
-  await expect(dialog.getByText('2 · -€165.00', { exact: true })).toBeVisible();
+  await expect(dialog.getByText('2 · −€165.00', { exact: true })).toBeVisible();
   const checkbox = dialog.locator('input[type="checkbox"]');
   await expect(checkbox).toBeChecked();
 

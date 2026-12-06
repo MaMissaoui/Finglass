@@ -225,7 +225,7 @@ type MonthBarView struct {
 	// "+€2,000.00".
 	IncomeText string
 	// ExpensesText is the signed expenses amount for the hover tooltip, e.g.
-	// "-€135.00".
+	// "−€135.00".
 	ExpensesText string
 	// IncomeFraction is the income bar's share of the chart's top, 0 to 1.
 	IncomeFraction float32

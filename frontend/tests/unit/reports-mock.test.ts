@@ -148,7 +148,7 @@ describe('the mock reports fake', () => {
       income: true,
     });
     expect(dto.recurringRows[2]).toMatchObject({
-      amountText: '-$11.99',
+      amountText: '−$11.99',
       yearlyText: '$143.88',
       income: false,
     });
@@ -173,7 +173,7 @@ describe('the mock reports fake', () => {
       'Beispiel-Krankenkasse',
       'Apotheke am Ring',
     ]);
-    expect(dto.taxSuggestions[0]?.amountText).toBe('-€98.90');
+    expect(dto.taxSuggestions[0]?.amountText).toBe('−€98.90');
     expect(dto.taxSuggestions[1]?.keywordText).toBe(translate('en', 'MatchesKeyword', 'Apotheke'));
 
     const sections = dto.taxRows.filter((row) => row.kind === 'section');
