@@ -166,6 +166,8 @@ with before/after screenshots (EN/DE, light/dark, narrow), PR.
 - [x] **C2:** show "Quit FinDesk" only while FinDesk runs. Done: `internal/core/findeskproc` checks `ps`/`tasklist`
   off the UI thread, the note is hidden only on a positive NotRunning (Unknown stays visible) and both views ask again
   every 5 s.
+- [x] **UI review 2026-12-06, field errors:** bank dialogs and the FinDesk migration show a validation error under the
+  field it belongs to (error outline, `aria-invalid`), with the general slot only for errors without a field.
 - [x] **D — checks:** automated accessibility check in the Playwright run (dev dependency only), failing on serious or
   critical findings; fix what it finds. Done: axe found nested buttons in the account and transaction rows (fixed);
   the "new" dot and the count badge have names.

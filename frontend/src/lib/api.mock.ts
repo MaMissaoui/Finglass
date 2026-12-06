@@ -47,6 +47,7 @@ type MockState = {
   restored: boolean;
   startupError: boolean;
   errorText: string;
+  errorField: string;
   profileName: string;
   leftoverLines: string[];
   shellOpen: boolean;
@@ -380,6 +381,7 @@ function baseState(): MockState {
     restored: false,
     startupError: false,
     errorText: '',
+    errorField: '',
     profileName: 'Personal',
     leftoverLines: [],
     shellOpen: false,
@@ -411,6 +413,7 @@ function openShell(state: MockState): void {
   state.startupError = false;
   state.restored = false;
   state.errorText = '';
+  state.errorField = '';
   state.screen = 'dashboard';
   state.backTitle = '';
   state.backScreen = '';
@@ -497,6 +500,7 @@ function initialState(scenario: string): MockState {
       state.mode = 'unlock';
       state.startupError = true;
       state.errorText = translate('en', 'ErrorAlreadyRunning');
+      state.errorField = '';
       break;
     case 'target-after-switch':
       state.mode = 'unlock';
@@ -637,6 +641,7 @@ function initialState(scenario: string): MockState {
         state.language = 'de';
         state.theme = 'dark';
         state.errorText = translate('de', 'WrongPassphrase');
+        state.errorField = 'findesk';
       }
       state.migrationProfileHeading = heading(state.language, 2, 2, 'Business');
       break;
@@ -694,8 +699,8 @@ export function createMockApi(scenario = scenarioName()): Api {
     openAddBank: () => {
       accounts.openAddBank();
     },
-    setDialogError: (text: string) => {
-      accounts.setDialogError(text);
+    setDialogError: (text: string, field?: string) => {
+      accounts.setDialogError(text, field);
     },
     closeDialog: () => {
       accounts.closeDialog();
@@ -783,6 +788,7 @@ export function createMockApi(scenario = scenarioName()): Api {
       restored: state.restored,
       startupError: state.startupError,
       errorText: state.errorText,
+      errorField: state.errorText === '' ? '' : state.errorField,
       profileLabel: profileLabel(language, state.profileName),
       profileName: state.profileName,
       passphraseHint: translate(language, 'PassphraseHint', passphraseMinimum),
@@ -883,6 +889,7 @@ export function createMockApi(scenario = scenarioName()): Api {
     state.migrationSamePassphrase = true;
     state.migrationNeedsNewPassphrase = false;
     state.errorText = '';
+    state.errorField = '';
     if (state.migrationProfileIndex >= state.migrationProfileNames.length) {
       state.migrationStep = 'summary';
       state.migrationProfileHeading = '';
@@ -926,10 +933,12 @@ export function createMockApi(scenario = scenarioName()): Api {
       if (sameText(passphrase, correctPassphrase)) {
         openShell(state);
         state.errorText = '';
+        state.errorField = '';
         state.profileName =
           state.profiles.find((profile) => profile.open)?.name ?? state.profileName;
       } else {
         state.errorText = translate(state.language, 'WrongPassphrase');
+        state.errorField = '';
       }
       return publish();
     },
@@ -937,30 +946,36 @@ export function createMockApi(scenario = scenarioName()): Api {
       const error = validateNew(passphrase, repeat, acknowledged);
       if (error !== '') {
         state.errorText = error;
+        state.errorField = '';
         state.shellOpen = false;
         return publish();
       }
       openShell(state);
       state.errorText = '';
+      state.errorField = '';
       return publish();
     },
     async change(current: string, passphrase: string, repeat: string, acknowledged: boolean) {
       if (!sameText(current, correctPassphrase)) {
         state.errorText = translate(state.language, 'WrongPassphrase');
+        state.errorField = '';
         return publish();
       }
       const error = validateNew(passphrase, repeat, acknowledged);
       if (error !== '') {
         state.errorText = error;
+        state.errorField = '';
         return publish();
       }
       openShell(state);
       state.errorText = '';
+      state.errorField = '';
       return publish();
     },
     async showChange(change: boolean) {
       state.mode = change ? 'change' : 'unlock';
       state.errorText = '';
+      state.errorField = '';
       return publish();
     },
     async navigate(screen: string) {
@@ -1032,6 +1047,7 @@ export function createMockApi(scenario = scenarioName()): Api {
       state.backTitle = '';
       state.backScreen = '';
       state.errorText = '';
+      state.errorField = '';
       return publish();
     },
     async manageProfiles() {
@@ -1055,6 +1071,7 @@ export function createMockApi(scenario = scenarioName()): Api {
         );
         state.migrationAcknowledged = false;
         state.errorText = '';
+        state.errorField = '';
       }
       return publish();
     },
@@ -1065,6 +1082,7 @@ export function createMockApi(scenario = scenarioName()): Api {
       state.migrationAcknowledged = false;
       state.migrationSummaryLines = [];
       state.errorText = '';
+      state.errorField = '';
       return publish();
     },
     async migrationSubmit(
@@ -1080,23 +1098,28 @@ export function createMockApi(scenario = scenarioName()): Api {
       state.migrationAcknowledged = state.migrationAcknowledged || acknowledged;
       if (!state.migrationAcknowledged) {
         state.errorText = translate(state.language, 'PassphraseAcknowledge');
+        state.errorField = 'acknowledge';
         return publish();
       }
       state.migrationSamePassphrase = samePassphrase;
       if (passphrase === '') {
         state.errorText = translate(state.language, 'WrongPassphrase');
+        state.errorField = 'findesk';
         return publish();
       }
       if (samePassphrase) {
         if (passphraseLength(passphrase) < passphraseMinimum) {
           state.migrationNeedsNewPassphrase = true;
           state.errorText = translate(state.language, 'MigrationNewPassphraseNeeded');
+          state.errorField = 'new';
           return publish();
         }
       } else {
         const error = validateNew(newPassphrase, repeat, true);
         if (error !== '') {
           state.errorText = error;
+          state.errorField =
+            error === translate(state.language, 'PassphraseMismatch') ? 'repeat' : 'new';
           return publish();
         }
       }
@@ -1121,6 +1144,7 @@ export function createMockApi(scenario = scenarioName()): Api {
       state.shellOpen = false;
       state.allowChange = false;
       state.errorText = '';
+      state.errorField = '';
       return publish();
     },
     async migrationPassphraseChanged(text: string) {

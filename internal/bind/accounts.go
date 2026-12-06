@@ -158,6 +158,7 @@ type AccountsDialogDTO struct {
 	Title        string `json:"title"`
 	Text         string `json:"text"`
 	ErrorText    string `json:"errorText"`
+	ErrorField   string `json:"errorField"`
 	AccountLabel string `json:"accountLabel"`
 	AccountName  string `json:"accountName"`
 	Balance      string `json:"balance"`
@@ -473,6 +474,7 @@ func accountsDTO(
 			Title:                    dialog.Title,
 			Text:                     dialog.Text,
 			ErrorText:                dialog.ErrorText,
+			ErrorField:               dialog.ErrorField,
 			AccountLabel:             dialog.AccountLabel,
 			AccountName:              dialog.AccountName,
 			Balance:                  dialog.Balance,

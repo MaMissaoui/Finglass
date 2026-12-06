@@ -783,6 +783,23 @@ test('the add-online-bank dialog maps a typed branch BLZ and keeps filled fields
   await expectClean(watcher);
 });
 
+test('a BLZ error is shown below the BLZ field, not the bank name', async ({ page }) => {
+  await goto(page, 'accounts-add-online-bank');
+  await page.getByRole('radio', { name: 'Online banking (FinTS)' }).click();
+
+  const dialog = page.getByTestId('accounts-dialog');
+  const blz = dialog.getByLabel('BLZ (8 digits)');
+  await expect(blz).toHaveAttribute('aria-invalid', 'true');
+
+  const blzField = blz.locator('xpath=ancestor::div[contains(@class, "outlined-field")]');
+  await expect(blzField.getByText('BLZ must be 8 digits')).toBeVisible();
+
+  const nameField = dialog
+    .getByLabel('Bank name')
+    .locator('xpath=ancestor::div[contains(@class, "outlined-field")]');
+  await expect(nameField.getByText('BLZ must be 8 digits')).toHaveCount(0);
+});
+
 test('the add-online-bank dialog fills an empty server address and keeps a typed one', async ({
   page,
 }) => {

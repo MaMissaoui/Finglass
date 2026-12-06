@@ -508,14 +508,16 @@ func (s *Session) BankingSubmitAddOnlineBank(
 		s.mu.Unlock()
 		return
 	}
-	if message := s.banking.ValidateBankAccess(name, blz); message != nil {
-		s.accountsDialog.ErrorText = *message
+	if fieldError := s.banking.ValidateBankAccess(name, blz); fieldError != nil {
+		s.accountsDialog.ErrorText = fieldError.Message
+		s.accountsDialog.ErrorField = fieldError.Field
 		s.mu.Unlock()
 		s.notifyBankingAndAccounts()
 		return
 	}
-	if message := s.banking.ValidateServerURL(serverURL); message != nil {
-		s.accountsDialog.ErrorText = *message
+	if fieldError := s.banking.ValidateServerURL(serverURL); fieldError != nil {
+		s.accountsDialog.ErrorText = fieldError.Message
+		s.accountsDialog.ErrorField = fieldError.Field
 		s.mu.Unlock()
 		s.notifyBankingAndAccounts()
 		return
@@ -551,6 +553,7 @@ func (s *Session) BankingSubmitConnection(
 	s.mu.Lock()
 	if pinForgetAfterValue != "" && pinForgetAfterValue != "1" && pinForgetAfterValue != "2" {
 		s.accountsDialog.ErrorText = i18n.Text(s.language, i18n.ErrorUnexpected)
+		s.accountsDialog.ErrorField = ""
 		s.mu.Unlock()
 		s.notifyBankingAndAccounts()
 		return
@@ -571,19 +574,22 @@ func (s *Session) BankingSubmitConnection(
 	if offline {
 		if strings.TrimSpace(name) == "" {
 			s.accountsDialog.ErrorText = i18n.Text(s.language, i18n.BankNameRequired)
+			s.accountsDialog.ErrorField = banking.FieldName
 			s.mu.Unlock()
 			s.notifyBankingAndAccounts()
 			return
 		}
 	} else {
-		if message := s.banking.ValidateBankAccess(name, blz); message != nil {
-			s.accountsDialog.ErrorText = *message
+		if fieldError := s.banking.ValidateBankAccess(name, blz); fieldError != nil {
+			s.accountsDialog.ErrorText = fieldError.Message
+			s.accountsDialog.ErrorField = fieldError.Field
 			s.mu.Unlock()
 			s.notifyBankingAndAccounts()
 			return
 		}
-		if message := s.banking.ValidateServerURL(serverURL); message != nil {
-			s.accountsDialog.ErrorText = *message
+		if fieldError := s.banking.ValidateServerURL(serverURL); fieldError != nil {
+			s.accountsDialog.ErrorText = fieldError.Message
+			s.accountsDialog.ErrorField = fieldError.Field
 			s.mu.Unlock()
 			s.notifyBankingAndAccounts()
 			return
@@ -703,6 +709,7 @@ func (s *Session) BankingSubmitHistory(bankID int, input string) {
 	date, ok := format.ParseDate(input)
 	if !ok {
 		s.accountsDialog.ErrorText = i18n.Text(s.language, i18n.ErrorSyncFromDateInvalid)
+		s.accountsDialog.ErrorField = ""
 		s.mu.Unlock()
 		s.notifyBankingAndAccounts()
 		return
@@ -714,6 +721,7 @@ func (s *Session) BankingSubmitHistory(bankID int, input string) {
 	}
 	if message := s.banking.ValidateSyncFrom(input, today); message != nil {
 		s.accountsDialog.ErrorText = *message
+		s.accountsDialog.ErrorField = ""
 		s.mu.Unlock()
 		s.notifyBankingAndAccounts()
 		return

@@ -23,12 +23,19 @@
   let showPassphrase = $state(false);
   let pending = $state(false);
   let localError = $state('');
+  let localField = $state('');
   let changeRequest = 0;
 
   const language = $derived<Language>(languageFromCode(dto.language));
   const busy = $derived(dto.busy || pending);
   const errorText = $derived(localError || dto.errorText);
+  const errorField = $derived(localField || dto.errorField);
   const showNewFields = $derived(dto.migrationNewPassphraseRequired || !samePassphrase);
+  const errorFieldVisible = $derived(
+    errorField === 'findesk' ||
+      (errorField === 'acknowledge' && !dto.migrationAcknowledged) ||
+      (showNewFields && (errorField === 'new' || errorField === 'repeat')),
+  );
   const newPassphraseLength = $derived(passphraseLength(newPassphrase));
   const newPassphraseSupportingText = $derived(
     showNewFields && newPassphrase !== '' && newPassphraseLength < dto.passphraseMinLength
@@ -65,6 +72,7 @@
       return;
     }
     localError = '';
+    localField = '';
     pending = true;
     try {
       onchange(await action());
@@ -82,6 +90,7 @@
     if (!dto.migrationAcknowledged && !acknowledged) {
       // Keep the typed passphrases: the user only has to tick the box.
       localError = t('PassphraseAcknowledge');
+      localField = 'acknowledge';
       return;
     }
     const findeskValue = findeskPassphrase;
@@ -91,6 +100,7 @@
     const acknowledgedValue = acknowledged;
     clearSecrets();
     localError = '';
+    localField = '';
     pending = true;
     try {
       onchange(
@@ -176,6 +186,8 @@
       bind:value={findeskPassphrase}
       enabled={!busy}
       secret={!showPassphrase}
+      error={errorField === 'findesk'}
+      supportingText={errorField === 'findesk' ? errorText : ''}
       oninput={passphraseChanged}
       onaccepted={() => void submitProfile()}
     />
@@ -189,7 +201,8 @@
           bind:value={newPassphrase}
           enabled={!busy}
           secret={!showPassphrase}
-          supportingText={newPassphraseSupportingText}
+          error={errorField === 'new'}
+          supportingText={errorField === 'new' ? errorText : newPassphraseSupportingText}
           onaccepted={() => void submitProfile()}
         />
         <OutlinedField
@@ -197,6 +210,8 @@
           bind:value={repeat}
           enabled={!busy}
           secret={!showPassphrase}
+          error={errorField === 'repeat'}
+          supportingText={errorField === 'repeat' ? errorText : ''}
           onaccepted={() => void submitProfile()}
         />
       </div>
@@ -204,12 +219,15 @@
 
     <Checkbox text={t('ShowPassphrase')} bind:checked={showPassphrase} enabled={!busy} />
 
-    {#if errorText !== ''}
+    {#if errorText !== '' && !errorFieldVisible}
       <p class="error" role="alert" data-testid="migration-error">{errorText}</p>
     {/if}
 
     {#if !dto.migrationAcknowledged}
       <Checkbox text={t('PassphraseNoRecovery')} bind:checked={acknowledged} enabled={!busy} />
+      {#if errorText !== '' && errorField === 'acknowledge'}
+        <p class="error" role="alert" data-testid="migration-error">{errorText}</p>
+      {/if}
     {/if}
 
     <div class="actions">

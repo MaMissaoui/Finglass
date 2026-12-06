@@ -558,6 +558,7 @@ export class AccountsDialogDTO {
     "title": string;
     "text": string;
     "errorText": string;
+    "errorField": string;
     "accountLabel": string;
     "accountName": string;
     "balance": string;
@@ -589,6 +590,9 @@ export class AccountsDialogDTO {
         }
         if (!("errorText" in $$source)) {
             this["errorText"] = "";
+        }
+        if (!("errorField" in $$source)) {
+            this["errorField"] = "";
         }
         if (!("accountLabel" in $$source)) {
             this["accountLabel"] = "";
@@ -3553,6 +3557,7 @@ export class ShellDTO {
     "restored": boolean;
     "startupError": boolean;
     "errorText": string;
+    "errorField": string;
     "profileLabel": string;
     "profileName": string;
     "passphraseHint": string;
@@ -3618,6 +3623,9 @@ export class ShellDTO {
         }
         if (!("errorText" in $$source)) {
             this["errorText"] = "";
+        }
+        if (!("errorField" in $$source)) {
+            this["errorField"] = "";
         }
         if (!("profileLabel" in $$source)) {
             this["profileLabel"] = "";
@@ -3708,22 +3716,22 @@ export class ShellDTO {
      * Creates a new ShellDTO instance from a string or object.
      */
     static createFrom($$source: any = {}): ShellDTO {
-        const $$createField10_0 = $$createType17;
-        const $$createField19_0 = $$createType72;
-        const $$createField24_0 = $$createType17;
-        const $$createField31_0 = $$createType17;
+        const $$createField11_0 = $$createType17;
+        const $$createField20_0 = $$createType72;
+        const $$createField25_0 = $$createType17;
+        const $$createField32_0 = $$createType17;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("leftoverLines" in $$parsedSource) {
-            $$parsedSource["leftoverLines"] = $$createField10_0($$parsedSource["leftoverLines"]);
+            $$parsedSource["leftoverLines"] = $$createField11_0($$parsedSource["leftoverLines"]);
         }
         if ("profiles" in $$parsedSource) {
-            $$parsedSource["profiles"] = $$createField19_0($$parsedSource["profiles"]);
+            $$parsedSource["profiles"] = $$createField20_0($$parsedSource["profiles"]);
         }
         if ("migrationProfileNames" in $$parsedSource) {
-            $$parsedSource["migrationProfileNames"] = $$createField24_0($$parsedSource["migrationProfileNames"]);
+            $$parsedSource["migrationProfileNames"] = $$createField25_0($$parsedSource["migrationProfileNames"]);
         }
         if ("migrationSummaryLines" in $$parsedSource) {
-            $$parsedSource["migrationSummaryLines"] = $$createField31_0($$parsedSource["migrationSummaryLines"]);
+            $$parsedSource["migrationSummaryLines"] = $$createField32_0($$parsedSource["migrationSummaryLines"]);
         }
         return new ShellDTO($$parsedSource as Partial<ShellDTO>);
     }

@@ -65,6 +65,7 @@ interface MockDialog {
   title: string;
   text: string;
   errorText: string;
+  errorField: string;
   accountLabel: string;
   accountName: string;
   balance: string;
@@ -121,6 +122,7 @@ function emptyDialog(): MockDialog {
     title: '',
     text: '',
     errorText: '',
+    errorField: '',
     accountLabel: '',
     accountName: '',
     balance: '',
@@ -1031,11 +1033,12 @@ export function createMockAccounts(scenario: string, initialLanguage: Language) 
   }
 
   /** Shows a validation error inside the open dialog, as the session does. */
-  function setDialogError(text: string): AccountsDTO {
+  function setDialogError(text: string, field = ''): AccountsDTO {
     if (dialog.kind === '') {
       return state();
     }
     dialog.errorText = text;
+    dialog.errorField = field;
     return publish();
   }
 
@@ -1186,6 +1189,7 @@ export function createMockAccounts(scenario: string, initialLanguage: Language) 
   function submitAddBank(name: string): AccountsDTO {
     if (name.trim() === '') {
       dialog.errorText = translate(language, 'BankNameRequired');
+      dialog.errorField = 'name';
       return publish();
     }
     const clean = name.trim();
@@ -1226,28 +1230,34 @@ export function createMockAccounts(scenario: string, initialLanguage: Language) 
     );
     if (normalized === '') {
       dialog.errorText = translate(language, 'IbanRequired');
+      dialog.errorField = '';
       return publish();
     }
     if (duplicate) {
       dialog.errorText = translate(language, 'AccountIbanExists');
+      dialog.errorField = '';
       return publish();
     }
     if (offline) {
       if (!/^\d{4}$/u.test(normalized)) {
         dialog.errorText = translate(language, 'CardLast4Only');
+        dialog.errorField = '';
         return publish();
       }
     } else if (!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/u.test(normalized)) {
       dialog.errorText = translate(language, 'IbanChecksumFailed');
+      dialog.errorField = '';
       return publish();
     }
     const minor = parseBalance(balanceText);
     if (minor === null) {
       dialog.errorText = translate(language, 'BalanceNotANumber');
+      dialog.errorField = '';
       return publish();
     }
     if (!accountTypes.includes(accountType as AccountType)) {
       dialog.errorText = translate(language, 'ErrorUnexpected');
+      dialog.errorField = '';
       return publish();
     }
     const cleanName = name.trim() === '' ? null : name.trim();
@@ -1284,6 +1294,7 @@ export function createMockAccounts(scenario: string, initialLanguage: Language) 
     const minor = parseBalance(balanceText);
     if (minor === null) {
       dialog.errorText = translate(language, 'EnterValidBalance');
+      dialog.errorField = '';
       return publish();
     }
     accounts = accounts.map((entry) =>
@@ -1531,6 +1542,7 @@ export function createMockAccounts(scenario: string, initialLanguage: Language) 
     openAddBank();
     if (scenario === 'accounts-add-online-bank') {
       dialog.errorText = translate(language, 'BlzMustBe8Digits');
+      dialog.errorField = 'blz';
     }
     listeners.clear();
   }
@@ -1541,6 +1553,7 @@ export function createMockAccounts(scenario: string, initialLanguage: Language) 
     openAddBank,
     closeDialog: (): AccountsDTO => {
       dialog.errorText = '';
+      dialog.errorField = '';
       dialog.kind = '';
       return publish();
     },
