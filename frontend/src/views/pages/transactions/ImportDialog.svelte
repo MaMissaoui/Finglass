@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Checkbox, PrimaryButton, SelectPill, TextButton } from '../../../lib/components';
+  import { Checkbox, OutlinedSelect, PrimaryButton, TextButton } from '../../../lib/components';
   import type { ImportCSVFieldDTO, ImportFileRowDTO } from '../../../lib/api';
 
   let {
@@ -48,6 +48,7 @@
   let update = $state(updateBalance);
 
   const accountValue = $derived(accountOptions[accountIndex] ?? '');
+  const accountLabel = $derived(t('IntoAccount').replace(/:\s*$/, ''));
 </script>
 
 <div class="scrim" data-testid="import-dialog">
@@ -60,18 +61,31 @@
 
       <div class="files">
         {#each files as file (file.name)}
-          <div class="file" class:failure={file.failure}>
+          <div
+            class="file"
+            class:failure={file.failure}
+            class:warning={!file.failure && file.warningText !== ''}
+            class:muted={!file.failure && file.warningText === '' && file.countText === ''}
+          >
             <span class="file-name">{file.name}</span>
-            <span class="file-count">{file.countText}</span>
-            <span class="file-period">{file.periodText}</span>
-            <span class="file-warning">{file.warningText}</span>
+            <span class="file-status">
+              {#if file.countText !== ''}
+                <span class="file-count">{file.countText}</span>
+              {/if}
+              {#if file.periodText !== ''}
+                <span class="file-period">{file.periodText}</span>
+              {/if}
+              {#if file.warningText !== ''}
+                <span class="file-warning">{file.warningText}</span>
+              {/if}
+            </span>
           </div>
         {/each}
       </div>
 
       <div class="row">
-        <SelectPill
-          labelPrefix={t('IntoAccount')}
+        <OutlinedSelect
+          label={accountLabel}
           value={accountValue}
           options={accountOptions}
           onchosen={onAccount}
@@ -87,8 +101,8 @@
           <div class="grid">
             {#each csvFields as field (field.field)}
               <div class="cell">
-                <SelectPill
-                  labelPrefix={`${field.label}: `}
+                <OutlinedSelect
+                  label={field.label}
                   value={field.options[field.index] ?? ''}
                   options={field.options}
                   onchosen={(index) => onCsvChanged(field.field, field.options[index] ?? '')}
@@ -123,9 +137,9 @@
 
 <style>
   .scrim {
-    position: absolute;
+    position: fixed;
     inset: 0;
-    z-index: 50;
+    z-index: 90;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -177,11 +191,10 @@
   }
 
   .file {
-    display: grid;
-    min-height: 30px;
-    grid-template-columns: minmax(0, 2fr) 90px 150px minmax(0, 1fr);
-    align-items: center;
-    gap: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 0;
   }
 
   .file-name {
@@ -193,51 +206,58 @@
     text-overflow: ellipsis;
   }
 
-  .file.failure .file-name {
-    color: var(--color-error);
-  }
-
-  .file.failure .file-count,
-  .file.failure .file-period {
-    display: none;
-  }
-
-  .file.failure .file-warning {
-    grid-column: 2 / 5;
-    justify-self: end;
-    padding-right: 56px;
-    white-space: nowrap;
-  }
-
-  .file-count {
-    color: var(--color-muted-text);
-    font-size: var(--type-body-small-size);
-    font-weight: var(--type-body-small-weight);
-    text-align: right;
-    white-space: nowrap;
-  }
-
-  .file-period {
-    overflow: hidden;
-    color: var(--color-muted-text);
-    font-size: var(--type-body-small-size);
-    font-weight: var(--type-body-small-weight);
-    text-align: right;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-
-  .file-warning {
-    color: var(--color-caution);
+  .file-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 6px;
+    color: var(--color-text);
     font-size: var(--type-body-small-size);
     font-weight: var(--type-body-small-weight);
     line-height: 1.35;
+  }
+
+  .file-status > span + span::before {
+    margin-right: 6px;
+    content: '·';
+  }
+
+  .file.failure .file-status {
+    color: var(--color-error);
+  }
+
+  .file.warning .file-status {
+    color: var(--color-caution);
+  }
+
+  .file.muted .file-status {
+    color: var(--color-muted-text);
+  }
+
+  .file-count,
+  .file-period,
+  .file-warning {
+    color: inherit;
+  }
+
+  .file-period {
+    white-space: nowrap;
+  }
+
+  .file-warning {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   .row {
     display: flex;
     align-items: center;
     gap: 8px;
+  }
+
+  .row :global(.outlined-field) {
+    flex: 1;
+    min-width: 0;
   }
 
   .columns {
@@ -270,8 +290,8 @@
     min-width: 0;
   }
 
-  .cell :global(.select) {
-    display: block;
+  .cell :global(.outlined-field) {
+    display: flex;
     width: 100%;
   }
 

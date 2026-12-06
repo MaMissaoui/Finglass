@@ -3,7 +3,7 @@
     AccountTypeChoiceDTO,
     AccountsDialogDTO,
   } from '../../../bindings/github.com/MaMissaoui/Finglass/internal/bind/models';
-  import { OutlinedField, PrimaryButton, SelectPill, TextButton } from '../../lib/components';
+  import { OutlinedField, OutlinedSelect, PrimaryButton, TextButton } from '../../lib/components';
 
   let {
     dialog,
@@ -114,11 +114,16 @@
         bind:value={identifier}
       />
       <div class="picker-row">
-        <SelectPill value={typeLabel} options={typeLabels} onchosen={chooseType} />
+        <OutlinedSelect
+          label={t('AccountTypeLabel')}
+          value={typeLabel}
+          options={typeLabels}
+          onchosen={chooseType}
+        />
       </div>
       <div class="picker-row">
-        <SelectPill
-          labelPrefix={`${t('ColCurrency')}: `}
+        <OutlinedSelect
+          label={t('ColCurrency')}
           value={currency}
           options={currencyCodes}
           onvaluechosen={(value) => (currency = value)}
@@ -143,7 +148,12 @@
       <h2>{t('UpdateBalance')}</h2>
       <p class="account-label">{dialog.accountLabel}</p>
       <div class="picker-row">
-        <SelectPill value={typeLabel} options={typeLabels} onchosen={chooseType} />
+        <OutlinedSelect
+          label={t('AccountTypeLabel')}
+          value={typeLabel}
+          options={typeLabels}
+          onchosen={chooseType}
+        />
       </div>
       <OutlinedField
         label={t('ColBalance')}
@@ -206,9 +216,9 @@
 
 <style>
   .scrim {
-    position: absolute;
+    position: fixed;
     inset: 0;
-    z-index: 40;
+    z-index: 90;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -253,6 +263,11 @@
   .picker-row {
     display: flex;
     align-items: flex-start;
+  }
+
+  .picker-row :global(.outlined-field) {
+    flex: 1;
+    min-width: 0;
   }
 
   .hint,

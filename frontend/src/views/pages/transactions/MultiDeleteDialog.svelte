@@ -1,11 +1,12 @@
 <script lang="ts">
   import { PrimaryButton, TextButton } from '../../../lib/components';
+  import type { MultiDeleteRowDTO } from '../../../lib/api';
 
   let {
     title,
     range,
     totals,
-    lines,
+    rows,
     more,
     t,
     onConfirm,
@@ -14,7 +15,7 @@
     title: string;
     range: string;
     totals: string;
-    lines: string[];
+    rows: MultiDeleteRowDTO[];
     more: string;
     t: (key: string) => string;
     onConfirm: () => void;
@@ -26,14 +27,27 @@
   <div class="modal" role="dialog" aria-modal="true" aria-label={title}>
     <h2>{title}</h2>
     <p class="range">{range}</p>
-    {#if totals !== ''}
-      <p class="totals">{totals}</p>
+    {#if rows.length > 0}
+      <table class="bookings">
+        <tbody>
+          {#each rows as row, index (index)}
+            <tr>
+              <td class="date">{row.date}</td>
+              <td class="description" title={row.description}>{row.description}</td>
+              <td class="amount" class:income={row.income}>{row.amount}</td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
     {/if}
-    {#each lines as line, index (index)}
-      <p class="booking">{line}</p>
-    {/each}
     {#if more !== ''}
       <p class="more">{more}</p>
+    {/if}
+    {#if totals !== ''}
+      <div class="total">
+        <span class="total-label">{t('DeleteSelectionNet')}</span>
+        <span class="total-value">{totals}</span>
+      </div>
     {/if}
     <p class="hint">{t('DeleteSyncedHint')}</p>
     <div class="actions dialog-actions">
@@ -45,9 +59,9 @@
 
 <style>
   .scrim {
-    position: absolute;
+    position: fixed;
     inset: 0;
-    z-index: 50;
+    z-index: 90;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -84,19 +98,69 @@
     font-weight: var(--type-label-weight);
   }
 
-  .totals {
-    margin: 0;
-    color: var(--color-muted-text);
-    font-size: var(--type-body-size);
-    font-weight: var(--type-body-weight);
+  .bookings {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
   }
 
-  .booking {
-    margin: 0;
+  .bookings td {
+    padding: 2px 0;
+    vertical-align: baseline;
+  }
+
+  .date {
+    width: 88px;
+    color: var(--color-muted-text);
+    font-size: var(--type-body-small-size);
+    font-weight: var(--type-body-small-weight);
+    white-space: nowrap;
+  }
+
+  .description {
+    overflow: hidden;
     color: var(--color-text);
     font-size: var(--type-body-small-size);
     font-weight: var(--type-body-small-weight);
-    line-height: 1.35;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .amount {
+    width: 100px;
+    color: var(--color-money-out);
+    font-size: var(--type-body-size);
+    font-weight: var(--type-title-small-weight);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .amount.income {
+    color: var(--color-money-in);
+  }
+
+  .total {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding-top: 8px;
+    border-top: 1px solid var(--color-divider);
+  }
+
+  .total-label {
+    color: var(--color-muted-text);
+    font-size: var(--type-body-small-size);
+    font-weight: var(--type-body-small-weight);
+  }
+
+  .total-value {
+    color: var(--color-text);
+    font-size: var(--type-body-size);
+    font-weight: var(--type-title-small-weight);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
   }
 
   .more,

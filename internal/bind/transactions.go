@@ -78,6 +78,14 @@ type ReapplyGroupRowDTO struct {
 	Ticked bool   `json:"ticked"`
 }
 
+// MultiDeleteRowDTO is one booking line of the multi-delete confirmation.
+type MultiDeleteRowDTO struct {
+	Date        string `json:"date"`
+	Description string `json:"description"`
+	Amount      string `json:"amount"`
+	Income      bool   `json:"income"`
+}
+
 // TransactionsDTO is everything the Transactions page shows.
 //
 // Money is already formatted by the view; chart coordinates stay numbers.
@@ -198,12 +206,12 @@ type TransactionsDTO struct {
 	DeleteTitle string `json:"deleteTitle"`
 	DeleteText  string `json:"deleteText"`
 
-	MultiDeleteOpen   bool     `json:"multiDeleteOpen"`
-	MultiDeleteTitle  string   `json:"multiDeleteTitle"`
-	MultiDeleteRange  string   `json:"multiDeleteRange"`
-	MultiDeleteTotals string   `json:"multiDeleteTotals"`
-	MultiDeleteLines  []string `json:"multiDeleteLines"`
-	MultiDeleteMore   string   `json:"multiDeleteMore"`
+	MultiDeleteOpen   bool                `json:"multiDeleteOpen"`
+	MultiDeleteTitle  string              `json:"multiDeleteTitle"`
+	MultiDeleteRange  string              `json:"multiDeleteRange"`
+	MultiDeleteTotals string              `json:"multiDeleteTotals"`
+	MultiDeleteRows   []MultiDeleteRowDTO `json:"multiDeleteRows"`
+	MultiDeleteMore   string              `json:"multiDeleteMore"`
 
 	ImportOpen           bool                `json:"importOpen"`
 	ImportTitle          string              `json:"importTitle"`
@@ -707,7 +715,7 @@ func transactionsDTO(
 		MultiDeleteTitle:    dialog.MultiDeleteTitle,
 		MultiDeleteRange:    dialog.MultiDeleteRange,
 		MultiDeleteTotals:   dialog.MultiDeleteTotals,
-		MultiDeleteLines:    append([]string(nil), dialog.MultiDeleteLines...),
+		MultiDeleteRows:     transactionsMultiDeleteRows(dialog.MultiDeleteRows),
 		MultiDeleteMore:     dialog.MultiDeleteMore,
 	}
 	if state.Error != nil {
@@ -736,6 +744,19 @@ func transactionsDTO(
 	transactionsApplyImport(&dto, state, language)
 	transactionsApplyReapply(&dto, state, language, excludedKeys)
 	return dto
+}
+
+func transactionsMultiDeleteRows(rows []shell.MultiDeleteRow) []MultiDeleteRowDTO {
+	out := make([]MultiDeleteRowDTO, 0, len(rows))
+	for _, row := range rows {
+		out = append(out, MultiDeleteRowDTO{
+			Date:        row.Date,
+			Description: row.Description,
+			Amount:      row.Amount,
+			Income:      row.Income,
+		})
+	}
+	return out
 }
 
 func transactionsApplyChart(dto *TransactionsDTO, state transactionsview.TransactionsState, language i18n.Language) {

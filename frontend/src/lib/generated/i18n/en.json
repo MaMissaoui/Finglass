@@ -984,5 +984,6 @@
   "FinDeskImportCountMissingFiles": "%d {1:document with a missing file|documents with a missing file}",
   "FinDeskImportCountRefusedDocuments": "%d {1:document could not be copied|documents could not be copied}",
   "FinDeskImportCountLeftBehindOrders": "%d {1:payment order left behind|payment orders left behind}",
-  "FinDeskImportNothing": "Nothing to import"
+  "FinDeskImportNothing": "Nothing to import",
+  "DeleteSelectionNet": "Net"
 }

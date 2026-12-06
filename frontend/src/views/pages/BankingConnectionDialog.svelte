@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { AccountsDialogDTO } from '../../../bindings/github.com/MaMissaoui/Finglass/internal/bind/models';
-  import { OutlinedField, PrimaryButton, SelectPill, TextButton } from '../../lib/components';
+  import { OutlinedField, OutlinedSelect, PrimaryButton, TextButton } from '../../lib/components';
 
   let {
     dialog,
@@ -101,8 +101,8 @@
       {/if}
 
       <div class="pin-forget-after">
-        <span class="hint">{t('PinForgetAfterLabel')}</span>
-        <SelectPill
+        <OutlinedSelect
+          label={t('PinForgetAfterLabel')}
           value={pinForgetAfterLabel}
           options={pinForgetAfterLabels}
           enabled={!dialog.connectionSyncing}
@@ -129,9 +129,9 @@
 
 <style>
   .scrim {
-    position: absolute;
+    position: fixed;
     inset: 0;
-    z-index: 40;
+    z-index: 90;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -184,9 +184,7 @@
 
   .pin-forget-after {
     display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
+    flex-direction: column;
   }
 
   .error {

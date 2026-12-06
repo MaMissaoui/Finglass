@@ -57,6 +57,7 @@ export {
     ImportCSVFieldDTO,
     ImportFileRowDTO,
     LastTraceDTO,
+    MultiDeleteRowDTO,
     ProfileDTO,
     PromptDTO,
     ReapplyGroupRowDTO,

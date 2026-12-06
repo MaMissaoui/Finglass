@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"reflect"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -695,6 +696,29 @@ func TestTransactionsAddDuplicateDeleteAndMultiDelete(t *testing.T) {
 	dialog = session.TransactionsDialog()
 	if !dialog.MultiDeleteOpen || dialog.MultiDeleteTitle == "" {
 		t.Fatalf("multi delete dialog = %+v", dialog)
+	}
+	multiRows := dialog.MultiDeleteRows
+	if len(multiRows) == 0 {
+		t.Fatalf("multi delete rows are empty: %+v", dialog)
+	}
+	seenIncome := false
+	seenExpense := false
+	for _, row := range multiRows {
+		if row.Date == "" || row.Description == "" || row.Amount == "" {
+			t.Fatalf("multi delete row is incomplete: %+v", row)
+		}
+		if row.Income != strings.HasPrefix(row.Amount, "+") {
+			t.Fatalf("multi delete row income flag does not match its amount: %+v", row)
+		}
+		switch row.Amount {
+		case "+€20.00":
+			seenIncome = true
+		case "-€5.00":
+			seenExpense = true
+		}
+	}
+	if !seenIncome || !seenExpense {
+		t.Fatalf("multi delete rows are not signed: %+v", multiRows)
 	}
 	session.TransactionsCancelMultiDelete()
 	waitForTransactions(t, session, events, "the cancelled multi delete", func(state transactionsview.TransactionsState) bool {

@@ -1534,7 +1534,7 @@ export function createMockTransactions(scenario: string, initialLanguage: Langua
     | 'multiDeleteTitle'
     | 'multiDeleteRange'
     | 'multiDeleteTotals'
-    | 'multiDeleteLines'
+    | 'multiDeleteRows'
     | 'multiDeleteMore'
   > {
     if (!multiDeleteOpen) {
@@ -1543,7 +1543,7 @@ export function createMockTransactions(scenario: string, initialLanguage: Langua
         multiDeleteTitle: '',
         multiDeleteRange: '',
         multiDeleteTotals: '',
-        multiDeleteLines: [],
+        multiDeleteRows: [],
         multiDeleteMore: '',
       };
     }
@@ -1556,7 +1556,7 @@ export function createMockTransactions(scenario: string, initialLanguage: Langua
         multiDeleteTitle: '',
         multiDeleteRange: '',
         multiDeleteTotals: '',
-        multiDeleteLines: [],
+        multiDeleteRows: [],
         multiDeleteMore: '',
       };
     }
@@ -1581,12 +1581,12 @@ export function createMockTransactions(scenario: string, initialLanguage: Langua
       }
       return left[0].localeCompare(right[0]);
     });
-    const lines = bookings
-      .slice(0, 5)
-      .map(
-        (booking) =>
-          `${mockDate(booking.date)} ${booking.partner !== '' ? booking.partner : booking.purpose} ${mockMoney(booking.minor, booking.currency, language)}`,
-      );
+    const rows = bookings.slice(0, 5).map((booking) => ({
+      date: mockDate(booking.date),
+      description: booking.partner !== '' ? booking.partner : booking.purpose,
+      amount: mockMoney(booking.minor, booking.currency, language, true),
+      income: booking.minor > 0,
+    }));
     const extra = bookings.length - 5;
     return {
       multiDeleteOpen: true,
@@ -1595,7 +1595,7 @@ export function createMockTransactions(scenario: string, initialLanguage: Langua
       multiDeleteTotals: ordered
         .map(([currency, minor]) => mockMoney(minor, currency, language, true))
         .join(' · '),
-      multiDeleteLines: lines,
+      multiDeleteRows: rows,
       multiDeleteMore: extra > 0 ? translate(language, 'AndMore', extra) : '',
     };
   }

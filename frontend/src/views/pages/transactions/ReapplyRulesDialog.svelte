@@ -52,9 +52,9 @@
 
 <style>
   .scrim {
-    position: absolute;
+    position: fixed;
     inset: 0;
-    z-index: 50;
+    z-index: 90;
     display: flex;
     align-items: center;
     justify-content: center;

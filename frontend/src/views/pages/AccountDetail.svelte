@@ -139,9 +139,9 @@
 
 <style>
   .scrim {
-    position: absolute;
+    position: fixed;
     inset: 0;
-    z-index: 30;
+    z-index: 90;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -334,6 +334,7 @@
     display: flex;
     gap: 12px;
     align-items: flex-start;
+    justify-content: flex-end;
     margin-top: 4px;
   }
 </style>

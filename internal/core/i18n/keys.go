@@ -993,10 +993,11 @@ const (
 	FinDeskImportCountRefusedDocuments
 	FinDeskImportCountLeftBehindOrders
 	FinDeskImportNothing
+	DeleteSelectionNet
 )
 
 // NumKeys is the number of keys.
-const NumKeys = 986
+const NumKeys = 987
 
 // keyNames holds the variant name of every key, indexed by Key.
 var keyNames = [NumKeys]string{ // #nosec G101 -- key names such as "Pin", not credentials.
@@ -1986,6 +1987,7 @@ var keyNames = [NumKeys]string{ // #nosec G101 -- key names such as "Pin", not c
 	FinDeskImportCountRefusedDocuments:  "FinDeskImportCountRefusedDocuments",
 	FinDeskImportCountLeftBehindOrders:  "FinDeskImportCountLeftBehindOrders",
 	FinDeskImportNothing:                "FinDeskImportNothing",
+	DeleteSelectionNet:                  "DeleteSelectionNet",
 }
 
 // keysByName is built from keyNames, so the two cannot drift apart.

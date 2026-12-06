@@ -682,6 +682,7 @@
     padding: 8px;
     border-radius: var(--radius-panel);
     background: var(--color-background);
+    --field-label-background: var(--color-background);
   }
 
   .form-title {

@@ -1,9 +1,9 @@
 <script lang="ts">
   import {
     OutlinedField,
+    OutlinedSelect,
     PrimaryButton,
     SegmentedButton,
-    SelectPill,
     TextButton,
   } from '../../../lib/components';
 
@@ -61,7 +61,8 @@
     <h2>{t('AddTransaction')}</h2>
 
     <div class="row">
-      <SelectPill
+      <OutlinedSelect
+        label={t('DetailAccount')}
         value={accountValue}
         options={accounts}
         onchosen={(index) => (accountIndex = index)}
@@ -85,7 +86,8 @@
     <OutlinedField label={t('Purpose')} bind:value={purposeText} />
 
     <div class="row">
-      <SelectPill
+      <OutlinedSelect
+        label={t('DetailCategory')}
         value={categoryValue}
         options={categoryNames}
         onchosen={(index) => (categoryIndex = index)}
@@ -118,9 +120,9 @@
 
 <style>
   .scrim {
-    position: absolute;
+    position: fixed;
     inset: 0;
-    z-index: 50;
+    z-index: 90;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -154,6 +156,11 @@
     display: flex;
     align-items: center;
     gap: 8px;
+  }
+
+  .row :global(.outlined-field) {
+    flex: 1;
+    min-width: 0;
   }
 
   .fields {
