@@ -86,14 +86,25 @@ spawn() {
 # shellcheck disable=SC2329 # passed to run_job, which invokes it.
 linux_go() {
   # A copy of the working tree (tracked and new files, without ignored ones), so the container checks
-  # uncommitted changes too and never writes into the checkout.
+  # uncommitted changes too and never writes into the checkout. The copy carries a throwaway index of the
+  # copied files, so the bindings check compares the regenerated bindings with the working tree's.
   local src status=0
   src=$(mktemp -d "${TMPDIR:-/tmp}/finglass-ci-linux.XXXXXX")
   git ls-files -z --cached --others --exclude-standard | tar --null -T - -cf - | tar -xf - -C "$src"
 
+  # The index is the only thing the copy needs, so no commit and no user identity. -f adds every copied
+  # file, ignored patterns included (the copy already holds exactly the files chosen above); the flags keep a
+  # user's git config (line endings, global excludes) from changing what ends up in it.
+  git -C "$src" init -q
+  git -C "$src" -c core.autocrlf=false -c core.excludesFile=/dev/null add -A -f
+
   docker build -q -t "$linux_image" -f scripts/ci/linux.Dockerfile scripts/ci >/dev/null || return 1
 
+  # The container runs as root, so it must be told the mount is allowed, without touching any global config.
   docker run --rm \
+    -e GIT_CONFIG_COUNT=1 \
+    -e GIT_CONFIG_KEY_0=safe.directory \
+    -e GIT_CONFIG_VALUE_0=/src \
     -v "$src:/src" -w /src \
     -v finglass-ci-go-mod:/go/pkg/mod \
     -v finglass-ci-go-build:/root/.cache/go-build \
