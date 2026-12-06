@@ -176,6 +176,7 @@
             <div class="header">
               <PeriodNavigator
                 title={dto.monthLabel}
+                titleSamples={dto.monthOptions}
                 previousEnabled={dto.previousEnabled}
                 nextEnabled={dto.nextEnabled}
                 previousLabel={t('PreviousMonth')}

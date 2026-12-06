@@ -121,7 +121,9 @@ test('the dashboard reference screenshots', async ({ page }) => {
   await goto(page, 'dashboard-chart-hover-en-light', 1440, 1000);
   await expectDashboard(page);
   await page.locator('[data-chart-slot="4"]').hover();
-  await expect(page.getByText('September 2026', { exact: true })).toBeVisible();
+  await expect(
+    page.getByTestId('chart-tooltip').getByText('September 2026', { exact: true }),
+  ).toBeVisible();
   await shot(page, 'dashboard-chart-hover-en-light');
 });
 
@@ -197,6 +199,56 @@ test('the month header moves, selects and returns to the current month', async (
   await expect(page.getByRole('button', { name: 'October 2026' })).toBeVisible();
 });
 
+test('the month arrows stay put whatever the title width', async ({ page }) => {
+  await goto(page, 'dashboard-en-light');
+  await expectDashboard(page);
+
+  const next = page.getByRole('button', { name: 'Next month', exact: true });
+  const nextX: number[] = [];
+  // October 2026 back to May 2026: September is one of the widest labels and
+  // May one of the shortest. The slot is as wide as the widest sample, so the
+  // ">" button must not move from one month to the next.
+  for (const month of [
+    'October 2026',
+    'September 2026',
+    'August 2026',
+    'July 2026',
+    'June 2026',
+    'May 2026',
+  ]) {
+    await expect(page.getByRole('button', { name: month, exact: true })).toBeVisible();
+    const box = await next.boundingBox();
+    expect(box).not.toBeNull();
+    nextX.push(box?.x ?? Number.NaN);
+    if (month !== 'May 2026') {
+      await page.getByRole('button', { name: 'Previous month', exact: true }).click();
+    }
+  }
+
+  const widest = Math.max(...nextX);
+  const narrowest = Math.min(...nextX);
+  expect(widest - narrowest).toBeLessThanOrEqual(0.5);
+});
+
+test('the hidden month samples stay out of the accessibility tree', async ({ page }) => {
+  await goto(page, 'dashboard-en-light');
+  await expectDashboard(page);
+
+  const navigator = page.locator('.period');
+  await expect(
+    navigator.getByRole('button', { name: 'Previous month', exact: true }),
+  ).toBeVisible();
+  await expect(navigator.getByRole('button', { name: 'October 2026', exact: true })).toBeVisible();
+  await expect(navigator.getByRole('button', { name: 'Next month', exact: true })).toBeVisible();
+
+  // While October is shown, September is only a hidden width sample: its text is
+  // in the DOM, but no button and no visible text carries that name.
+  await expect(page.getByRole('button', { name: 'September 2026', exact: true })).toHaveCount(0);
+  await expect(
+    page.getByText('September 2026', { exact: true }).filter({ visible: true }),
+  ).toHaveCount(0);
+});
+
 test('the first-run step numbers sit on their titles first line', async ({ page }) => {
   await goto(page, 'dashboard-first-run-en');
   const steps = page.locator('.step');
@@ -270,7 +322,9 @@ test('hovering a chart month shows its band, tooltip and figures', async ({ page
   await goto(page, 'dashboard-chart-hover-en-light', 1440, 1000);
   await expectDashboard(page);
 
-  await expect(page.getByText('September 2026', { exact: true })).toHaveCount(0);
+  await expect(
+    page.getByText('September 2026', { exact: true }).filter({ visible: true }),
+  ).toHaveCount(0);
   await page.locator('[data-chart-slot="4"]').hover();
   const tooltip = page.getByTestId('chart-tooltip');
   await expect(tooltip).toBeVisible();
@@ -344,7 +398,9 @@ test('every dashboard state renders without a CSP or console error', async ({ pa
   await expect(page.getByRole('button', { name: 'October 2026' })).toBeVisible();
 
   await page.locator('[data-chart-slot="4"]').hover();
-  await expect(page.getByText('September 2026', { exact: true })).toBeVisible();
+  await expect(
+    page.getByTestId('chart-tooltip').getByText('September 2026', { exact: true }),
+  ).toBeVisible();
 
   await expectClean(watcher);
 });
