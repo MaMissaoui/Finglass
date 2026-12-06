@@ -29,7 +29,8 @@
   const language = $derived<Language>(languageFromCode(dto.language));
   const busy = $derived(dto.busy || pending);
   const errorText = $derived(localError || dto.errorText);
-  const errorField = $derived(localField || dto.errorField);
+  // A local error carries its own field (often none): never pair it with the DTO's field.
+  const errorField = $derived(localError ? localField : dto.errorField);
   const showNewFields = $derived(dto.migrationNewPassphraseRequired || !samePassphrase);
   const errorFieldVisible = $derived(
     errorField === 'findesk' ||
