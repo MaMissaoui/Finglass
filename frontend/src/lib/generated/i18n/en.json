@@ -127,7 +127,7 @@
   "FetchHistoryHint": "Bookings already imported are skipped. Banks limit how far back they go and many ask for a TAN beyond 90 days.",
   "Fetch": "Fetch",
   "Reset": "Reset",
-  "ClearHistoryStart": "Clear history start",
+  "ClearHistoryStart": "Remove start date",
   "NextSyncFrom": "next sync from %s",
   "ConnectionSettings": "Connection settings",
   "RenameConnection": "Rename",
@@ -965,5 +965,9 @@
   "ErrorBankListUseCsv": "Choose the .csv version of the DK list.",
   "ErrorBankListMissingColumn": "The bank list has no %s column.",
   "TransactionsFilters": "Filters",
-  "TransactionsFiltersActive": "Filters (%d)"
+  "TransactionsFiltersActive": "Filters (%d)",
+  "SendPin": "Send PIN",
+  "ConfirmTan": "Confirm TAN",
+  "UseSelection": "Use selection",
+  "ContinueAction": "Continue"
 }

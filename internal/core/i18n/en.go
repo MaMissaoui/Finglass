@@ -130,7 +130,7 @@ var enTexts = [NumKeys]string{ // #nosec G101 -- UI labels such as "PIN" or "Pas
 	FetchHistoryHint:                    "Bookings already imported are skipped. Banks limit how far back they go and many ask for a TAN beyond 90 days.",
 	Fetch:                               "Fetch",
 	Reset:                               "Reset",
-	ClearHistoryStart:                   "Clear history start",
+	ClearHistoryStart:                   "Remove start date",
 	NextSyncFrom:                        "next sync from %s",
 	ConnectionSettings:                  "Connection settings",
 	RenameConnection:                    "Rename",
@@ -969,4 +969,8 @@ var enTexts = [NumKeys]string{ // #nosec G101 -- UI labels such as "PIN" or "Pas
 	ErrorBankListMissingColumn:          "The bank list has no %s column.",
 	TransactionsFilters:                 "Filters",
 	TransactionsFiltersActive:           "Filters (%d)",
+	SendPin:                             "Send PIN",
+	ConfirmTan:                          "Confirm TAN",
+	UseSelection:                        "Use selection",
+	ContinueAction:                      "Continue",
 }

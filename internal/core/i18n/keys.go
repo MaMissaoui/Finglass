@@ -974,10 +974,14 @@ const (
 	ErrorBankListMissingColumn
 	TransactionsFilters
 	TransactionsFiltersActive
+	SendPin
+	ConfirmTan
+	UseSelection
+	ContinueAction
 )
 
 // NumKeys is the number of keys.
-const NumKeys = 967
+const NumKeys = 971
 
 // keyNames holds the variant name of every key, indexed by Key.
 var keyNames = [NumKeys]string{ // #nosec G101 -- key names such as "Pin", not credentials.
@@ -1948,6 +1952,10 @@ var keyNames = [NumKeys]string{ // #nosec G101 -- key names such as "Pin", not c
 	ErrorBankListMissingColumn:          "ErrorBankListMissingColumn",
 	TransactionsFilters:                 "TransactionsFilters",
 	TransactionsFiltersActive:           "TransactionsFiltersActive",
+	SendPin:                             "SendPin",
+	ConfirmTan:                          "ConfirmTan",
+	UseSelection:                        "UseSelection",
+	ContinueAction:                      "ContinueAction",
 }
 
 // keysByName is built from keyNames, so the two cannot drift apart.

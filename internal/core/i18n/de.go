@@ -130,7 +130,7 @@ var deTexts = [NumKeys]string{ // #nosec G101 -- UI labels such as "PIN" or "Pas
 	FetchHistoryHint:                    "Bereits importierte Buchungen werden übersprungen. Banken begrenzen, wie weit sie zurückreichen, und verlangen für mehr als 90 Tage oft eine TAN.",
 	Fetch:                               "Abrufen",
 	Reset:                               "Zurücksetzen",
-	ClearHistoryStart:                   "Verlaufsstart löschen",
+	ClearHistoryStart:                   "Startdatum entfernen",
 	NextSyncFrom:                        "nächster Abruf ab %s",
 	ConnectionSettings:                  "Verbindungseinstellungen",
 	RenameConnection:                    "Umbenennen",
@@ -969,4 +969,8 @@ var deTexts = [NumKeys]string{ // #nosec G101 -- UI labels such as "PIN" or "Pas
 	ErrorBankListMissingColumn:          "Der Bankenliste fehlt die Spalte %s.",
 	TransactionsFilters:                 "Filter",
 	TransactionsFiltersActive:           "Filter (%d)",
+	SendPin:                             "PIN senden",
+	ConfirmTan:                          "TAN bestätigen",
+	UseSelection:                        "Auswahl verwenden",
+	ContinueAction:                      "Weiter",
 }

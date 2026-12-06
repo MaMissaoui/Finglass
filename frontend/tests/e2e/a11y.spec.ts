@@ -98,9 +98,9 @@ async function runConnectionTest(page: Page, go: boolean): Promise<void> {
   await prompt
     .getByRole('textbox', { name: 'Product id', exact: true })
     .fill('INVENTED-PRODUCT-ID');
-  await prompt.getByRole('button', { name: 'OK', exact: true }).click();
+  await prompt.getByRole('button', { name: 'Continue', exact: true }).click();
   await prompt.getByRole('textbox', { name: 'PIN', exact: true }).fill('INVENTED-PIN-2468');
-  await prompt.getByRole('button', { name: 'OK', exact: true }).click();
+  await prompt.getByRole('button', { name: 'Send PIN', exact: true }).click();
   const panel = page.getByTestId('bank-card-2').getByTestId('connection-test-2');
   await expect(panel).toBeVisible();
   await expect(panel).toContainText(go ? 'Connection works.' : '9942');

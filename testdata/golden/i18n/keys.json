@@ -700,9 +700,9 @@
     "fr": "Choisir la procédure TAN"
   },
   "ClearHistoryStart": {
-    "en": "Clear history start",
-    "de": "Verlaufsstart löschen",
-    "fr": "Effacer le début de l'historique"
+    "en": "Remove start date",
+    "de": "Startdatum entfernen",
+    "fr": "Supprimer la date de début"
   },
   "ClearSearch": {
     "en": "Clear search",
@@ -859,6 +859,11 @@
     "de": "In Ihrer Banking-App bestätigen",
     "fr": "Confirmer dans votre application bancaire"
   },
+  "ConfirmTan": {
+    "en": "Confirm TAN",
+    "de": "TAN bestätigen",
+    "fr": "Confirmer le TAN"
+  },
   "ConnectionName": {
     "en": "Name",
     "de": "Name",
@@ -873,6 +878,11 @@
     "en": "Connection settings",
     "de": "Verbindungseinstellungen",
     "fr": "Paramètres de connexion"
+  },
+  "ContinueAction": {
+    "en": "Continue",
+    "de": "Weiter",
+    "fr": "Continuer"
   },
   "CostPerYear": {
     "en": "Cost per year",
@@ -3839,6 +3849,11 @@
     "de": "%d ausgewählt",
     "fr": "%d {1:sélectionné|sélectionnés}"
   },
+  "SendPin": {
+    "en": "Send PIN",
+    "de": "PIN senden",
+    "fr": "Envoyer le code PIN"
+  },
   "SetAccountBalance": {
     "en": "Set the account balance from the newest booking in the file",
     "de": "Kontosaldo aus der neuesten Buchung der Datei setzen",
@@ -4783,6 +4798,11 @@
     "en": "Use %s",
     "de": "%s verwenden",
     "fr": "Utiliser %s"
+  },
+  "UseSelection": {
+    "en": "Use selection",
+    "de": "Auswahl verwenden",
+    "fr": "Utiliser la sélection"
   },
   "UserIdLogin": {
     "en": "User ID (Anmeldename / Legitimations-ID)",
