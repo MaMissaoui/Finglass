@@ -388,26 +388,28 @@
           </div>
 
           <SectionCard title={t('SubscriptionsTitle')}>
-            <div class="recurring-head">
-              <span class="recurring-name">{t('ColName')}</span>
-              <span class="recurring-every">{t('ColEvery')}</span>
-              <span class="recurring-next">{t('ColNext')}</span>
-              <span class="recurring-amount">{t('ColAmount')}</span>
-              <span class="recurring-yearly">{t('ColPerYear')}</span>
-            </div>
-            <div class="rule" role="none"></div>
-            {#each dto.recurringRows as row (row.name)}
-              <div class="recurring-row">
-                <div class="recurring-title-cell">
-                  <span class="recurring-row-name">{row.name}</span>
-                  <span class="recurring-meta">{row.meta}</span>
-                </div>
-                <span class="recurring-every">{row.cadence}</span>
-                <span class="recurring-next">{row.nextText}</span>
-                <span class="recurring-amount" class:in={row.income}>{row.amountText}</span>
-                <span class="recurring-yearly">{row.yearlyText}</span>
+            <div class="table">
+              <div class="recurring-head">
+                <span class="recurring-name">{t('ColName')}</span>
+                <span class="recurring-every">{t('ColEvery')}</span>
+                <span class="recurring-next">{t('ColNext')}</span>
+                <span class="recurring-amount">{t('ColAmount')}</span>
+                <span class="recurring-yearly">{t('ColPerYear')}</span>
               </div>
-            {/each}
+              <div class="rule" role="none"></div>
+              {#each dto.recurringRows as row (row.name)}
+                <div class="recurring-row">
+                  <div class="recurring-title-cell">
+                    <span class="recurring-row-name">{row.name}</span>
+                    <span class="recurring-meta">{row.meta}</span>
+                  </div>
+                  <span class="recurring-every">{row.cadence}</span>
+                  <span class="recurring-next">{row.nextText}</span>
+                  <span class="recurring-amount" class:in={row.income}>{row.amountText}</span>
+                  <span class="recurring-yearly">{row.yearlyText}</span>
+                </div>
+              {/each}
+            </div>
           </SectionCard>
         {/if}
       {:else if !dto.hasReport}
@@ -453,42 +455,44 @@
         </div>
       {:else if activeTab === 'monthly'}
         <SectionCard title={dto.monthlyTitle}>
-          <div class="monthly-head">
-            <span>{t('ColMonth')}</span>
-            <span>{t('ColIncome')}</span>
-            <span>{t('ColExpenses')}</span>
-            <span>{t('ColNet')}</span>
-          </div>
-          <div class="rule" role="none"></div>
-          {#each dto.monthlyRows as row (row.month)}
-            <div class="monthly-row">
-              <span class="monthly-month">{row.month}</span>
-              <span class="monthly-value" class:in={!row.incomeZero}>{row.incomeText}</span>
-              <span class="monthly-value">{row.expensesText}</span>
+          <div class="table">
+            <div class="monthly-head">
+              <span>{t('ColMonth')}</span>
+              <span>{t('ColIncome')}</span>
+              <span>{t('ColExpenses')}</span>
+              <span>{t('ColNet')}</span>
+            </div>
+            <div class="rule" role="none"></div>
+            {#each dto.monthlyRows as row (row.month)}
+              <div class="monthly-row">
+                <span class="monthly-month">{row.month}</span>
+                <span class="monthly-value" class:in={!row.incomeZero}>{row.incomeText}</span>
+                <span class="monthly-value">{row.expensesText}</span>
+                <span
+                  class="monthly-value"
+                  class:alert={row.netTone === 'negative'}
+                  class:in={row.netTone !== 'negative'}
+                >
+                  {row.netText}
+                </span>
+              </div>
+            {/each}
+            <div class="monthly-row total">
+              <span class="monthly-month">{t('ReportTotal')}</span>
+              <span class="monthly-value" class:in={!dto.monthlyTotalIncomeZero}>
+                {dto.monthlyTotalIncome}
+              </span>
+              <span class="monthly-value">{dto.monthlyTotalExpenses}</span>
               <span
                 class="monthly-value"
-                class:alert={row.netTone === 'negative'}
-                class:in={row.netTone !== 'negative'}
+                class:alert={dto.monthlyTotalTone === 'negative'}
+                class:in={dto.monthlyTotalTone !== 'negative'}
               >
-                {row.netText}
+                {dto.monthlyTotalNet}
               </span>
             </div>
-          {/each}
-          <div class="monthly-row total">
-            <span class="monthly-month">{t('ReportTotal')}</span>
-            <span class="monthly-value" class:in={!dto.monthlyTotalIncomeZero}>
-              {dto.monthlyTotalIncome}
-            </span>
-            <span class="monthly-value">{dto.monthlyTotalExpenses}</span>
-            <span
-              class="monthly-value"
-              class:alert={dto.monthlyTotalTone === 'negative'}
-              class:in={dto.monthlyTotalTone !== 'negative'}
-            >
-              {dto.monthlyTotalNet}
-            </span>
+            <div class="rule" role="none"></div>
           </div>
-          <div class="rule" role="none"></div>
         </SectionCard>
       {:else if activeTab === 'category'}
         <SectionCard title={t('SpendingByCategory')}>
@@ -501,7 +505,7 @@
         </SectionCard>
 
         <SectionCard title={t('TopVendors')}>
-          <div class="vendor-list">
+          <div class="table">
             {#each dto.vendorRows as row (row.rank)}
               <div class="vendor-row">
                 <span class="vendor-rank">{row.rank}</span>
@@ -904,6 +908,13 @@
     gap: 16px;
   }
 
+  .table {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    min-width: 0;
+  }
+
   .rule {
     flex: none;
     height: 1px;
@@ -1064,7 +1075,9 @@
     color: var(--color-error);
   }
 
+  /* The rule after the table already closes the total row. */
   .monthly-row.total {
+    border-bottom: 0;
     font-weight: var(--type-title-medium-weight);
   }
 
@@ -1079,12 +1092,6 @@
 
   .monthly-row.total .monthly-value.alert {
     color: var(--color-error);
-  }
-
-  .vendor-list {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
   }
 
   .vendor-row {
