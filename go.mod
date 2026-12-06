@@ -155,4 +155,4 @@ tool github.com/wailsapp/wails/v3/cmd/wails3
 
 ignore ./frontend/node_modules
 
-replace github.com/WissCore/go-sqlcipher/v4 => github.com/MaMissaoui/go-sqlcipher/v4 v4.20.0-finglass.1
+replace github.com/WissCore/go-sqlcipher/v4 => github.com/MaMissaoui/go-sqlcipher/v4 v4.21.0-finglass.1

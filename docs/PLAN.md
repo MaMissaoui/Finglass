@@ -189,10 +189,14 @@ with before/after screenshots (EN/DE, light/dark, narrow), PR.
 ## Maintenance
 
 - [x] Dependabot for Go, npm and Actions; daily Security workflow (govulncheck on three OSes, npm audit, issue on failure); latest Go/Node patches in CI; release binaries scanned before publishing.
-- [x] SQLCipher 4.20.0 / SQLite 3.54.1 via the fork MaMissaoui/go-sqlcipher (tag v4.20.0-finglass.1 = WissCore
-  PR #16, amalgamation byte-identical to a rebuild from the upstream sqlcipher v4.20.0 tag). Drop the go.mod replace
-  once WissCore tags a 4.20.x release; stay on 4.x (not the v5 betas). 4.17.0 fixed LibTomCrypt-provider issues
-  (fortuna reinitialisation, error propagation) and 4.19.0 two low-risk export/hexkey issues.
+- [x] SQLCipher 4.21.0 / SQLite 3.54.1 via the fork MaMissaoui/go-sqlcipher (tag v4.21.0-finglass.1, branch
+  finglass/sqlcipher-4.21.0 = v4.20.0-finglass.1 + the 4.21.0 amalgamation). The amalgamation was rebuilt from the
+  upstream v4.21.0 tag, whose signature verifies against Zetetic LLC's published key (signing subkey
+  A4EA79E649E745B92117A56F0CB99EE267FD0322; 4.20.0 and older were signed by 2646E8ECC00DAF4C2F67DBCD19A0457D05EA8350).
+  The same build reproduces the vendored 4.20.0 amalgamation byte for byte. Drop the go.mod replace once WissCore
+  tags a 4.21.x release; stay on 4.x (4.21.0 is announced as the last 4.x; v5 changes the API, ABI and defaults).
+  4.17.0 fixed LibTomCrypt-provider issues (fortuna reinitialisation, error propagation), 4.19.0 two low-risk
+  export/hexkey issues, 4.21.0 a rare false SQLITE_CORRUPT after a rolled-back schema change.
 - [x] Playwright 1.65 (#248) and TypeScript 6.0.3.
 - [ ] TypeScript 7 once svelte-check and typescript-eslint accept it (Dependabot ignores >=7 until then).
 
