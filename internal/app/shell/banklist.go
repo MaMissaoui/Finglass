@@ -78,7 +78,7 @@ func (s *Session) SettingsLoadBankList() {
 
 		info, err := os.Stat(path)
 		if err != nil {
-			pending.Error = textPointer(language, i18n.ErrorUnexpected)
+			pending.Error = textPointer(language, i18n.ErrorBankListLoadFailed)
 			return
 		}
 		if info.Size() > banklist.MaxBytes {
@@ -88,7 +88,7 @@ func (s *Session) SettingsLoadBankList() {
 		// #nosec G304 -- the user chooses the bank list file.
 		data, err := os.ReadFile(path)
 		if err != nil {
-			pending.Error = textPointer(language, i18n.ErrorUnexpected)
+			pending.Error = textPointer(language, i18n.ErrorBankListLoadFailed)
 			return
 		}
 		list, report, err := banklist.Parse(data)
@@ -98,7 +98,7 @@ func (s *Session) SettingsLoadBankList() {
 			return
 		}
 		if err := banklist.Save(root, list, today); err != nil {
-			pending.Error = textPointer(language, i18n.ErrorUnexpected)
+			pending.Error = textPointer(language, i18n.ErrorBankListLoadFailed)
 			return
 		}
 		if err := audit.Log(
@@ -112,7 +112,7 @@ func (s *Session) SettingsLoadBankList() {
 				report.SkippedTotal(),
 			),
 		); err != nil {
-			pending.Error = textPointer(language, i18n.ErrorUnexpected)
+			pending.Error = textPointer(language, i18n.ErrorBankListLoadFailed)
 			return
 		}
 
@@ -155,7 +155,7 @@ func (s *Session) SettingsRemoveBankList() {
 		pending *settingsview.SettingsState,
 	) {
 		if err := banklist.Remove(root); err != nil {
-			pending.Error = textPointer(language, i18n.ErrorUnexpected)
+			pending.Error = textPointer(language, i18n.ErrorBankListRemoveFailed)
 			return
 		}
 		if err := audit.Log(
@@ -165,7 +165,7 @@ func (s *Session) SettingsRemoveBankList() {
 			audit.ActorUser,
 			fmt.Sprintf("Bank list removed: %d banks", count),
 		); err != nil {
-			pending.Error = textPointer(language, i18n.ErrorUnexpected)
+			pending.Error = textPointer(language, i18n.ErrorBankListRemoveFailed)
 			return
 		}
 		removed = true
@@ -211,7 +211,7 @@ func bankListErrorText(language i18n.Language, err error) string {
 				i18n.Str(missing.Column),
 			)
 		}
-		return i18n.Text(language, i18n.ErrorUnexpected)
+		return i18n.Text(language, i18n.ErrorBankListLoadFailed)
 	}
 }
 

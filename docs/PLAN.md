@@ -160,6 +160,9 @@ with before/after screenshots (EN/DE, light/dark, narrow), PR.
   far" bar; the pending-tasks count announced. Done: the main currency stays at figure size with other currencies
   below, the budget bar describes used vs. elapsed in words, a changed pending count reaches a polite live region,
   and colour-only dots are decorative where the row names them.
+- [x] **UI review 2026-12-06, errors:** "an unexpected error" shown on its own is now a full sentence with a next
+  step (EN/DE/FR); the fragment stays only inside longer messages; bank-list and unreadable-file failures say what
+  failed.
 - [x] **C — onboarding:** the migration asks for the passphrase acknowledgement on the passphrase step (once per
   wizard; a click without the tick keeps the typed fields); passphrase rules under the field with a live count
   ("4 of 10 characters", counted like Go). "Quit FinDesk first." is a neutral note now.

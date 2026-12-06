@@ -1317,3 +1317,32 @@ func TestLoadingAndRemovingTheBankListUpdatesTheStateAndAuditsOnlyCounts(t *test
 		t.Fatalf("remove audit details = %+v", removed)
 	}
 }
+
+func TestBankListFailuresShowTheirOwnSentence(t *testing.T) {
+	appPaths := testPaths(t)
+	seedSettingsDatabase(t, appPaths)
+	session := newLoadedSettingsSession(t, appPaths)
+
+	dialogs := &fakeFileDialogs{
+		bankList:       filepath.Join(t.TempDir(), "missing.csv"),
+		bankListResult: true,
+	}
+	session.SetFileDialogs(dialogs)
+	session.SettingsLoadBankList()
+	wantLoad := i18n.Text(i18n.En, i18n.ErrorBankListLoadFailed)
+	waitForSettingsState(t, session, "the bank list load failure", func(state settingsview.SettingsState) bool {
+		return state.Error != nil && *state.Error == wantLoad
+	})
+
+	// A non-empty directory in place of the list file makes the removal fail
+	// without needing permissions outside t.TempDir().
+	listPath := filepath.Join(appPaths.Root(), "bank-servers.json")
+	if err := os.MkdirAll(filepath.Join(listPath, "blocker"), 0o700); err != nil {
+		t.Fatalf("create blocking directory: %v", err)
+	}
+	session.SettingsRemoveBankList()
+	wantRemove := i18n.Text(i18n.En, i18n.ErrorBankListRemoveFailed)
+	waitForSettingsState(t, session, "the bank list remove failure", func(state settingsview.SettingsState) bool {
+		return state.Error != nil && *state.Error == wantRemove
+	})
+}
