@@ -2,7 +2,8 @@ name: Security
 
 # Vulnerability scans. Dependency changes and this file are scanned on every PR
 # and push; the daily run catches advisories published after the last change. A
-# red run opens (or updates) one issue, so it is not missed.
+# red run opens (or updates) one issue, so it is not missed. The Go scans also
+# cover the wails3 build tool and the binary of the latest release.
 on:
   pull_request:
     paths:
@@ -57,7 +58,70 @@ jobs:
       # Source mode: only vulnerabilities reachable from this code fail the job.
       - name: Run govulncheck
         shell: bash
-        run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
+      # The build tool is not linked into the app, but its findings are still
+      # fixed (routine priority).
+      - name: Run govulncheck on the wails3 build tool
+        shell: bash
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 github.com/wailsapp/wails/v3/cmd/wails3
+
+  # Not on pull requests: the released app does not change with a PR, and a
+  # finding there would show up as unrelated red on every dependency PR.
+  released-binary:
+    name: govulncheck (released app)
+    if: github.event_name != 'pull_request'
+    runs-on: macos-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          check-latest: true
+      # A finding here means the shipped app is affected: fix and cut a patch
+      # release.
+      - name: Scan the latest released app
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # All our releases are prereleases, so plain "gh release download"
+          # without a tag (latest stable) finds nothing: take the newest
+          # non-draft release instead.
+          tag=$(gh release list --limit 1 --exclude-drafts --json tagName --jq '.[0].tagName // ""')
+          if [ -z "$tag" ]; then
+            echo "::notice::no release yet"
+            exit 0
+          fi
+
+          mkdir -p "$RUNNER_TEMP/release"
+          gh release download "$tag" --pattern '*.dmg' --dir "$RUNNER_TEMP/release"
+          dmg=$(find "$RUNNER_TEMP/release" -name '*.dmg' -print | head -n 1)
+          if [ -z "$dmg" ]; then
+            echo "::error::no DMG found in release $tag"
+            exit 1
+          fi
+
+          mkdir -p "$RUNNER_TEMP/mnt"
+          hdiutil attach -readonly -nobrowse -mountpoint "$RUNNER_TEMP/mnt" "$dmg"
+          trap 'hdiutil detach "$RUNNER_TEMP/mnt" -quiet || true' EXIT
+
+          app="$RUNNER_TEMP/mnt/Finglass.app/Contents/MacOS/Finglass"
+          if [ ! -f "$app" ]; then
+            echo "::error::no app binary at $app"
+            exit 1
+          fi
+
+          # One arm64 slice is enough for the scan.
+          lipo -thin arm64 "$app" -output "$RUNNER_TEMP/finglass-arm64"
+          go version "$RUNNER_TEMP/finglass-arm64"
+          echo "Scanning $tag"
+          go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 -mode=binary "$RUNNER_TEMP/finglass-arm64"
 
   npm-audit:
     name: npm audit
@@ -82,7 +146,7 @@ jobs:
   # commit already.
   report:
     name: Report the failure
-    needs: [govulncheck, npm-audit]
+    needs: [govulncheck, npm-audit, released-binary]
     if: failure() && github.event_name == 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 10
