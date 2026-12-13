@@ -19,7 +19,7 @@ history.
 | UI | **Wails v3** (v3.1.0) with **Svelte 5 + TypeScript + Vite**. |
 | Live sync | Our own read-only **Go FinTS 3.0 client** (`internal/fints`), based on fints-rs 0.2.0 (MIT; its notice stays). HKWPD (securities depot) is left out; camt is added. |
 | Secrets | **Best effort, accepted** (2026-11-11). Secrets are `[]byte`, zeroed after use. The UI clears its fields and keeps no copies. Secrets are never logged and never appear in errors. Copies made by the Go GC and the webview (JS strings, JSON) cannot be wiped, and that is accepted. |
-| Next release | Online sync is on per bank since 0.4.2; Volksbank and HVB sync with 0.4.3; DKB waits for its registration. |
+| Next release | Online sync is on per bank since 0.4.2; Volksbank and HVB sync with 0.4.3; DKB doesn't know the registration yet (emails sent 2026-12-13). |
 | Your data | **Fresh start, 2026-11-14:** you archive your current data folder and let the first-run migration import FinDesk again. Finglass keeps reading 0.3.4 data folders and backups (same format). |
 | Platforms | macOS only until the release; Windows and Linux follow (G11). Keep code portable meanwhile. |
 
@@ -111,8 +111,11 @@ Results of your Test connection runs (2026-11-14):
   - [x] Signature header: PIN:2 for two-step methods (PIN:1 only with 999), and never an empty system id in the
     security headers — found by comparing the HVB trace with a working client.
   - [x] Re-test with 0.4.3: Volksbank stays GO, HVB GO.
-- **DKB (12030000): NO-GO.** 9078 with 3079 and 9800: most likely the product registration from 2026-11-13 has not
-  reached DKB yet. Retry in a few days.
+- **DKB (12030000): NO-GO, waiting for an answer** (2026-12-13). DKB still rejects the first message with 9078 (software
+  not registered as a FinTS product), 3079 and 9800, a month after the product registration from 2026-11-13.
+  - The product id is valid: in your test with a made-up id, Volksbank and HVB both answered 9078, and both accept the
+    real one. So the registration is most likely missing at DKB; no Finglass change is planned.
+  - [x] **You:** asked the DK registration office and DKB by email to activate the registration (2026-12-13).
   - [x] Test connection names every NO-GO in a sentence (DKB showed 'BankError'); 9078 says the registration hasn't reached the bank yet.
 
 Fixed along the way: the first message's envelope (dialog id 0, sender role, `PIN:2`), the BIC taken from HISPA only,
@@ -129,7 +132,7 @@ the newest supported HKTAN version, and names kept out of traces.
   attempt triggers a fresh approval; fix once Test connection shows which mechanism works. The retry now uses
   `fints.BlocksPINRepeat`: a bank-answered PIN/lock code (known PIN codes, 3938, any 93xx or 99xx) never sees the PIN
   twice, while a stale-system-id error such as 9010 still retries once with Sync.
-- [ ] **You:** retry DKB once the registration has propagated.
+- [ ] **You:** retry DKB once the registration office or DKB confirms the activation.
 - [x] HKTAN v5 layout fixed to the spec (medium in field 12, task reference in 5, further-TAN in 7) and pinned by
   tests; a real-bank check waits until one of your banks offers only v5.
 - [x] Real-bank sync with 0.4.3 (2026-11-14): Sync now works for Volksbank and HVB.
