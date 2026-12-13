@@ -959,7 +959,7 @@ var deTexts = [NumKeys]string{ // #nosec G101 -- UI labels such as "PIN" or "Pas
 	TestConnectionApprovalTimedOut:      "Die Freigabe wurde nicht rechtzeitig abgeschlossen.",
 	TestConnectionUnexpected:            "Der Test wurde unerwartet beendet.",
 	TestConnectionNextStepCheckLogin:    "Prüfen Sie Bankleitzahl, Benutzerkennung und PIN in den Verbindungseinstellungen und testen Sie dann erneut.",
-	TestConnectionNextStepRegistration:  "In Finglass ist nichts zu ändern; testen Sie in einigen Tagen erneut.",
+	TestConnectionNextStepRegistration:  "In Finglass ist nichts zu ändern; testen Sie in einigen Tagen erneut. Schlägt es nach zwei Wochen noch fehl, melden Sie es den Finglass-Entwicklern, damit sie die Bank bitten können, die Registrierung freizuschalten.",
 	TestConnectionNextStepTransport:     "Prüfen Sie die Internetverbindung und die Serveradresse und testen Sie dann erneut.",
 	TestConnectionNextStepUnlock:        "Entsperren Sie die Anmeldung bei Ihrer Bank und testen Sie dann erneut.",
 	TestConnectionNextStepApprove:       "Testen Sie erneut und geben Sie rechtzeitig frei.",
