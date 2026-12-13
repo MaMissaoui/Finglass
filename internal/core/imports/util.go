@@ -118,33 +118,33 @@ func decodeUTF8Lossy(bytes []byte) string {
 			index++
 			continue
 		}
-		valid := index+1 < len(bytes) && inRange(bytes[index+1], lower, upper)
-		if !valid {
+		rest := bytes[index:]
+		if len(rest) < 2 || !inRange(rest[1], lower, upper) {
 			out.WriteRune(unicode.ReplacementChar)
 			index++
 			continue
 		}
 		if length == 2 {
-			out.WriteRune(rune(b&0x1F)<<6 | rune(bytes[index+1]&0x3F))
+			out.WriteRune(rune(b&0x1F)<<6 | rune(rest[1]&0x3F))
 			index += 2
 			continue
 		}
-		if index+2 >= len(bytes) || !inRange(bytes[index+2], 0x80, 0xBF) {
+		if len(rest) < 3 || !inRange(rest[2], 0x80, 0xBF) {
 			out.WriteRune(unicode.ReplacementChar)
 			index += 2
 			continue
 		}
 		if length == 3 {
-			out.WriteRune(rune(b&0x0F)<<12 | rune(bytes[index+1]&0x3F)<<6 | rune(bytes[index+2]&0x3F))
+			out.WriteRune(rune(b&0x0F)<<12 | rune(rest[1]&0x3F)<<6 | rune(rest[2]&0x3F))
 			index += 3
 			continue
 		}
-		if index+3 >= len(bytes) || !inRange(bytes[index+3], 0x80, 0xBF) {
+		if len(rest) < 4 || !inRange(rest[3], 0x80, 0xBF) {
 			out.WriteRune(unicode.ReplacementChar)
 			index += 3
 			continue
 		}
-		out.WriteRune(rune(b&0x07)<<18 | rune(bytes[index+1]&0x3F)<<12 | rune(bytes[index+2]&0x3F)<<6 | rune(bytes[index+3]&0x3F))
+		out.WriteRune(rune(b&0x07)<<18 | rune(rest[1]&0x3F)<<12 | rune(rest[2]&0x3F)<<6 | rune(rest[3]&0x3F))
 		index += 4
 	}
 	return out.String()

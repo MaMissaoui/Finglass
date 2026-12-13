@@ -15,6 +15,7 @@ const (
 
 // WriteFrontend writes keys.ts and the three JSON tables into dir.
 func WriteFrontend(dir string) error {
+	//nolint:gosec // generated files land in the repository's frontend source tree; same permissions as the other source directories.
 	if err := os.MkdirAll(dir, frontendDirMode); err != nil {
 		return fmt.Errorf("create %s: %w", dir, err)
 	}
@@ -82,6 +83,7 @@ func encodeJSON(value any) ([]byte, error) {
 }
 
 func writeFile(path string, data []byte) error {
+	//nolint:gosec // generated source files in the repository; same permissions as the other source files.
 	if err := os.WriteFile(path, data, frontendFileMode); err != nil {
 		return fmt.Errorf("write %s: %w", path, err)
 	}
