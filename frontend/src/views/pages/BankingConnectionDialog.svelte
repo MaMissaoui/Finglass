@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { AccountsDialogDTO } from '../../../bindings/github.com/MaMissaoui/Finglass/internal/bind/models';
+  import { dialogFocus } from '../../lib/actions';
   import { OutlinedField, OutlinedSelect, PrimaryButton, TextButton } from '../../lib/components';
 
   let {
@@ -60,6 +61,7 @@
     aria-modal="true"
     aria-label={dialog.title}
     data-testid="accounts-dialog"
+    use:dialogFocus
   >
     <h2>{dialog.title}</h2>
 
@@ -156,6 +158,12 @@
     background: var(--color-surface);
     color: var(--color-text);
     box-shadow: var(--shadow-dialog);
+  }
+
+  /* The dialog container takes focus when it has no field; that focus state
+     is for keyboard users only and must not show. */
+  .modal:focus {
+    outline: none;
   }
 
   .modal > * {

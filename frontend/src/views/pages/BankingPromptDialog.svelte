@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { PromptDTO } from '../../../bindings/github.com/MaMissaoui/Finglass/internal/bind/models';
+  import { dialogFocus } from '../../lib/actions';
   import { Checkbox, OutlinedField, PrimaryButton, TextButton } from '../../lib/components';
 
   let {
@@ -145,6 +146,7 @@
     aria-modal="true"
     aria-label={prompt.title}
     data-testid="banking-prompt"
+    use:dialogFocus
   >
     <h2>{prompt.title}</h2>
 
@@ -201,6 +203,7 @@
             class:selected={selected === index}
             aria-checked={selected === index}
             tabindex={selected === index || (selected < 0 && index === 0) ? 0 : -1}
+            data-autofocus={selected === index || (selected < 0 && index === 0) ? '' : undefined}
             onclick={() => (selected = index)}
             onkeydown={(event) => choiceKeydown(event, index)}
           >
@@ -289,6 +292,13 @@
 
   .prompt > * {
     flex: none;
+  }
+
+  /* The prompt container takes focus when it has no field (the decoupled
+     confirmation); that focus state is for keyboard users only and must not
+     show. */
+  .prompt:focus {
+    outline: none;
   }
 
   h2 {

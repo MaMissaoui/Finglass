@@ -3,6 +3,7 @@
     AccountDaysChoiceDTO,
     AccountDetailRowDTO,
   } from '../../../bindings/github.com/MaMissaoui/Finglass/internal/bind/models';
+  import { dialogFocus } from '../../lib/actions';
   import { BankBadge, SegmentedButton, TextButton } from '../../lib/components';
   import { endLabelPlacement, parseChartPoints } from '../../lib/charts/endLabel';
 
@@ -87,7 +88,7 @@
 </script>
 
 <div class="scrim" data-testid="account-detail">
-  <dialog open class="detail" aria-modal="true" aria-label={accounts.detailTitle}>
+  <dialog open class="detail" aria-modal="true" aria-label={accounts.detailTitle} use:dialogFocus>
     <header class="title-row">
       <BankBadge
         logo={accounts.detailLogo}
@@ -184,6 +185,12 @@
     border-radius: var(--radius-surface);
     background: var(--color-surface);
     color: var(--color-text);
+  }
+
+  /* The detail container takes focus because it has no field; that focus
+     state is for keyboard users only and must not show. */
+  .detail:focus {
+    outline: none;
   }
 
   .title-row {

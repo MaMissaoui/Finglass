@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { dialogFocus } from '../../../lib/actions';
   import { OutlinedField, PrimaryButton, TextButton } from '../../../lib/components';
 
   let {
@@ -51,7 +52,7 @@
 </script>
 
 <div class="scrim" data-testid="findesk-passphrase-dialog">
-  <div class="modal" role="dialog" aria-modal="true" aria-label={title}>
+  <div class="modal" role="dialog" aria-modal="true" aria-label={title} use:dialogFocus>
     <h2>{title}</h2>
 
     <p class="folder">{folder}</p>
@@ -101,6 +102,12 @@
     background: var(--color-surface);
     color: var(--color-text);
     box-shadow: var(--shadow-dialog);
+  }
+
+  /* The dialog container takes focus when it has no field; that focus state
+     is for keyboard users only and must not show. */
+  .modal:focus {
+    outline: none;
   }
 
   h2 {

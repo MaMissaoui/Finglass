@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { dialogFocus } from '../../../lib/actions';
   import { Checkbox, PrimaryButton, TextButton } from '../../../lib/components';
   import type { ReapplyGroupRowDTO } from '../../../lib/api';
 
@@ -26,7 +27,13 @@
 </script>
 
 <div class="scrim" data-testid="reapply-rules-dialog">
-  <div class="modal" role="dialog" aria-modal="true" aria-label={t('ReapplyRulesTitle')}>
+  <div
+    class="modal"
+    role="dialog"
+    aria-modal="true"
+    aria-label={t('ReapplyRulesTitle')}
+    use:dialogFocus
+  >
     <h2>{t('ReapplyRulesTitle')}</h2>
     <p class="summary">{summary}</p>
     <p class="warning">{warning}</p>
@@ -74,6 +81,12 @@
     background: var(--color-surface);
     color: var(--color-text);
     box-shadow: var(--shadow-dialog);
+  }
+
+  /* The dialog container takes focus when it has no field; that focus state
+     is for keyboard users only and must not show. */
+  .modal:focus {
+    outline: none;
   }
 
   h2 {

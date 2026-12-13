@@ -6,6 +6,7 @@
     SegmentedButton,
     TextButton,
   } from '../../../lib/components';
+  import { dialogFocus } from '../../../lib/actions';
 
   let {
     initialDate,
@@ -57,7 +58,13 @@
 </script>
 
 <div class="scrim" data-testid="add-transaction-dialog">
-  <div class="modal" role="dialog" aria-modal="true" aria-label={t('AddTransaction')}>
+  <div
+    class="modal"
+    role="dialog"
+    aria-modal="true"
+    aria-label={t('AddTransaction')}
+    use:dialogFocus
+  >
     <h2>{t('AddTransaction')}</h2>
 
     <div class="row">
@@ -142,6 +149,12 @@
     background: var(--color-surface);
     color: var(--color-text);
     box-shadow: var(--shadow-dialog);
+  }
+
+  /* The dialog container takes focus when it has no field; that focus state
+     is for keyboard users only and must not show. */
+  .modal:focus {
+    outline: none;
   }
 
   h2 {

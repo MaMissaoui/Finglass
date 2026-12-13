@@ -3,6 +3,7 @@
     AccountTypeChoiceDTO,
     AccountsDialogDTO,
   } from '../../../bindings/github.com/MaMissaoui/Finglass/internal/bind/models';
+  import { dialogFocus } from '../../lib/actions';
   import { OutlinedField, OutlinedSelect, PrimaryButton, TextButton } from '../../lib/components';
 
   let {
@@ -83,6 +84,7 @@
     class="modal"
     aria-modal="true"
     aria-label={dialog.kind === 'add-bank' ? t('AddBank') : dialog.title}
+    use:dialogFocus
   >
     {#if dialog.kind === 'add-bank'}
       <h2>{t('AddBank')}</h2>
@@ -243,6 +245,12 @@
     background: var(--color-surface);
     color: var(--color-text);
     box-shadow: var(--shadow-dialog);
+  }
+
+  /* The dialog container takes focus when it has no field; that focus state
+     is for keyboard users only and must not show. */
+  .modal:focus {
+    outline: none;
   }
 
   h2 {
