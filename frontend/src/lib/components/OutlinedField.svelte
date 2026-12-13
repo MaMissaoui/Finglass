@@ -11,6 +11,7 @@
     readOnly = false,
     secret = false,
     multiline = false,
+    autofocus = false,
     oninput,
     onaccepted,
   }: {
@@ -23,6 +24,7 @@
     readOnly?: boolean;
     secret?: boolean;
     multiline?: boolean;
+    autofocus?: boolean;
     oninput?: (value: string) => void;
     onaccepted?: (value: string) => void;
   } = $props();
@@ -59,6 +61,7 @@
         bind:value
         disabled={!enabled}
         readonly={readOnly}
+        data-autofocus={autofocus ? '' : undefined}
         aria-invalid={error}
         aria-describedby={supportingText ? supportId : undefined}
         onfocus={() => (focused = true)}
@@ -75,6 +78,7 @@
         readonly={readOnly}
         autocomplete="off"
         spellcheck={secret ? 'false' : undefined}
+        data-autofocus={autofocus ? '' : undefined}
         aria-invalid={error}
         aria-describedby={supportingText ? supportId : undefined}
         onfocus={() => (focused = true)}

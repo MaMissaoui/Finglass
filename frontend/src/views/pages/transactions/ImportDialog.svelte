@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { dialogFocus } from '../../../lib/actions';
   import { Checkbox, OutlinedSelect, PrimaryButton, TextButton } from '../../../lib/components';
   import type { ImportCSVFieldDTO, ImportFileRowDTO } from '../../../lib/api';
 
@@ -52,7 +53,7 @@
 </script>
 
 <div class="scrim" data-testid="import-dialog">
-  <div class="modal" role="dialog" aria-modal="true" aria-label={title}>
+  <div class="modal" role="dialog" aria-modal="true" aria-label={title} use:dialogFocus>
     <div class="body">
       <h2>{title}</h2>
       {#if summary !== ''}
@@ -159,6 +160,12 @@
     background: var(--color-surface);
     color: var(--color-text);
     box-shadow: var(--shadow-dialog);
+  }
+
+  /* The dialog container takes focus when it has no field; that focus state
+     is for keyboard users only and must not show. */
+  .modal:focus {
+    outline: none;
   }
 
   .body {

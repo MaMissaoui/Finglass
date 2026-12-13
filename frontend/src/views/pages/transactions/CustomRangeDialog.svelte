@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { dialogFocus } from '../../../lib/actions';
   import { OutlinedField, PrimaryButton, TextButton } from '../../../lib/components';
 
   let {
@@ -25,7 +26,7 @@
 </script>
 
 <div class="scrim" data-testid="custom-range-dialog">
-  <div class="modal" role="dialog" aria-modal="true" aria-label={t('CustomRange')}>
+  <div class="modal" role="dialog" aria-modal="true" aria-label={t('CustomRange')} use:dialogFocus>
     <h2>{t('CustomRange')}</h2>
     <div class="fields">
       <OutlinedField label={t('FromDate')} bind:value={fromText} />
@@ -67,6 +68,12 @@
     background: var(--color-surface);
     color: var(--color-text);
     box-shadow: var(--shadow-dialog);
+  }
+
+  /* The dialog container takes focus when it has no field; that focus state
+     is for keyboard users only and must not show. */
+  .modal:focus {
+    outline: none;
   }
 
   h2 {

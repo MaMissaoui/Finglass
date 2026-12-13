@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
   import type { Api, ShellDTO } from '../lib/api';
+  import { dialogFocus } from '../lib/actions';
   import { Checkbox, OutlinedField, PrimaryButton, TextButton } from '../lib/components';
   import { languageFromCode, translate, type FormatArg, type Language } from '../lib/i18n';
   import { passphraseLength } from '../lib/passphrase';
@@ -158,7 +159,7 @@
 </script>
 
 {#if dto.migrationStep === 'welcome'}
-  <div class="step">
+  <div class="step" use:dialogFocus>
     <h1>{t('MigrationWelcomeTitle')}</h1>
     <p>{t('MigrationWelcomeText')}</p>
     <p class="label">{t('MigrationProfilesLabel')}</p>
@@ -178,7 +179,7 @@
     </div>
   </div>
 {:else if dto.migrationStep === 'profile'}
-  <div class="step">
+  <div class="step" use:dialogFocus>
     <h1>{dto.migrationProfileHeading}</h1>
     <p class="small">{t('MigrationCopiedText')}</p>
 
@@ -247,7 +248,7 @@
     </div>
   </div>
 {:else if dto.migrationStep === 'summary'}
-  <div class="step">
+  <div class="step" use:dialogFocus>
     <h1>{t('MigrationSummaryTitle')}</h1>
     <p>{t('MigrationSummaryText')}</p>
     {#each dto.migrationSummaryLines as line (line)}
@@ -273,6 +274,12 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+  }
+
+  /* A step without a text field focuses its container; that focus state is
+     for keyboard users only and must not show. */
+  .step:focus {
+    outline: none;
   }
 
   h1 {

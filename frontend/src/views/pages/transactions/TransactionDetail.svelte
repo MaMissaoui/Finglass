@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { TransactionsDTO } from '../../../lib/api';
+  import { dialogFocus } from '../../../lib/actions';
   import { Icon, OutlinedSelect, TextButton } from '../../../lib/components';
 
   let {
@@ -27,7 +28,7 @@
 </script>
 
 <div class="scrim" data-testid="transaction-detail">
-  <div class="modal" role="dialog" aria-modal="true" aria-label={dto.detailTitle}>
+  <div class="modal" role="dialog" aria-modal="true" aria-label={dto.detailTitle} use:dialogFocus>
     <div class="content">
       <h2>{dto.detailTitle}</h2>
       <p class="amount" class:expense={dto.detailExpense}>{dto.detailAmount}</p>
@@ -130,6 +131,12 @@
     background: var(--color-surface);
     color: var(--color-text);
     box-shadow: var(--shadow-dialog);
+  }
+
+  /* The dialog container takes focus when it has no field; that focus state
+     is for keyboard users only and must not show. */
+  .modal:focus {
+    outline: none;
   }
 
   .content {

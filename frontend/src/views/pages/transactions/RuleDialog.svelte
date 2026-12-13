@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { dialogFocus } from '../../../lib/actions';
   import {
     OutlinedField,
     OutlinedSelect,
@@ -33,7 +34,7 @@
 </script>
 
 <div class="scrim" data-testid="rule-dialog">
-  <div class="modal" role="dialog" aria-modal="true" aria-label={t('AddRule')}>
+  <div class="modal" role="dialog" aria-modal="true" aria-label={t('AddRule')} use:dialogFocus>
     <h2>{t('AddRule')}</h2>
     <OutlinedField label={t('PatternExample')} bind:value={patternText} />
     <div class="row">
@@ -76,6 +77,12 @@
     background: var(--color-surface);
     color: var(--color-text);
     box-shadow: var(--shadow-dialog);
+  }
+
+  /* The dialog container takes focus when it has no field; that focus state
+     is for keyboard users only and must not show. */
+  .modal:focus {
+    outline: none;
   }
 
   h2 {

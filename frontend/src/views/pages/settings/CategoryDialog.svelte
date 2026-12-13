@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { SettingsColourSwatchDTO } from '../../../../bindings/github.com/MaMissaoui/Finglass/internal/bind/models';
+  import { dialogFocus } from '../../../lib/actions';
   import { Checkbox, OutlinedField, PrimaryButton, TextButton } from '../../../lib/components';
 
   let {
@@ -74,7 +75,7 @@
 </script>
 
 <div class="scrim" data-testid="category-dialog">
-  <div class="modal" role="dialog" aria-modal="true" aria-label={title}>
+  <div class="modal" role="dialog" aria-modal="true" aria-label={title} use:dialogFocus>
     <h2>{title}</h2>
 
     <OutlinedField label={labels.name} bind:value={nameText} oninput={nameChanged} />
@@ -139,6 +140,12 @@
     background: var(--color-surface);
     color: var(--color-text);
     box-shadow: var(--shadow-dialog);
+  }
+
+  /* The dialog container takes focus when it has no field; that focus state
+     is for keyboard users only and must not show. */
+  .modal:focus {
+    outline: none;
   }
 
   h2 {

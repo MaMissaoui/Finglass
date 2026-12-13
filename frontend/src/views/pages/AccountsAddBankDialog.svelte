@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { AccountsDialogDTO } from '../../../bindings/github.com/MaMissaoui/Finglass/internal/bind/models';
   import type { Api, BankSuggestionDTO } from '../../lib/api';
+  import { dialogFocus } from '../../lib/actions';
   import { OutlinedField, PrimaryButton, SegmentedButton, TextButton } from '../../lib/components';
 
   let {
@@ -129,6 +130,7 @@
     aria-modal="true"
     aria-label={t('AddBank')}
     data-testid="accounts-dialog"
+    use:dialogFocus
   >
     <h2>{t('AddBank')}</h2>
 
@@ -243,6 +245,12 @@
     background: var(--color-surface);
     color: var(--color-text);
     box-shadow: var(--shadow-dialog);
+  }
+
+  /* The dialog container takes focus when it has no field; that focus state
+     is for keyboard users only and must not show. */
+  .modal:focus {
+    outline: none;
   }
 
   .modal > * {
