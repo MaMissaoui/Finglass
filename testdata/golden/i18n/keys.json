@@ -4540,9 +4540,9 @@
     "fr": "Vérifiez le code bancaire, l'identifiant utilisateur et le code PIN dans les paramètres de connexion, puis testez à nouveau."
   },
   "TestConnectionNextStepRegistration": {
-    "en": "Nothing to change in Finglass; test again in a few days.",
-    "de": "In Finglass ist nichts zu ändern; testen Sie in einigen Tagen erneut.",
-    "fr": "Rien à modifier dans Finglass ; testez à nouveau dans quelques jours."
+    "en": "Nothing to change in Finglass; test again in a few days. If it still fails after two weeks, tell the Finglass developers so they can ask the bank to activate the registration.",
+    "de": "In Finglass ist nichts zu ändern; testen Sie in einigen Tagen erneut. Schlägt es nach zwei Wochen noch fehl, melden Sie es den Finglass-Entwicklern, damit sie die Bank bitten können, die Registrierung freizuschalten.",
+    "fr": "Rien à modifier dans Finglass ; testez à nouveau dans quelques jours. Si l'échec persiste après deux semaines, signalez-le aux développeurs de Finglass afin qu'ils demandent à la banque d'activer l'enregistrement."
   },
   "TestConnectionNextStepTrace": {
     "en": "Save the redacted trace and send it.",

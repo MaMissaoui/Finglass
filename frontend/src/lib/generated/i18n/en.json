@@ -938,7 +938,7 @@
   "TestConnectionApprovalTimedOut": "The approval wasn't completed in time.",
   "TestConnectionUnexpected": "The test stopped unexpectedly.",
   "TestConnectionNextStepCheckLogin": "Check the bank code, user id and PIN in Connection settings, then test again.",
-  "TestConnectionNextStepRegistration": "Nothing to change in Finglass; test again in a few days.",
+  "TestConnectionNextStepRegistration": "Nothing to change in Finglass; test again in a few days. If it still fails after two weeks, tell the Finglass developers so they can ask the bank to activate the registration.",
   "TestConnectionNextStepTransport": "Check the internet connection and the server address, then test again.",
   "TestConnectionNextStepUnlock": "Unlock the login with your bank, then test again.",
   "TestConnectionNextStepApprove": "Test again and approve in time.",
