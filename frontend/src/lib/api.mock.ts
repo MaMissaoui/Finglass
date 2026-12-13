@@ -161,7 +161,7 @@ type SettingsScenario = {
   restorePassphrase?: boolean;
   findeskPassphrase?: boolean;
   findeskReport?: boolean;
-  findeskTargetNotEmpty?: boolean;
+  findeskNothingNew?: boolean;
   findeskNotAFolder?: boolean;
   findeskBusy?: boolean;
   quitFinDeskVisible?: boolean;
@@ -287,11 +287,11 @@ const settingsScenarios: Record<string, SettingsScenario> = {
     section: 6,
     findeskReport: true,
   },
-  'settings-findesk-target-not-empty-en': {
+  'settings-findesk-nothing-new-en': {
     language: 'en',
     theme: 'light',
     section: 6,
-    findeskTargetNotEmpty: true,
+    findeskNothingNew: true,
   },
   'settings-findesk-not-a-folder-en': {
     language: 'en',
@@ -690,7 +690,7 @@ export function createMockApi(scenario = scenarioName()): Api {
     restorePassphrase: settingsScenario?.restorePassphrase ?? false,
     findeskPassphrase: settingsScenario?.findeskPassphrase ?? false,
     findeskReport: settingsScenario?.findeskReport ?? false,
-    findeskTargetNotEmpty: settingsScenario?.findeskTargetNotEmpty ?? false,
+    findeskNothingNew: settingsScenario?.findeskNothingNew ?? false,
     findeskNotAFolder: settingsScenario?.findeskNotAFolder ?? false,
     findeskBusy: settingsScenario?.findeskBusy ?? false,
     quitFinDeskVisible: settingsScenario?.quitFinDeskVisible ?? true,

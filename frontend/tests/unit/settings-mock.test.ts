@@ -411,6 +411,7 @@ describe('settings.mock', () => {
     expect(imported.findeskReportTitle).toBe(translate('en', 'FinDeskImportReportTitle'));
     expect(imported.findeskReportText).toContain('1 account group\n2 bank connections');
     expect(imported.findeskReportText).toContain('Skipped: 1 rows without their account');
+    expect(imported.findeskReportText).toContain('7 entries were already in Finglass');
     expect(JSON.stringify(imported)).not.toContain(rightToken);
 
     const closed = settings.closeFindeskReport();
@@ -418,15 +419,24 @@ describe('settings.mock', () => {
     expect(closed.findeskReportText).toBe('');
   });
 
-  it('shows the FinDesk importing state and the target-not-empty report', () => {
+  it('shows the FinDesk importing state and the no-new-data report', () => {
     const importing = createMockSettings({ findeskBusy: true }).state();
     expect(importing.findeskBusy).toBe(true);
     expect(importing.findeskPassphraseOpen).toBe(true);
 
-    const target = createMockSettings({ findeskTargetNotEmpty: true }).state();
-    expect(target.findeskReportOpen).toBe(true);
-    expect(target.findeskReportError).toBe(true);
-    expect(target.findeskReportText).toBe(translate('en', 'ErrorFinDeskTargetNotEmpty'));
+    const nothingNew = createMockSettings({ findeskNothingNew: true }).state();
+    expect(nothingNew.findeskReportOpen).toBe(true);
+    expect(nothingNew.findeskReportError).toBe(false);
+    expect(nothingNew.findeskReportText).toBe(
+      [
+        translate('en', 'FinDeskImportNothingNew'),
+        translate('en', 'FinDeskImportCountPresent', 120),
+      ].join('\n'),
+    );
+    expect(nothingNew.findeskReportText).toContain('No new data since the last import');
+    expect(nothingNew.findeskReportText).toContain(
+      '120 entries were already in Finglass and left unchanged',
+    );
   });
 
   it('publishes every change to its subscribers', () => {

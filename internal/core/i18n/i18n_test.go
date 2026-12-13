@@ -23,6 +23,8 @@ import (
 //   - ImportFilesSkipped: German repeats the plural marker for the verb.
 //   - WrongCurrencySkipped, MessageAutoCategorized, ImportSummaryProbable,
 //     ImportSummaryDeleted: German/French add a second plural marker for the verb.
+//   - FinDeskImportCountPresent: French adds a third plural marker for the same
+//     %d (the suffix of "inchangé").
 //   - RuleImportDuplicates: French uses {1:s||} for an optional letter, which is not a plural
 //     marker under FinDesk's regex; English and German use a real plural marker.
 //   - SyncAllSkippedLocked: English marks both the noun and its possessive, German and French
@@ -34,6 +36,7 @@ var placeholderAllowList = []Key{
 	WrongCurrencySkipped,
 	RuleImportDuplicates,
 	MessageAutoCategorized,
+	FinDeskImportCountPresent,
 	SyncSummaryCategorized,
 	SyncSummaryDuplicates,
 	ImportSummaryAuto,
@@ -360,8 +363,8 @@ func TestSingularRulesMatchFinDesk(t *testing.T) {
 }
 
 func TestNumKeys(t *testing.T) {
-	if NumKeys != 987 {
-		t.Errorf("NumKeys = %d, want 987", NumKeys)
+	if NumKeys != 988 {
+		t.Errorf("NumKeys = %d, want 988", NumKeys)
 	}
 	if len(All()) != NumKeys {
 		t.Errorf("len(All()) = %d, want %d", len(All()), NumKeys)

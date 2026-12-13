@@ -166,9 +166,9 @@ test('the settings data reference screenshots', async ({ page }) => {
   await expect(page.getByTestId('findesk-report-dialog')).toBeVisible();
   await shot(page, 'settings-findesk-report-en');
 
-  await goto(page, 'settings-findesk-target-not-empty-en');
+  await goto(page, 'settings-findesk-nothing-new-en');
   await expect(page.getByTestId('findesk-report-dialog')).toBeVisible();
-  await shot(page, 'settings-findesk-target-not-empty-en');
+  await shot(page, 'settings-findesk-nothing-new-en');
 
   // Playwright injects a temporary style while capturing, which the strict CSP
   // reports; that is the test tooling, not the application. The clean-render
@@ -200,7 +200,7 @@ test('every settings data state renders without a CSP or console error', async (
     'settings-findesk-passphrase-en',
     'settings-findesk-importing-en',
     'settings-findesk-report-en',
-    'settings-findesk-target-not-empty-en',
+    'settings-findesk-nothing-new-en',
     'settings-findesk-not-a-folder-en',
   ];
   for (const scenario of scenarios) {
@@ -435,19 +435,18 @@ test('the FinDesk import asks for its passphrase, reports, closes and cancels', 
   await expectClean(watcher);
 });
 
-test('the FinDesk folder and target errors are shown', async ({ page }) => {
+test('the FinDesk folder error and the no-new-data report are shown', async ({ page }) => {
   await goto(page, 'settings-findesk-not-a-folder-en');
   await page.getByRole('button', { name: 'Choose FinDesk folder…' }).click();
   await expect(page.getByText('The selected folder is not a FinDesk folder.')).toBeVisible();
   await expect(page.getByTestId('findesk-passphrase-dialog')).toHaveCount(0);
 
-  await goto(page, 'settings-findesk-target-not-empty-en');
+  await goto(page, 'settings-findesk-nothing-new-en');
   const report = page.getByTestId('findesk-report-dialog');
-  await expect(report.getByRole('heading', { name: 'FinDesk import failed' })).toBeVisible();
+  await expect(report.getByRole('heading', { name: 'FinDesk import finished' })).toBeVisible();
+  await expect(report.getByText('No new data since the last import')).toBeVisible();
   await expect(
-    report.getByText(
-      'The Finglass profile already contains data. Create a new profile in the Profiles section and import there.',
-    ),
+    report.getByText('120 entries were already in Finglass and left unchanged'),
   ).toBeVisible();
   await report.getByRole('button', { name: 'Close' }).click();
   await expect(report).toHaveCount(0);

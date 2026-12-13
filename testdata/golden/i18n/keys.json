@@ -1549,11 +1549,6 @@
     "de": "FinDesk scheint zu laufen. Beende FinDesk und versuche es erneut.",
     "fr": "FinDesk semble être en cours d'exécution. Quittez FinDesk et réessayez."
   },
-  "ErrorFinDeskTargetNotEmpty": {
-    "en": "The Finglass profile already contains data. Create a new profile in the Profiles section and import there.",
-    "de": "Das Finglass-Profil enthält bereits Daten. Erstelle im Bereich Profile ein neues Profil und importiere dorthin.",
-    "fr": "Le profil Finglass contient déjà des données. Créez un nouveau profil dans la section Profils et importez-y."
-  },
   "ErrorFinDeskWrongPassphrase": {
     "en": "The FinDesk passphrase is wrong.",
     "de": "Die FinDesk-Passphrase ist falsch.",
@@ -1919,6 +1914,11 @@
     "de": "%d {1:vorgemerkte Buchung|vorgemerkte Buchungen}",
     "fr": "%d {1:écriture en attente|écritures en attente}"
   },
+  "FinDeskImportCountPresent": {
+    "en": "%d {1:entry was|entries were} already in Finglass and left unchanged",
+    "de": "%d {1:Eintrag war|Einträge waren} schon in Finglass und {1:blieb|blieben} unverändert",
+    "fr": "%d {1:élément était|éléments étaient} déjà dans Finglass et {1:est resté|sont restés} inchangé{1:|s}"
+  },
   "FinDeskImportCountRefusedDocuments": {
     "en": "%d {1:document could not be copied|documents could not be copied}",
     "de": "%d {1:Dokument konnte nicht kopiert werden|Dokumente konnten nicht kopiert werden}",
@@ -1950,14 +1950,19 @@
     "fr": "Échec de l'import FinDesk"
   },
   "FinDeskImportHint": {
-    "en": "Copies accounts, bank connections, categories, rules, bookings and documents from FinDesk into the open profile. Payment orders and remembered PINs are not imported.",
-    "de": "Kopiert Konten, Bankverbindungen, Kategorien, Regeln, Buchungen und Dokumente aus FinDesk in das geöffnete Profil. Zahlungsaufträge und gespeicherte PINs werden nicht importiert.",
-    "fr": "Copie les comptes, connexions bancaires, catégories, règles, écritures et documents de FinDesk dans le profil ouvert. Les ordres de paiement et les codes PIN mémorisés ne sont pas importés."
+    "en": "Copies accounts, bank connections, categories, rules, bookings and documents from FinDesk into the open profile. If the profile already has data, only what is missing is added; nothing in Finglass is changed or removed. Payment orders and remembered PINs are not imported.",
+    "de": "Kopiert Konten, Bankverbindungen, Kategorien, Regeln, Buchungen und Dokumente aus FinDesk in das geöffnete Profil. Enthält das Profil schon Daten, kommt nur Fehlendes hinzu; in Finglass wird nichts geändert oder gelöscht. Zahlungsaufträge und gespeicherte PINs werden nicht importiert.",
+    "fr": "Copie les comptes, connexions bancaires, catégories, règles, écritures et documents de FinDesk dans le profil ouvert. Si le profil contient déjà des données, seul ce qui manque est ajouté ; rien n'est modifié ni supprimé dans Finglass. Les ordres de paiement et les codes PIN mémorisés ne sont pas importés."
   },
   "FinDeskImportNothing": {
     "en": "Nothing to import",
     "de": "Nichts zu übernehmen",
     "fr": "Rien à importer"
+  },
+  "FinDeskImportNothingNew": {
+    "en": "No new data since the last import",
+    "de": "Keine neuen Daten seit dem letzten Import",
+    "fr": "Aucune nouvelle donnée depuis la dernière importation"
   },
   "FinDeskImportReportTitle": {
     "en": "FinDesk import finished",

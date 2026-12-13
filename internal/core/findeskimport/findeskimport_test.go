@@ -560,7 +560,7 @@ func TestAWrongPassphraseLeavesTheTargetUnchanged(t *testing.T) {
 	}
 }
 
-func TestANonEmptyTargetIsRefusedAndSeededCategoriesAreReplaced(t *testing.T) {
+func TestANonEmptyTargetImportsIncrementallyAndAnEmptyTargetReplacesSeededCategories(t *testing.T) {
 	kdftest.RealKDF(t)
 
 	sourceDir := fixtureCopy(t)
@@ -573,21 +573,53 @@ func TestANonEmptyTargetIsRefusedAndSeededCategoriesAreReplaced(t *testing.T) {
 	if err != nil {
 		t.Fatalf("seed account: %v", err)
 	}
+	err = target.WithConn(context.Background(), func(ctx context.Context, conn *sql.Conn) error {
+		_, err := conn.ExecContext(
+			ctx,
+			"INSERT INTO categories (id, name, color) VALUES (1, 'Seeded default', '#3BC7B0')",
+		)
+		return err
+	})
+	if err != nil {
+		t.Fatalf("seed category: %v", err)
+	}
 
-	if _, err := importInto(t, target, documentsDir, sourceDir); !errors.Is(err, ErrTargetNotEmpty) {
-		t.Fatalf("Import = %v, want ErrTargetNotEmpty", err)
+	report, err := importInto(t, target, documentsDir, sourceDir)
+	if err != nil {
+		t.Fatalf("Import: %v", err)
 	}
-	if got := scalarInt64(t, target, "SELECT count(*) FROM accounts"); got != 1 {
-		t.Errorf("accounts = %d, want 1", got)
+	if !report.Incremental {
+		t.Fatal("the import into a non-empty target ran the full path")
 	}
-	if got := scalarInt64(t, target, "SELECT count(*) FROM categories"); got != 0 {
-		t.Errorf("categories = %d, want 0", got)
+	// The seeded rows stay exactly as they were; the rest is added.
+	if got := scalarInt64(
+		t,
+		target,
+		"SELECT count(*) FROM accounts WHERE iban IS NULL AND bank_connection_id IS NULL",
+	); got != 1 {
+		t.Errorf("seeded accounts = %d, want 1", got)
 	}
-	if got := scalarInt64(t, target, "SELECT count(*) FROM audit_log"); got != 0 {
-		t.Errorf("audit entries = %d, want 0", got)
+	if got := scalarInt64(t, target, "SELECT count(*) FROM accounts"); got != 4 {
+		t.Errorf("accounts = %d, want 4 (the seeded one plus 3 imported)", got)
 	}
-	if _, err := os.Stat(documentsDir); !errors.Is(err, fs.ErrNotExist) {
-		t.Errorf("documents folder exists: %v", err)
+	if got := scalarInt64(t, target, "SELECT count(*) FROM categories"); got != 4 {
+		t.Errorf("categories = %d, want 4 (the seeded one plus 3 imported)", got)
+	}
+	if got := optionalText(t, target, "SELECT name FROM categories WHERE id = 1"); got == nil || *got != "Seeded default" {
+		t.Errorf("seeded category = %v, want Seeded default", got)
+	}
+	if report.Categories.Imported != 3 || report.Categories.Present != 0 {
+		t.Errorf("categories = %+v, want 3 imported and none present", report.Categories)
+	}
+	if got := scalarInt64(t, target, "SELECT count(*) FROM audit_log"); got != 1 {
+		t.Errorf("audit entries = %d, want 1", got)
+	}
+	entries, err := os.ReadDir(documentsDir)
+	if err != nil {
+		t.Fatalf("read documents dir: %v", err)
+	}
+	if len(entries) != 1 {
+		t.Errorf("documents dir has %d entries, want 1", len(entries))
 	}
 
 	seeded, seededDocuments := newTarget(t)
@@ -602,9 +634,12 @@ func TestANonEmptyTargetIsRefusedAndSeededCategoriesAreReplaced(t *testing.T) {
 		t.Fatalf("seed category: %v", err)
 	}
 
-	report, err := importInto(t, seeded, seededDocuments, sourceDir)
+	report, err = importInto(t, seeded, seededDocuments, sourceDir)
 	if err != nil {
 		t.Fatalf("Import: %v", err)
+	}
+	if report.Incremental {
+		t.Error("the import into an empty target ran the incremental path")
 	}
 	if report.Categories.Imported != 3 {
 		t.Errorf("categories imported = %d, want 3", report.Categories.Imported)
@@ -642,7 +677,7 @@ func TestANonEmptyTargetIsRefusedAndSeededCategoriesAreReplaced(t *testing.T) {
 	}
 }
 
-func TestATargetThatFillsAfterTheEarlyCheckIsRefusedInsideTheTransaction(t *testing.T) {
+func TestATargetThatFillsAfterTheEarlyCheckRunsIncrementalInsideTheTransaction(t *testing.T) {
 	kdftest.RealKDF(t)
 
 	sourceDir := fixtureCopy(t)
@@ -658,14 +693,16 @@ func TestATargetThatFillsAfterTheEarlyCheckIsRefusedInsideTheTransaction(t *test
 		t.Fatalf("read: %v", err)
 	}
 
+	var report *FinDeskImportReport
 	err = target.WithConn(context.Background(), func(ctx context.Context, conn *sql.Conn) error {
 		if _, err := conn.ExecContext(ctx, "INSERT INTO accounts (currency) VALUES ('EUR')"); err != nil {
 			return err
 		}
-		_, err := importInConnection(ctx, conn, data, sourceDir, documentsDir, offset(), nil)
-		if !errors.Is(err, ErrTargetNotEmpty) {
-			t.Errorf("importInConnection = %v, want ErrTargetNotEmpty", err)
+		imported, importErr := importInConnection(ctx, conn, data, sourceDir, documentsDir, offset(), nil)
+		if importErr != nil {
+			return importErr
 		}
+		report = imported
 		return nil
 	})
 	if err != nil {
@@ -675,17 +712,35 @@ func TestATargetThatFillsAfterTheEarlyCheckIsRefusedInsideTheTransaction(t *test
 		t.Fatalf("Close: %v", err)
 	}
 
-	if got := scalarInt64(t, target, "SELECT count(*) FROM categories"); got != 0 {
-		t.Errorf("categories = %d, want 0", got)
+	if report == nil || !report.Incremental {
+		t.Fatal("the target that filled after the early check did not run incrementally")
 	}
-	if got := scalarInt64(t, target, "SELECT count(*) FROM accounts"); got != 1 {
-		t.Errorf("accounts = %d, want 1", got)
+	if got := scalarInt64(
+		t,
+		target,
+		"SELECT count(*) FROM accounts WHERE iban IS NULL AND bank_connection_id IS NULL",
+	); got != 1 {
+		t.Errorf("seeded account = %d, want 1", got)
 	}
-	if got := scalarInt64(t, target, "SELECT count(*) FROM audit_log"); got != 0 {
-		t.Errorf("audit entries = %d, want 0", got)
+	if got := scalarInt64(t, target, "SELECT count(*) FROM categories"); got != 3 {
+		t.Errorf("categories = %d, want 3", got)
 	}
-	if _, err := os.Stat(documentsDir); !errors.Is(err, fs.ErrNotExist) {
-		t.Errorf("documents folder exists: %v", err)
+	if got := scalarInt64(t, target, "SELECT count(*) FROM audit_log"); got != 1 {
+		t.Errorf("audit entries = %d, want 1", got)
+	}
+	entries, err := audit.Recent(context.Background(), target, 1)
+	if err != nil {
+		t.Fatalf("Recent: %v", err)
+	}
+	if len(entries) != 1 || !strings.HasPrefix(entries[0].Details, "mode=incremental ") {
+		t.Errorf("audit details = %q, want an incremental mode prefix", entries[0].Details)
+	}
+	files, err := os.ReadDir(documentsDir)
+	if err != nil {
+		t.Fatalf("read documents dir: %v", err)
+	}
+	if len(files) != 1 {
+		t.Errorf("documents dir has %d entries, want 1", len(files))
 	}
 }
 
@@ -1032,7 +1087,6 @@ func TestTheErrorMessagesFollowTheLanguage(t *testing.T) {
 		ErrNotFound,
 		ErrWrongPassphrase,
 		ErrNotFinDesk,
-		ErrTargetNotEmpty,
 	} {
 		english := importError.Message(i18n.En)
 		german := importError.Message(i18n.De)

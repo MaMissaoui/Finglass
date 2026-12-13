@@ -228,7 +228,7 @@ func TestTheStateImportsTheFixtureAndReportsTheCounts(t *testing.T) {
 	}
 }
 
-func TestANonEmptyProfileReportsTheNamedProfileHint(t *testing.T) {
+func TestASecondImportIntoTheSameProfileOnlyAddsWhatIsMissing(t *testing.T) {
 	kdftest.RealKDF(t)
 
 	sourceDir := fixtureCopy(t)
@@ -242,19 +242,34 @@ func TestANonEmptyProfileReportsTheNamedProfileHint(t *testing.T) {
 
 	second := NewFindeskImportState(i18n.En)
 	second.Choose(sourceDir)
-	_, err := second.ImportInProfile(opened, appPaths, nil, fixturePass(t))
-	if !errorIs(err, findeskimport.ErrTargetNotEmpty) {
-		t.Fatalf("error = %v, want target not empty", err)
+	report, err := second.ImportInProfile(opened, appPaths, nil, fixturePass(t))
+	if err != nil {
+		t.Fatalf("second import: %v", err)
 	}
-	if second.Error == nil {
-		t.Fatal("no error text")
+	if !report.Incremental {
+		t.Error("the second import ran the full path")
 	}
-	text := *second.Error
-	if !strings.Contains(text, "new profile") || !strings.Contains(text, "Profiles") || !strings.Contains(text, "import") {
-		t.Errorf("error text = %q", text)
+	if report.TotalPresent() == 0 {
+		t.Error("the second import found nothing already present")
 	}
-	if second.Report != nil {
-		t.Error("a failed import kept a report")
+	if report.Transactions.Imported != 0 || report.Documents.Copied != 0 {
+		t.Errorf("second import added transactions %d, documents %d; want none",
+			report.Transactions.Imported, report.Documents.Copied)
+	}
+	if second.Error != nil {
+		t.Errorf("error text = %q", *second.Error)
+	}
+	if second.Report != report {
+		t.Error("state did not keep the report")
+	}
+	text := second.ReportText()
+	if text == nil ||
+		!strings.Contains(*text, "8 rows skipped") ||
+		!strings.Contains(*text, "already in Finglass and left unchanged") {
+		t.Errorf("report text = %v", text)
+	}
+	if text != nil && strings.Contains(*text, "Nothing to import") {
+		t.Errorf("report text shows the empty-profile line: %q", *text)
 	}
 }
 
