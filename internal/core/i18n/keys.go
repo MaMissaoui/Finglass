@@ -843,7 +843,6 @@ const (
 	ErrorFinDeskNotFound
 	ErrorFinDeskWrongPassphrase
 	ErrorFinDeskNotFinDesk
-	ErrorFinDeskTargetNotEmpty
 	FinDeskImportTitle
 	FinDeskImportHint
 	FinDeskImportChooseFolder
@@ -992,12 +991,14 @@ const (
 	FinDeskImportCountMissingFiles
 	FinDeskImportCountRefusedDocuments
 	FinDeskImportCountLeftBehindOrders
+	FinDeskImportCountPresent
 	FinDeskImportNothing
+	FinDeskImportNothingNew
 	DeleteSelectionNet
 )
 
 // NumKeys is the number of keys.
-const NumKeys = 987
+const NumKeys = 988
 
 // keyNames holds the variant name of every key, indexed by Key.
 var keyNames = [NumKeys]string{ // #nosec G101 -- key names such as "Pin", not credentials.
@@ -1837,7 +1838,6 @@ var keyNames = [NumKeys]string{ // #nosec G101 -- key names such as "Pin", not c
 	ErrorFinDeskNotFound:                "ErrorFinDeskNotFound",
 	ErrorFinDeskWrongPassphrase:         "ErrorFinDeskWrongPassphrase",
 	ErrorFinDeskNotFinDesk:              "ErrorFinDeskNotFinDesk",
-	ErrorFinDeskTargetNotEmpty:          "ErrorFinDeskTargetNotEmpty",
 	FinDeskImportTitle:                  "FinDeskImportTitle",
 	FinDeskImportHint:                   "FinDeskImportHint",
 	FinDeskImportChooseFolder:           "FinDeskImportChooseFolder",
@@ -1986,7 +1986,9 @@ var keyNames = [NumKeys]string{ // #nosec G101 -- key names such as "Pin", not c
 	FinDeskImportCountMissingFiles:      "FinDeskImportCountMissingFiles",
 	FinDeskImportCountRefusedDocuments:  "FinDeskImportCountRefusedDocuments",
 	FinDeskImportCountLeftBehindOrders:  "FinDeskImportCountLeftBehindOrders",
+	FinDeskImportCountPresent:           "FinDeskImportCountPresent",
 	FinDeskImportNothing:                "FinDeskImportNothing",
+	FinDeskImportNothingNew:             "FinDeskImportNothingNew",
 	DeleteSelectionNet:                  "DeleteSelectionNet",
 }
 

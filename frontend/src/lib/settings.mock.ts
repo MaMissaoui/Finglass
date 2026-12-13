@@ -145,8 +145,8 @@ export interface MockSettingsOptions {
   findeskPassphrase?: boolean;
   /** Opens the successful FinDesk import report. */
   findeskReport?: boolean;
-  /** Opens the failed FinDesk import report for a non-empty target. */
-  findeskTargetNotEmpty?: boolean;
+  /** Opens the successful FinDesk import report of an import with no new data. */
+  findeskNothingNew?: boolean;
   /** The chosen folder is not a FinDesk folder, so the section shows the error. */
   findeskNotAFolder?: boolean;
   /** Keeps the FinDesk passphrase dialog open while it is importing. */
@@ -715,12 +715,20 @@ export function createMockSettings(options: MockSettingsOptions = {}): MockSetti
       ['FinDeskImportCountMissingFiles', 2],
       ['FinDeskImportCountRefusedDocuments', 1],
       ['FinDeskImportCountLeftBehindOrders', 1],
+      ['FinDeskImportCountPresent', 7],
     ];
     const summary = counts
       .filter(([, count]) => count > 0)
       .map(([key, count]) => translate(language, key, count))
       .join('\n');
     return `${summary}\n${translate(language, 'FinDeskImportSkipped', 1, 1, 1, 2)}`;
+  }
+
+  function findeskNothingNewReport(): string {
+    return [
+      translate(language, 'FinDeskImportNothingNew'),
+      translate(language, 'FinDeskImportCountPresent', 120),
+    ].join('\n');
   }
 
   function openFindeskPassphrase(): void {
@@ -1530,11 +1538,11 @@ export function createMockSettings(options: MockSettingsOptions = {}): MockSetti
     findeskReportText = findeskReport();
     findeskReportError = false;
   }
-  if (options.findeskTargetNotEmpty) {
+  if (options.findeskNothingNew) {
     findeskReportOpen = true;
-    findeskReportTitle = translate(language, 'FinDeskImportFailedTitle');
-    findeskReportText = translate(language, 'ErrorFinDeskTargetNotEmpty');
-    findeskReportError = true;
+    findeskReportTitle = translate(language, 'FinDeskImportReportTitle');
+    findeskReportText = findeskNothingNewReport();
+    findeskReportError = false;
   }
 
   return settings;

@@ -837,7 +837,6 @@ export const keys = [
   'ErrorFinDeskNotFound',
   'ErrorFinDeskWrongPassphrase',
   'ErrorFinDeskNotFinDesk',
-  'ErrorFinDeskTargetNotEmpty',
   'FinDeskImportTitle',
   'FinDeskImportHint',
   'FinDeskImportChooseFolder',
@@ -986,7 +985,9 @@ export const keys = [
   'FinDeskImportCountMissingFiles',
   'FinDeskImportCountRefusedDocuments',
   'FinDeskImportCountLeftBehindOrders',
+  'FinDeskImportCountPresent',
   'FinDeskImportNothing',
+  'FinDeskImportNothingNew',
   'DeleteSelectionNet',
 ] as const;
 

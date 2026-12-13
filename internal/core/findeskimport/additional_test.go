@@ -101,18 +101,18 @@ func TestImportNeverWritesTheSelectedFolder(t *testing.T) {
 	}
 	checkUnchanged("a wrong-passphrase import")
 
-	refusedTarget, refusedDocuments := newTarget(t)
-	err := refusedTarget.WithConn(context.Background(), func(ctx context.Context, conn *sql.Conn) error {
+	incrementalTarget, incrementalDocuments := newTarget(t)
+	err := incrementalTarget.WithConn(context.Background(), func(ctx context.Context, conn *sql.Conn) error {
 		_, err := conn.ExecContext(ctx, "INSERT INTO accounts (currency) VALUES ('EUR')")
 		return err
 	})
 	if err != nil {
-		t.Fatalf("seed refused target: %v", err)
+		t.Fatalf("seed incremental target: %v", err)
 	}
-	if _, err := Import(refusedTarget, refusedDocuments, sourceDir, correct, offset(), nil); !errors.Is(err, ErrTargetNotEmpty) {
-		t.Fatalf("refused Import = %v, want ErrTargetNotEmpty", err)
+	if _, err := Import(incrementalTarget, incrementalDocuments, sourceDir, correct, offset(), nil); err != nil {
+		t.Fatalf("incremental Import: %v", err)
 	}
-	checkUnchanged("a refused import")
+	checkUnchanged("an incremental import into a non-empty target")
 }
 
 func TestTemporaryCopyIsRemoved(t *testing.T) {
@@ -121,14 +121,14 @@ func TestTemporaryCopyIsRemoved(t *testing.T) {
 	sourceDir := fixtureCopy(t)
 	successTarget, successDocuments := newTarget(t)
 	wrongTarget, wrongDocuments := newTarget(t)
-	refusedTarget, refusedDocuments := newTarget(t)
+	incrementalTarget, incrementalDocuments := newTarget(t)
 
-	err := refusedTarget.WithConn(context.Background(), func(ctx context.Context, conn *sql.Conn) error {
+	err := incrementalTarget.WithConn(context.Background(), func(ctx context.Context, conn *sql.Conn) error {
 		_, err := conn.ExecContext(ctx, "INSERT INTO accounts (currency) VALUES ('EUR')")
 		return err
 	})
 	if err != nil {
-		t.Fatalf("seed refused target: %v", err)
+		t.Fatalf("seed incremental target: %v", err)
 	}
 
 	temporaryRoot := t.TempDir()
@@ -176,10 +176,10 @@ func TestTemporaryCopyIsRemoved(t *testing.T) {
 	}
 	checkEmpty("a wrong-passphrase import")
 
-	if _, err := Import(refusedTarget, refusedDocuments, sourceDir, correct, offset(), nil); !errors.Is(err, ErrTargetNotEmpty) {
-		t.Fatalf("refused Import = %v, want ErrTargetNotEmpty", err)
+	if _, err := Import(incrementalTarget, incrementalDocuments, sourceDir, correct, offset(), nil); err != nil {
+		t.Fatalf("incremental Import: %v", err)
 	}
-	checkEmpty("a refused import")
+	checkEmpty("an incremental import into a non-empty target")
 }
 
 func TestPassphraseNeverFormatted(t *testing.T) {
@@ -225,18 +225,20 @@ func TestPassphraseNeverFormatted(t *testing.T) {
 		t.Fatal("import from a foreign database succeeded")
 	}
 
-	refusedTarget, refusedDocuments := newTarget(t)
-	err = refusedTarget.WithConn(context.Background(), func(ctx context.Context, conn *sql.Conn) error {
+	incrementalTarget, incrementalDocuments := newTarget(t)
+	err = incrementalTarget.WithConn(context.Background(), func(ctx context.Context, conn *sql.Conn) error {
 		_, err := conn.ExecContext(ctx, "INSERT INTO accounts (currency) VALUES ('EUR')")
 		return err
 	})
 	if err != nil {
-		t.Fatalf("seed refused target: %v", err)
+		t.Fatalf("seed incremental target: %v", err)
 	}
-	if _, err := Import(refusedTarget, refusedDocuments, sourceDir, correct, offset(), nil); err != nil {
-		failures = append(failures, err)
-	} else {
-		t.Fatal("import into a non-empty target succeeded")
+	incrementalReport, err := Import(incrementalTarget, incrementalDocuments, sourceDir, correct, offset(), nil)
+	if err != nil {
+		t.Fatalf("incremental Import: %v", err)
+	}
+	if !incrementalReport.Incremental {
+		t.Fatal("the import into a non-empty target ran the full path")
 	}
 
 	triggerTarget, triggerDocuments := newTarget(t)
@@ -283,6 +285,10 @@ func TestPassphraseNeverFormatted(t *testing.T) {
 		fmt.Sprintf("%+v", *report),
 		fmt.Sprintf("%#v", *report),
 		report.Summary(i18n.En),
+		fmt.Sprintf("%v", *incrementalReport),
+		fmt.Sprintf("%+v", *incrementalReport),
+		fmt.Sprintf("%#v", *incrementalReport),
+		incrementalReport.Summary(i18n.En),
 	)
 
 	for _, text := range formatted {

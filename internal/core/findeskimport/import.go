@@ -2,6 +2,9 @@
 //
 // Every insert runs through one target transaction. Rows that FinDesk allowed
 // but Finglass rejects are skipped and counted; none of them aborts the import.
+// The row count inside the transaction picks the mode: an empty target takes
+// the full import (import.go), a target with data takes the incremental import
+// (incremental.go).
 package findeskimport
 
 import (
@@ -56,10 +59,6 @@ func run(
 	offset *time.Location,
 	lookup ServerURLLookup,
 ) (*FinDeskImportReport, error) {
-	if err := ensureTargetEmpty(target); err != nil {
-		return nil, err
-	}
-
 	source, err := openSource(findeskDataDir, passphrase)
 	if err != nil {
 		return nil, err
@@ -96,30 +95,19 @@ func run(
 	return report, nil
 }
 
-func ensureTargetEmpty(target *db.Database) error {
-	var count int64
-	err := target.WithConn(context.Background(), func(ctx context.Context, conn *sql.Conn) error {
-		rows, err := targetRowCount(ctx, conn)
-		if err != nil {
-			return err
-		}
-		count = rows
-		return nil
-	})
-	if err != nil {
-		return asImportError(err)
-	}
-	return ensureEmptyCount(count)
-}
-
 // queryRower is satisfied by *sql.Conn and *sql.Tx.
 type queryRower interface {
 	QueryRowContext(ctx context.Context, query string, args ...any) *sql.Row
 }
 
+// queryer is satisfied by *sql.Conn and *sql.Tx.
+type queryer interface {
+	QueryContext(ctx context.Context, query string, args ...any) (*sql.Rows, error)
+}
+
 // targetRowCount counts the rows in the tables an import replaces or fills.
-// Shared by the early check on the target and the check inside the import
-// transaction, so both see the same data.
+// The count inside the import transaction uses it to pick the mode, so it sees
+// exactly the data the import writes against.
 func targetRowCount(ctx context.Context, connection queryRower) (int64, error) {
 	parts := make([]string, 0, len(targetTables))
 	for _, table := range targetTables {
@@ -132,13 +120,6 @@ func targetRowCount(ctx context.Context, connection queryRower) (int64, error) {
 		return 0, newDatabaseError(err)
 	}
 	return count, nil
-}
-
-func ensureEmptyCount(count int64) error {
-	if count > 0 {
-		return ErrTargetNotEmpty
-	}
-	return nil
 }
 
 func importInConnection(
@@ -166,19 +147,102 @@ func importInConnection(
 		copies.cleanup()
 	}()
 
-	// The target may have gained data while the FinDesk copy was read; check
-	// again before the first write.
+	// The target may have gained data while the FinDesk copy was read; the
+	// count inside the transaction decides full vs incremental.
 	count, err := targetRowCount(ctx, transaction)
 	if err != nil {
 		return nil, err
 	}
-	if err := ensureEmptyCount(count); err != nil {
-		return nil, err
+	report.Incremental = count > 0
+	if report.Incremental {
+		if err := importIncremental(
+			ctx,
+			transaction,
+			report,
+			data,
+			findeskDataDir,
+			targetDocumentsDir,
+			offset,
+			lookup,
+			copies,
+		); err != nil {
+			return nil, err
+		}
+	} else {
+		if err := importFull(
+			ctx,
+			transaction,
+			report,
+			data,
+			findeskDataDir,
+			targetDocumentsDir,
+			offset,
+			lookup,
+			copies,
+		); err != nil {
+			return nil, err
+		}
 	}
 
+	mode := "full"
+	if report.Incremental {
+		mode = "incremental"
+	}
+	details := fmt.Sprintf(
+		"mode=%s account_groups=%d bank_connections=%d accounts=%d categories=%d rules=%d "+
+			"transactions=%d deleted_bookings=%d pending_bookings=%d documents=%d ocr_texts=%d "+
+			"settings=%d skipped=%d documents_missing=%d documents_refused=%d "+
+			"payment_orders_left=%d server_urls_filled=%d bank_connections_without_server_url=%d "+
+			"present=%d",
+		mode,
+		report.AccountGroups.Imported,
+		report.BankConnections.Imported,
+		report.Accounts.Imported,
+		report.Categories.Imported,
+		report.Rules.Imported,
+		report.Transactions.Imported,
+		report.DeletedBookings.Imported,
+		report.PendingBookings.Imported,
+		report.Documents.Copied,
+		report.OCRTexts.Imported,
+		report.Settings.Imported,
+		report.TotalSkipped(),
+		report.Documents.Missing,
+		report.Documents.Refused,
+		report.PaymentOrdersLeftBehind,
+		report.ServerURLsFilled,
+		report.BankConnectionsWithoutServerURL,
+		report.TotalPresent(),
+	)
+	if err := audit.LogConn(ctx, transaction, "FINDESK_IMPORTED", audit.ActorImport, details); err != nil {
+		return nil, newDatabaseError(err)
+	}
+
+	if err := transaction.Commit(); err != nil {
+		return nil, newDatabaseError(err)
+	}
+	committed = true
+	copies.keep()
+
+	return report, nil
+}
+
+// importFull writes everything into an empty target, keeping the FinDesk ids
+// and replacing seeded categories.
+func importFull(
+	ctx context.Context,
+	transaction *sql.Tx,
+	report *FinDeskImportReport,
+	data *sourceData,
+	findeskDataDir string,
+	targetDocumentsDir string,
+	offset *time.Location,
+	lookup ServerURLLookup,
+	copies *copiedFiles,
+) error {
 	// Seeded categories are replaced, not merged.
 	if _, err := transaction.ExecContext(ctx, "DELETE FROM categories"); err != nil {
-		return nil, newDatabaseError(err)
+		return newDatabaseError(err)
 	}
 
 	primaryCurrency := primaryCurrency(data.settings)
@@ -201,7 +265,7 @@ func importInConnection(
 			*row.name,
 			*row.sortOrder,
 		); err != nil {
-			return nil, newDatabaseError(err)
+			return newDatabaseError(err)
 		}
 		importedGroups[row.id] = struct{}{}
 		report.AccountGroups.recordImport()
@@ -242,7 +306,7 @@ func importInConnection(
 			repo.ToIntBool(values.includeInSyncAll),
 			repo.ToIntBool(values.offline),
 		); err != nil {
-			return nil, newDatabaseError(err)
+			return newDatabaseError(err)
 		}
 		importedBanks[row.id] = struct{}{}
 		report.BankConnections.recordImport()
@@ -275,7 +339,7 @@ func importInConnection(
 			values.balanceUpdatedAt,
 			groupID,
 		); err != nil {
-			return nil, newDatabaseError(err)
+			return newDatabaseError(err)
 		}
 		importedAccounts[row.id] = struct{}{}
 		report.Accounts.recordImport()
@@ -303,7 +367,7 @@ func importInConnection(
 			repo.ToIntBool(values.isTaxRelevant),
 			repo.ToIntBool(values.isTransfer),
 		); err != nil {
-			return nil, newDatabaseError(err)
+			return newDatabaseError(err)
 		}
 		importedCategories[row.id] = struct{}{}
 		report.Categories.recordImport()
@@ -333,7 +397,7 @@ func importInConnection(
 			values.direction.AsStr(),
 			repo.ToOptionalIntBool(values.taxRelevant),
 		); err != nil {
-			return nil, newDatabaseError(err)
+			return newDatabaseError(err)
 		}
 		report.Rules.recordImport()
 	}
@@ -375,7 +439,7 @@ func importInConnection(
 			repo.ToIntBool(values.isNew),
 			repo.ToOptionalIntBool(values.taxOverride),
 		); err != nil {
-			return nil, newDatabaseError(err)
+			return newDatabaseError(err)
 		}
 		importedTransactions[row.id] = struct{}{}
 		report.Transactions.recordImport()
@@ -399,7 +463,7 @@ func importInConnection(
 			values.importHash,
 			values.deletedAt,
 		); err != nil {
-			return nil, newDatabaseError(err)
+			return newDatabaseError(err)
 		}
 		report.DeletedBookings.recordImport()
 	}
@@ -434,15 +498,12 @@ func importInConnection(
 			values.purpose,
 			values.fetchedAt,
 		); err != nil {
-			return nil, newDatabaseError(err)
+			return newDatabaseError(err)
 		}
 		report.PendingBookings.recordImport()
 	}
 
-	var documentsRoot *string
-	if root, err := filepath.EvalSymlinks(filepath.Join(findeskDataDir, "documents")); err == nil {
-		documentsRoot = &root
-	}
+	documentsRoot := resolveDocumentsRoot(findeskDataDir)
 
 	for _, row := range data.documents {
 		values, err := documentValuesFrom(row, offset)
@@ -464,23 +525,9 @@ func importInConnection(
 			continue
 		}
 
-		if err := paths.EnsureDir(targetDocumentsDir); err != nil {
-			return nil, newIOError(err)
-		}
-		identifier, err := newUUID()
+		destination, err := copyDocumentFile(targetDocumentsDir, file, values.fileName, copies)
 		if err != nil {
-			return nil, newIOError(err)
-		}
-		destination := filepath.Join(
-			targetDocumentsDir,
-			identifier+"_"+service.SanitizeFileName(values.fileName),
-		)
-		if err := copyFile(file, destination); err != nil {
-			return nil, newIOError(err)
-		}
-		copies.paths = append(copies.paths, destination)
-		if err := secureFile(destination); err != nil {
-			return nil, newIOError(err)
+			return err
 		}
 
 		transactionID := filterImported(values.linkedTransactionID, importedTransactions)
@@ -497,7 +544,7 @@ func importInConnection(
 			values.uploadedAt,
 			transactionID,
 		); err != nil {
-			return nil, newDatabaseError(err)
+			return newDatabaseError(err)
 		}
 		copiedDocuments[row.id] = struct{}{}
 		report.Documents.Copied++
@@ -531,7 +578,7 @@ func importInConnection(
 			values.language,
 			values.confidence,
 		); err != nil {
-			return nil, newDatabaseError(err)
+			return newDatabaseError(err)
 		}
 		report.OCRTexts.recordImport()
 	}
@@ -564,45 +611,50 @@ func importInConnection(
 			key,
 			value,
 		); err != nil {
-			return nil, newDatabaseError(err)
+			return newDatabaseError(err)
 		}
 		report.Settings.Imported++
 	}
 
-	details := fmt.Sprintf(
-		"account_groups=%d bank_connections=%d accounts=%d categories=%d rules=%d transactions=%d "+
-			"deleted_bookings=%d pending_bookings=%d documents=%d ocr_texts=%d settings=%d skipped=%d "+
-			"documents_missing=%d documents_refused=%d payment_orders_left=%d "+
-			"server_urls_filled=%d bank_connections_without_server_url=%d",
-		report.AccountGroups.Imported,
-		report.BankConnections.Imported,
-		report.Accounts.Imported,
-		report.Categories.Imported,
-		report.Rules.Imported,
-		report.Transactions.Imported,
-		report.DeletedBookings.Imported,
-		report.PendingBookings.Imported,
-		report.Documents.Copied,
-		report.OCRTexts.Imported,
-		report.Settings.Imported,
-		report.TotalSkipped(),
-		report.Documents.Missing,
-		report.Documents.Refused,
-		report.PaymentOrdersLeftBehind,
-		report.ServerURLsFilled,
-		report.BankConnectionsWithoutServerURL,
+	return nil
+}
+
+// resolveDocumentsRoot resolves the FinDesk documents folder, or nil when it
+// does not exist.
+func resolveDocumentsRoot(findeskDataDir string) *string {
+	if root, err := filepath.EvalSymlinks(filepath.Join(findeskDataDir, "documents")); err == nil {
+		return &root
+	}
+	return nil
+}
+
+// copyDocumentFile copies one document file into the target documents folder
+// and secures it. The destination is remembered in copies for the rollback.
+func copyDocumentFile(
+	targetDocumentsDir string,
+	file string,
+	fileName string,
+	copies *copiedFiles,
+) (string, error) {
+	if err := paths.EnsureDir(targetDocumentsDir); err != nil {
+		return "", newIOError(err)
+	}
+	identifier, err := newUUID()
+	if err != nil {
+		return "", newIOError(err)
+	}
+	destination := filepath.Join(
+		targetDocumentsDir,
+		identifier+"_"+service.SanitizeFileName(fileName),
 	)
-	if err := audit.LogConn(ctx, transaction, "FINDESK_IMPORTED", audit.ActorImport, details); err != nil {
-		return nil, newDatabaseError(err)
+	if err := copyFile(file, destination); err != nil {
+		return "", newIOError(err)
 	}
-
-	if err := transaction.Commit(); err != nil {
-		return nil, newDatabaseError(err)
+	copies.paths = append(copies.paths, destination)
+	if err := secureFile(destination); err != nil {
+		return "", newIOError(err)
 	}
-	committed = true
-	copies.keep()
-
-	return report, nil
+	return destination, nil
 }
 
 func filterImported(id *int64, imported map[int64]struct{}) *int64 {

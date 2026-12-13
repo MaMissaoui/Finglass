@@ -1,5 +1,9 @@
-// Package findeskimport imports a FinDesk profile into an empty Finglass
-// profile.
+// Package findeskimport imports a FinDesk profile into a Finglass profile.
+//
+// An empty target takes the full import: ids are kept and seeded categories are
+// replaced. A target that already holds data takes the incremental import: only
+// what Finglass does not have yet is added, and no existing Finglass row is
+// updated or deleted.
 //
 // The import copies the FinDesk database into a private temporary folder first
 // and opens that copy read-write. It never writes to the selected FinDesk
@@ -25,6 +29,9 @@ import (
 type ImportCounts struct {
 	// Imported is the number of rows inserted into the target.
 	Imported int
+	// Present is the number of rows that matched existing Finglass data and
+	// were left alone (incremental imports only).
+	Present int
 	// Skipped is the number of rows skipped for any reason.
 	Skipped int
 	// SkippedOrphan is the number of rows skipped because a referenced
@@ -40,6 +47,10 @@ type ImportCounts struct {
 
 func (c *ImportCounts) recordImport() {
 	c.Imported++
+}
+
+func (c *ImportCounts) recordPresent() {
+	c.Present++
 }
 
 func (c *ImportCounts) recordOrphan() {
@@ -63,6 +74,9 @@ type DocumentImportCounts struct {
 	// Copied is the number of documents whose file was copied and whose row
 	// was inserted.
 	Copied int
+	// Present is the number of documents that matched existing Finglass data
+	// and were left alone, file uncopied (incremental imports only).
+	Present int
 	// Skipped is the number of documents skipped for any reason.
 	Skipped int
 	// Missing is the number of documents whose file was not found inside the
@@ -76,14 +90,25 @@ type DocumentImportCounts struct {
 	SkippedInvalid int
 }
 
+func (c *DocumentImportCounts) recordPresent() {
+	c.Present++
+}
+
 // SettingsImportCounts says how many settings were imported or dropped by the
 // allow-list.
 type SettingsImportCounts struct {
 	// Imported is the number of settings written to the target.
 	Imported int
+	// Present is the number of settings whose key already exists in the
+	// target and was left alone (incremental imports only).
+	Present int
 	// Skipped is the number of settings dropped because they are not on the
 	// allow-list.
 	Skipped int
+}
+
+func (c *SettingsImportCounts) recordPresent() {
+	c.Present++
 }
 
 // ServerURLLookup returns the FinTS server URL for a bank code (BLZ).
@@ -91,6 +116,9 @@ type ServerURLLookup func(blz string) (string, bool)
 
 // FinDeskImportReport is what one FinDesk import did, as counts only.
 type FinDeskImportReport struct {
+	// Incremental says whether the incremental path ran, adding only what
+	// Finglass did not have yet.
+	Incremental bool
 	// AccountGroups counts account groups.
 	AccountGroups ImportCounts
 	// BankConnections counts bank connections (login state and capabilities
@@ -98,8 +126,8 @@ type FinDeskImportReport struct {
 	BankConnections ImportCounts
 	// Accounts counts accounts.
 	Accounts ImportCounts
-	// Categories counts categories (existing Finglass categories are
-	// replaced).
+	// Categories counts categories (a full import replaces existing Finglass
+	// categories, an incremental import keeps them).
 	Categories ImportCounts
 	// Rules counts rules.
 	Rules ImportCounts
@@ -143,8 +171,25 @@ func (r FinDeskImportReport) TotalSkipped() int {
 		r.Settings.Skipped
 }
 
+// TotalPresent returns rows that matched existing Finglass data and were left
+// alone, across all imported tables, documents and settings.
+func (r FinDeskImportReport) TotalPresent() int {
+	return r.AccountGroups.Present +
+		r.BankConnections.Present +
+		r.Accounts.Present +
+		r.Categories.Present +
+		r.Rules.Present +
+		r.Transactions.Present +
+		r.DeletedBookings.Present +
+		r.PendingBookings.Present +
+		r.Documents.Present +
+		r.OCRTexts.Present +
+		r.Settings.Present
+}
+
 // Summary returns a user-visible summary in language: one line per non-zero
-// count, or one "nothing" line, followed by the server-URL lines.
+// count, one present line when rows matched existing data, or one "nothing"
+// line, followed by the server-URL lines.
 func (r FinDeskImportReport) Summary(language i18n.Language) string {
 	counts := []struct {
 		key   i18n.Key
@@ -167,7 +212,7 @@ func (r FinDeskImportReport) Summary(language i18n.Language) string {
 		{i18n.FinDeskImportCountLeftBehindOrders, r.PaymentOrdersLeftBehind},
 	}
 
-	lines := make([]string, 0, len(counts)+2)
+	lines := make([]string, 0, len(counts)+3)
 	for _, count := range counts {
 		if count.count == 0 {
 			continue
@@ -178,8 +223,20 @@ func (r FinDeskImportReport) Summary(language i18n.Language) string {
 			i18n.Int(int64(count.count)),
 		))
 	}
+	present := r.TotalPresent()
 	if len(lines) == 0 {
-		lines = append(lines, i18n.Text(language, i18n.FinDeskImportNothing))
+		if present > 0 {
+			lines = append(lines, i18n.Text(language, i18n.FinDeskImportNothingNew))
+		} else {
+			lines = append(lines, i18n.Text(language, i18n.FinDeskImportNothing))
+		}
+	}
+	if present > 0 {
+		lines = append(lines, i18n.Format(
+			language,
+			i18n.FinDeskImportCountPresent,
+			i18n.Int(int64(present)),
+		))
 	}
 	if r.ServerURLsFilled > 0 {
 		lines = append(lines, i18n.Format(
@@ -209,8 +266,6 @@ const (
 	KindWrongPassphrase
 	// KindNotFinDesk means the database does not hold FinDesk's tables.
 	KindNotFinDesk
-	// KindTargetNotEmpty means the target profile already holds data.
-	KindTargetNotEmpty
 	// KindSourceChanged means the FinDesk files changed while they were
 	// copied; FinDesk is probably still running.
 	KindSourceChanged
@@ -240,8 +295,6 @@ var (
 	ErrWrongPassphrase = &FinDeskImportError{Kind: KindWrongPassphrase}
 	// ErrNotFinDesk means the database does not hold FinDesk's tables.
 	ErrNotFinDesk = &FinDeskImportError{Kind: KindNotFinDesk}
-	// ErrTargetNotEmpty means the target profile already holds data.
-	ErrTargetNotEmpty = &FinDeskImportError{Kind: KindTargetNotEmpty}
 	// ErrSourceChanged means the FinDesk files changed while they were copied.
 	ErrSourceChanged = &FinDeskImportError{Kind: KindSourceChanged}
 )
@@ -284,8 +337,6 @@ func (e *FinDeskImportError) Message(language i18n.Language) string {
 		return i18n.Format(language, i18n.ErrorFinDeskWrongPassphrase)
 	case KindNotFinDesk:
 		return i18n.Format(language, i18n.ErrorFinDeskNotFinDesk)
-	case KindTargetNotEmpty:
-		return i18n.Format(language, i18n.ErrorFinDeskTargetNotEmpty)
 	case KindSourceChanged:
 		return i18n.Format(language, i18n.ErrorFinDeskSourceChanged)
 	default:
@@ -329,7 +380,10 @@ func VerifyPassphrase(dataDir string, passphrase *secret.Passphrase) error {
 	return nil
 }
 
-// Import imports a FinDesk profile into an empty Finglass profile database.
+// Import imports a FinDesk profile into a Finglass profile database. An empty
+// target takes the full import (ids kept, seeded categories replaced); a
+// target that already holds data takes the incremental import, which only adds
+// what Finglass does not have yet.
 //
 // targetDocumentsDir is `<Finglass profile>/documents`; findeskDataDir is the
 // folder holding FinDesk's findesk.db and documents/. offset is used for

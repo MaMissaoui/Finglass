@@ -84,6 +84,8 @@ testdata/golden/             reference outputs of Finglass 0.3.4 that the Go cod
   confirmation; the old folder is kept as `~/.finglass_rust`).
 - [x] The FinDesk migration fills missing FinTS server URLs from the installed FinDesk.app's bank list (read-only;
   nothing is shipped), like FinDesk does at runtime.
+- [x] FinDesk import into a profile with data: add-only incremental import (natural-key matching, hash-count dedup,
+  deleted bookings respected).
 
 ## FinTS: banks and online sync
 

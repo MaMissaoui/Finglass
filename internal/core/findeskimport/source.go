@@ -711,7 +711,7 @@ func paymentOrderCount(ctx context.Context, conn *sql.Conn) (int, error) {
 
 func queryAll[T any](
 	ctx context.Context,
-	conn *sql.Conn,
+	conn queryer,
 	statement string,
 	scan func([]any) (T, error),
 ) (result []T, err error) {
