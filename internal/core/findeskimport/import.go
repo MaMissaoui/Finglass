@@ -193,7 +193,7 @@ func importInConnection(
 			"transactions=%d deleted_bookings=%d pending_bookings=%d documents=%d ocr_texts=%d "+
 			"settings=%d skipped=%d documents_missing=%d documents_refused=%d "+
 			"payment_orders_left=%d server_urls_filled=%d bank_connections_without_server_url=%d "+
-			"present=%d",
+			"present=%d date_amount_matches=%d",
 		mode,
 		report.AccountGroups.Imported,
 		report.BankConnections.Imported,
@@ -213,6 +213,7 @@ func importInConnection(
 		report.ServerURLsFilled,
 		report.BankConnectionsWithoutServerURL,
 		report.TotalPresent(),
+		report.TransactionsMatchedByDateAndAmount,
 	)
 	if err := audit.LogConn(ctx, transaction, "FINDESK_IMPORTED", audit.ActorImport, details); err != nil {
 		return nil, newDatabaseError(err)
