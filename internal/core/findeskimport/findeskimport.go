@@ -133,6 +133,11 @@ type FinDeskImportReport struct {
 	Rules ImportCounts
 	// Transactions counts transactions.
 	Transactions ImportCounts
+	// TransactionsMatchedByDateAndAmount counts transactions the hash pass
+	// would have inserted but that matched an existing Finglass booking of
+	// the same account, booking date and amount anyway (incremental imports
+	// only). They are also part of Transactions.Present.
+	TransactionsMatchedByDateAndAmount int
 	// DeletedBookings counts deleted bookings remembered for duplicate
 	// detection.
 	DeletedBookings ImportCounts

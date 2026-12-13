@@ -868,3 +868,312 @@ func TestTheSummaryNamesPresentRowsAndNothingNewPerLanguage(t *testing.T) {
 		t.Errorf("English summary = %q, want %q", got, want)
 	}
 }
+
+// TestADifferentHashForTheSameBookingIsMatchedByDateAndAmount simulates what
+// happens when Finglass's own sync stored the same real booking with a
+// different hash than FinDesk (its hash inputs can differ): the second import
+// inserts nothing, and the booking counts as matched by date and amount.
+func TestADifferentHashForTheSameBookingIsMatchedByDateAndAmount(t *testing.T) {
+	kdftest.RealKDF(t)
+
+	fixture := importedFixture(t)
+	database := fixture.db
+
+	err := database.WithConn(context.Background(), func(ctx context.Context, conn *sql.Conn) error {
+		_, err := conn.ExecContext(
+			ctx,
+			"UPDATE transactions SET import_hash = 'h-finglass-own' WHERE id = 1",
+		)
+		return err
+	})
+	if err != nil {
+		t.Fatalf("change the stored hash: %v", err)
+	}
+
+	report, err := importInto(t, database, fixture.documentsDir, fixture.sourceDir)
+	if err != nil {
+		t.Fatalf("Import: %v", err)
+	}
+	if !report.Incremental {
+		t.Fatal("the import ran the full path")
+	}
+	if report.Transactions.Imported != 0 {
+		t.Errorf("transactions imported = %d, want 0", report.Transactions.Imported)
+	}
+	if report.TransactionsMatchedByDateAndAmount != 1 {
+		t.Errorf("transactions matched by date and amount = %d, want 1",
+			report.TransactionsMatchedByDateAndAmount)
+	}
+	if report.Transactions.Present != 8 {
+		t.Errorf("transactions present = %d, want 8 (seven by hash, one by date and amount)",
+			report.Transactions.Present)
+	}
+	if got := scalarInt64(t, database, "SELECT count(*) FROM transactions"); got != 8 {
+		t.Errorf("transactions = %d, want 8 (nothing duplicated)", got)
+	}
+	if got := scalarInt64(
+		t,
+		database,
+		"SELECT count(*) FROM transactions WHERE account_id = 1 AND booking_date = '2026-10-01' "+
+			"AND amount_minor = -10",
+	); got != 1 {
+		t.Errorf("same booking stored %d times, want 1", got)
+	}
+	// The Finglass row keeps its own hash: nothing existing is updated.
+	if got := scalarInt64(
+		t,
+		database,
+		"SELECT count(*) FROM transactions WHERE import_hash = 'h-finglass-own'",
+	); got != 1 {
+		t.Errorf("rows with the changed hash = %d, want 1", got)
+	}
+	// The audit entry counts the fallback matches.
+	entries, err := audit.Recent(context.Background(), database, 100)
+	if err != nil {
+		t.Fatalf("Recent: %v", err)
+	}
+	if len(entries) == 0 {
+		t.Fatal("no audit entries")
+	}
+	if !strings.Contains(entries[0].Details, "date_amount_matches=1") {
+		t.Errorf("audit details = %q, want date_amount_matches=1", entries[0].Details)
+	}
+}
+
+// TestASameDateSameAmountBookingOnAnotherAccountIsInserted seeds a Finglass
+// booking no FinDesk hash matches (so it is free for the fallback pass) and
+// adds a FinDesk booking with the same date and amount on another account:
+// the fallback key includes the account, so the booking is inserted, not
+// paired with the free booking.
+func TestASameDateSameAmountBookingOnAnotherAccountIsInserted(t *testing.T) {
+	kdftest.RealKDF(t)
+
+	fixture := importedFixture(t)
+	database := fixture.db
+
+	err := database.WithConn(context.Background(), func(ctx context.Context, conn *sql.Conn) error {
+		_, err := conn.ExecContext(
+			ctx,
+			`INSERT INTO transactions (account_id, booking_date, amount_minor, currency, import_hash, created_at)
+			 VALUES (1, '2026-10-01', -10, 'EUR', 'h-finglass-own-cross', '2026-10-01T10:00:00+01:00')`,
+		)
+		return err
+	})
+	if err != nil {
+		t.Fatalf("seed a free Finglass booking: %v", err)
+	}
+
+	execOnSource(t, fixture.sourceDir,
+		`INSERT INTO transactions (id, account_id, date, amount, currency, partner_name, purpose,
+		     hash, created_at, is_new)
+		 VALUES (11, 3, '2026-10-01', -0.10, 'EUR', 'Loan shop', 'same date and amount, other account',
+		     'h-other-account', '2026-10-18 09:30:15.123', 0)`,
+	)
+
+	report, err := importInto(t, database, fixture.documentsDir, fixture.sourceDir)
+	if err != nil {
+		t.Fatalf("Import: %v", err)
+	}
+	if report.Transactions.Imported != 1 {
+		t.Errorf("transactions imported = %d, want 1", report.Transactions.Imported)
+	}
+	if report.TransactionsMatchedByDateAndAmount != 0 {
+		t.Errorf("transactions matched by date and amount = %d, want 0",
+			report.TransactionsMatchedByDateAndAmount)
+	}
+	if got := scalarInt64(
+		t,
+		database,
+		"SELECT count(*) FROM transactions WHERE import_hash = 'h-other-account' AND account_id = 3",
+	); got != 1 {
+		t.Errorf("the new booking = %d, want exactly one on account 3", got)
+	}
+	if got := scalarInt64(
+		t,
+		database,
+		"SELECT count(*) FROM transactions WHERE import_hash = 'h-finglass-own-cross'",
+	); got != 1 {
+		t.Errorf("the free booking = %d, want 1 (nothing paired with it)", got)
+	}
+}
+
+// TestOfTwoSameDaySameAmountBookingsExactlyOneIsInserted gives FinDesk two
+// identical bookings on one day while Finglass holds only one of them, under
+// another hash: the fallback pass pairs the first FinDesk booking with the
+// one Finglass row and inserts the second.
+func TestOfTwoSameDaySameAmountBookingsExactlyOneIsInserted(t *testing.T) {
+	kdftest.RealKDF(t)
+
+	fixture := importedFixture(t)
+	database := fixture.db
+
+	// Finglass's sync stored the one booking it has with its own hash.
+	err := database.WithConn(context.Background(), func(ctx context.Context, conn *sql.Conn) error {
+		_, err := conn.ExecContext(
+			ctx,
+			"UPDATE transactions SET import_hash = 'h-finglass-own-twin' WHERE id = 1",
+		)
+		return err
+	})
+	if err != nil {
+		t.Fatalf("change the stored hash: %v", err)
+	}
+	// FinDesk holds the same booking twice (identical bookings on one day
+	// share a hash).
+	execOnSource(t, fixture.sourceDir,
+		`INSERT INTO transactions (id, account_id, date, amount, currency, partner_name, purpose,
+		     hash, created_at, is_new)
+		 SELECT 11, account_id, date, amount, currency, partner_name, purpose, hash, created_at, is_new
+		 FROM transactions WHERE id = 1`,
+	)
+
+	report, err := importInto(t, database, fixture.documentsDir, fixture.sourceDir)
+	if err != nil {
+		t.Fatalf("Import: %v", err)
+	}
+	if report.Transactions.Imported != 1 {
+		t.Errorf("transactions imported = %d, want 1", report.Transactions.Imported)
+	}
+	if report.TransactionsMatchedByDateAndAmount != 1 {
+		t.Errorf("transactions matched by date and amount = %d, want 1",
+			report.TransactionsMatchedByDateAndAmount)
+	}
+	if report.Transactions.Present != 8 {
+		t.Errorf("transactions present = %d, want 8 (seven by hash, one by date and amount)",
+			report.Transactions.Present)
+	}
+	if got := scalarInt64(t, database, "SELECT count(*) FROM transactions"); got != 9 {
+		t.Errorf("transactions = %d, want 9 (the eight kept plus one inserted)", got)
+	}
+	if got := scalarInt64(
+		t,
+		database,
+		"SELECT count(*) FROM transactions WHERE account_id = 1 AND booking_date = '2026-10-01' "+
+			"AND amount_minor = -10",
+	); got != 2 {
+		t.Errorf("same-day same-amount bookings = %d, want 2 (the matched one plus the twin)", got)
+	}
+	if got := scalarInt64(
+		t,
+		database,
+		"SELECT count(*) FROM transactions WHERE import_hash = 'h-finglass-own-twin'",
+	); got != 1 {
+		t.Errorf("rows with the changed hash = %d, want 1", got)
+	}
+}
+
+// TestBookingsOfAnAccountInsertedInThisRunNeverMatchByDateAndAmount adds a
+// new account whose bookings have the same date and amount as a free Finglass
+// booking of another account: the fallback pass never applies to an account
+// inserted in this run, so both bookings are inserted.
+func TestBookingsOfAnAccountInsertedInThisRunNeverMatchByDateAndAmount(t *testing.T) {
+	kdftest.RealKDF(t)
+
+	fixture := importedFixture(t)
+	database := fixture.db
+
+	// A Finglass booking no FinDesk hash matches: free for the fallback pass.
+	err := database.WithConn(context.Background(), func(ctx context.Context, conn *sql.Conn) error {
+		_, err := conn.ExecContext(
+			ctx,
+			`INSERT INTO transactions (account_id, booking_date, amount_minor, currency, import_hash, created_at)
+			 VALUES (1, '2026-10-01', -10, 'EUR', 'h-finglass-own-free', '2026-10-01T10:00:00+01:00')`,
+		)
+		return err
+	})
+	if err != nil {
+		t.Fatalf("seed a free Finglass booking: %v", err)
+	}
+
+	execOnSource(t, fixture.sourceDir,
+		`INSERT INTO accounts (id, bank_access_id, iban, balance, currency, account_type, name)
+		 VALUES (4, 1, 'DE02120300000000202052', 0.0, 'EUR', 'checking', 'Second checking')`,
+		`INSERT INTO transactions (id, account_id, date, amount, currency, partner_name, purpose,
+		     hash, created_at, is_new)
+		 VALUES (11, 4, '2026-10-01', -0.10, 'EUR', 'New shop', 'new account booking 1',
+		     'h-new-account-1', '2026-10-18 09:30:15.123', 0)`,
+		`INSERT INTO transactions (id, account_id, date, amount, currency, partner_name, purpose,
+		     hash, created_at, is_new)
+		 VALUES (12, 4, '2026-10-01', -0.10, 'EUR', 'New shop', 'new account booking 2',
+		     'h-new-account-2', '2026-10-18 09:30:15.123', 0)`,
+	)
+
+	report, err := importInto(t, database, fixture.documentsDir, fixture.sourceDir)
+	if err != nil {
+		t.Fatalf("Import: %v", err)
+	}
+	if report.Accounts.Imported != 1 {
+		t.Errorf("accounts imported = %d, want 1", report.Accounts.Imported)
+	}
+	if report.Transactions.Imported != 2 {
+		t.Errorf("transactions imported = %d, want 2", report.Transactions.Imported)
+	}
+	if report.TransactionsMatchedByDateAndAmount != 0 {
+		t.Errorf("transactions matched by date and amount = %d, want 0",
+			report.TransactionsMatchedByDateAndAmount)
+	}
+	newAccount := scalarInt64(
+		t,
+		database,
+		"SELECT id FROM accounts WHERE iban = 'DE02120300000000202052'",
+	)
+	if newAccount == 0 {
+		t.Fatal("the new account was not inserted")
+	}
+	if got := scalarInt64(
+		t,
+		database,
+		fmt.Sprintf("SELECT count(*) FROM transactions WHERE account_id = %d", newAccount),
+	); got != 2 {
+		t.Errorf("bookings on the new account = %d, want 2", got)
+	}
+	if got := scalarInt64(
+		t,
+		database,
+		"SELECT count(*) FROM transactions WHERE import_hash = 'h-finglass-own-free'",
+	); got != 1 {
+		t.Errorf("the free booking = %d, want 1 (nothing paired with it)", got)
+	}
+}
+
+// TestABookingPairedByHashIsNotReusedByTheDateAndAmountMatch has the Finglass
+// booking A that the hash pass pairs, and the FinDesk booking B with the same
+// date and amount but another hash: A stays with its hash pair, so B is
+// inserted instead of reusing A.
+func TestABookingPairedByHashIsNotReusedByTheDateAndAmountMatch(t *testing.T) {
+	kdftest.RealKDF(t)
+
+	fixture := importedFixture(t)
+	database := fixture.db
+
+	execOnSource(t, fixture.sourceDir,
+		`INSERT INTO transactions (id, account_id, date, amount, currency, partner_name, purpose,
+		     hash, created_at, is_new)
+		 VALUES (11, 1, '2026-10-01', -0.10, 'EUR', 'REWE Markt', 'same day same amount',
+		     'h-second-shop', '2026-10-18 09:30:15.123', 0)`,
+	)
+
+	report, err := importInto(t, database, fixture.documentsDir, fixture.sourceDir)
+	if err != nil {
+		t.Fatalf("Import: %v", err)
+	}
+	if report.Transactions.Imported != 1 {
+		t.Errorf("transactions imported = %d, want 1", report.Transactions.Imported)
+	}
+	if report.TransactionsMatchedByDateAndAmount != 0 {
+		t.Errorf("transactions matched by date and amount = %d, want 0",
+			report.TransactionsMatchedByDateAndAmount)
+	}
+	if got := scalarInt64(t, database, "SELECT count(*) FROM transactions"); got != 9 {
+		t.Errorf("transactions = %d, want 9", got)
+	}
+	// A is still there exactly once, and B arrived as its own row.
+	if got := scalarInt64(
+		t,
+		database,
+		"SELECT count(*) FROM transactions WHERE account_id = 1 AND booking_date = '2026-10-01' "+
+			"AND amount_minor = -10",
+	); got != 2 {
+		t.Errorf("same-day same-amount bookings = %d, want 2 (A and B)", got)
+	}
+}

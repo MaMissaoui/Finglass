@@ -3,7 +3,10 @@
 // Only what Finglass does not have yet is added. No existing Finglass row is
 // updated or deleted, FinDesk ids are never written (SQLite assigns ids), and
 // every foreign key goes through a FinDesk-id → Finglass-id map. A row that
-// matches existing Finglass data is counted as present and left alone.
+// matches existing Finglass data is counted as present and left alone:
+// transactions match by import hash first and, because Finglass's own sync
+// can build a different hash for the same real booking, by account, booking
+// date and amount second.
 package findeskimport
 
 import (
@@ -82,6 +85,7 @@ func importIncremental(
 		data.transactions,
 		accountIDs,
 		categoryIDs,
+		insertedAccounts,
 		deletedBookings,
 		offset,
 	)
@@ -641,6 +645,14 @@ type accountHashKey struct {
 	hash      string
 }
 
+// accountDateAmountKey identifies the existing Finglass bookings of one
+// account by booking date and amount, the fallback when the hashes disagree.
+type accountDateAmountKey struct {
+	accountID   int64
+	bookingDate string
+	amountMinor int64
+}
+
 // existingDeletedBookings reads Finglass's deleted bookings: hashes the user
 // already deleted stay deleted.
 func existingDeletedBookings(ctx context.Context, transaction *sql.Tx) (map[accountHashKey]struct{}, error) {
@@ -663,13 +675,24 @@ func existingDeletedBookings(ctx context.Context, transaction *sql.Tx) (map[acco
 	return deleted, nil
 }
 
-// incrementalTransactions inserts only the bookings Finglass does not have yet.
+// incrementalTransactions inserts only the bookings Finglass does not have
+// yet, in two passes.
 //
-// Identical bookings on one day share an import hash, so matching is per
-// (mapped account, hash) by count: of the FinDesk rows in id order, the first
-// `have` map to the existing Finglass rows (paired in Finglass id order) and
-// count as present; the rest are inserted. A hash in Finglass's
-// deleted_bookings is never inserted.
+// Pass one matches per (mapped account, import hash) by count, because
+// identical bookings on one day share a hash: of the FinDesk rows in id
+// order, the first `have` map to the existing Finglass rows (paired in
+// Finglass id order) and count as present. A hash in Finglass's
+// deleted_bookings is never inserted; its rows count as present.
+//
+// Pass two catches the bookings pass one would insert although Finglass
+// already has them: Finglass's own sync uses the same hash formula but can
+// feed it different inputs (bank booking id, running balance, prima nota,
+// purpose text), so the same real booking can carry two hashes. Only for
+// accounts Finglass already had, the first n of those bookings by FinDesk id
+// map onto the n existing Finglass rows of the same account, booking date and
+// amount that pass one did not pair, in Finglass id order, and count as
+// present too. Everything still unmatched is inserted, in FinDesk row order,
+// so the inserted bookings get their ids in the same order on every run.
 func incrementalTransactions(
 	ctx context.Context,
 	transaction *sql.Tx,
@@ -677,16 +700,19 @@ func incrementalTransactions(
 	rows []transactionRow,
 	accountIDs map[int64]int64,
 	categoryIDs map[int64]int64,
+	insertedAccounts map[int64]struct{},
 	deleted map[accountHashKey]struct{},
 	offset *time.Location,
 ) (map[int64]int64, error) {
 	existing, err := queryAll(ctx, transaction,
-		"SELECT id, account_id, import_hash FROM transactions ORDER BY id",
+		"SELECT id, account_id, import_hash, booking_date, amount_minor FROM transactions ORDER BY id",
 		func(values []any) (existingTransaction, error) {
 			return existingTransaction{
-				id:        mustInt64(values[0]),
-				accountID: mustInt64(values[1]),
-				hash:      textValue(mustOptionalString(values[2])),
+				id:          mustInt64(values[0]),
+				accountID:   mustInt64(values[1]),
+				hash:        textValue(mustOptionalString(values[2])),
+				bookingDate: textValue(mustOptionalString(values[3])),
+				amountMinor: mustInt64(values[4]),
 			}, nil
 		},
 	)
@@ -694,9 +720,16 @@ func incrementalTransactions(
 		return nil, err
 	}
 	byKey := make(map[accountHashKey][]int64)
+	byDateAmount := make(map[accountDateAmountKey][]int64)
 	for _, row := range existing {
 		key := accountHashKey{accountID: row.accountID, hash: row.hash}
 		byKey[key] = append(byKey[key], row.id)
+		dateAmount := accountDateAmountKey{
+			accountID:   row.accountID,
+			bookingDate: row.bookingDate,
+			amountMinor: row.amountMinor,
+		}
+		byDateAmount[dateAmount] = append(byDateAmount[dateAmount], row.id)
 	}
 
 	type groupEntry struct {
@@ -730,7 +763,19 @@ func incrementalTransactions(
 		groups[key] = append(groups[key], groupEntry{row: row, values: values, account: accountID})
 	}
 
+	// pending holds the bookings pass one would insert, in FinDesk row
+	// order; matched says pass two paired one of them after all.
+	type pendingEntry struct {
+		entry    groupEntry
+		fallback accountDateAmountKey
+		matched  bool
+	}
+
 	ids := make(map[int64]int64, len(rows))
+	// used holds the Finglass booking ids the passes have paired, so no
+	// existing row is matched twice.
+	used := make(map[int64]struct{})
+	var pending []pendingEntry
 	for _, key := range order {
 		entries := groups[key]
 		if _, isDeleted := deleted[key]; isDeleted {
@@ -743,43 +788,101 @@ func incrementalTransactions(
 		for index, entry := range entries {
 			if index < len(existingIDs) {
 				ids[entry.row.id] = existingIDs[index]
+				used[existingIDs[index]] = struct{}{}
 				report.Transactions.recordPresent()
 				continue
 			}
-			id, err := insertReturningID(
-				ctx,
-				transaction,
-				`INSERT INTO transactions (
-				    account_id, booking_date, amount_minor, currency, balance_after_minor, partner_name,
-				    purpose, category_id, import_hash, created_at, is_new, tax_override
-				 ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)`,
-				entry.account,
-				entry.values.bookingDate,
-				entry.values.amountMinor,
-				entry.values.currency.String(),
-				entry.values.balanceAfterMinor,
-				entry.values.partnerName,
-				entry.values.purpose,
-				mappedID(entry.values.categoryID, categoryIDs),
-				entry.values.importHash,
-				entry.values.createdAt,
-				repo.ToIntBool(entry.values.isNew),
-				repo.ToOptionalIntBool(entry.values.taxOverride),
-			)
-			if err != nil {
-				return nil, err
-			}
-			ids[entry.row.id] = id
-			report.Transactions.recordImport()
+			pending = append(pending, pendingEntry{
+				entry: entry,
+				fallback: accountDateAmountKey{
+					accountID:   entry.account,
+					bookingDate: entry.values.bookingDate,
+					amountMinor: entry.values.amountMinor,
+				},
+			})
 		}
+	}
+
+	// Pass two runs only for accounts Finglass already had: the bookings of
+	// an account inserted in this run are all new to Finglass, so they are
+	// inserted, never paired.
+	var fallbackOrder []accountDateAmountKey
+	fallbackGroups := make(map[accountDateAmountKey][]int)
+	for index, item := range pending {
+		if _, inserted := insertedAccounts[item.entry.values.accountID]; inserted {
+			continue
+		}
+		if _, seen := fallbackGroups[item.fallback]; !seen {
+			fallbackOrder = append(fallbackOrder, item.fallback)
+		}
+		fallbackGroups[item.fallback] = append(fallbackGroups[item.fallback], index)
+	}
+	for _, key := range fallbackOrder {
+		pendingIndexes := fallbackGroups[key]
+		candidates := unusedIDs(byDateAmount[key], used)
+		count := min(len(pendingIndexes), len(candidates))
+		for index := range count {
+			id := candidates[index]
+			match := &pending[pendingIndexes[index]]
+			match.matched = true
+			ids[match.entry.row.id] = id
+			used[id] = struct{}{}
+			report.Transactions.recordPresent()
+			report.TransactionsMatchedByDateAndAmount++
+		}
+	}
+
+	for index := range pending {
+		if pending[index].matched {
+			continue
+		}
+		entry := pending[index].entry
+		id, err := insertReturningID(
+			ctx,
+			transaction,
+			`INSERT INTO transactions (
+			    account_id, booking_date, amount_minor, currency, balance_after_minor, partner_name,
+			    purpose, category_id, import_hash, created_at, is_new, tax_override
+			 ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)`,
+			entry.account,
+			entry.values.bookingDate,
+			entry.values.amountMinor,
+			entry.values.currency.String(),
+			entry.values.balanceAfterMinor,
+			entry.values.partnerName,
+			entry.values.purpose,
+			mappedID(entry.values.categoryID, categoryIDs),
+			entry.values.importHash,
+			entry.values.createdAt,
+			repo.ToIntBool(entry.values.isNew),
+			repo.ToOptionalIntBool(entry.values.taxOverride),
+		)
+		if err != nil {
+			return nil, err
+		}
+		ids[entry.row.id] = id
+		report.Transactions.recordImport()
 	}
 	return ids, nil
 }
 
+// unusedIDs returns the ids in ids that nothing has paired yet, in order.
+func unusedIDs(ids []int64, used map[int64]struct{}) []int64 {
+	unused := make([]int64, 0, len(ids))
+	for _, id := range ids {
+		if _, isUsed := used[id]; !isUsed {
+			unused = append(unused, id)
+		}
+	}
+	return unused
+}
+
 type existingTransaction struct {
-	id        int64
-	accountID int64
-	hash      string
+	id          int64
+	accountID   int64
+	hash        string
+	bookingDate string
+	amountMinor int64
 }
 
 // incrementalDeletedBookings inserts only the deleted bookings Finglass does
