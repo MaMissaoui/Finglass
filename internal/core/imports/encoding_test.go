@@ -107,9 +107,17 @@ func TestUTF8LossyUsesMaximalSubparts(t *testing.T) {
 		bytes []byte
 		want  string
 	}{
+		{"ASCII", []byte("hello"), "hello"},
+		{"valid two-byte sequence", []byte{0xC3, 0xA9}, "é"},
+		{"valid three-byte sequence", []byte{0xE2, 0x82, 0xAC}, "€"},
+		{"valid four-byte sequence", []byte{0xF0, 0x9F, 0x98, 0x80}, "😀"},
+		{"truncated two-byte sequence at end of input", []byte{0xC3}, "\uFFFD"},
 		{"truncated three-byte sequence", []byte{0xE2, 0x82, 'A'}, "\uFFFDA"},
+		{"truncated three-byte sequence at end of input", []byte{0xE2, 0x82}, "\uFFFD"},
 		{"truncated four-byte sequence", []byte{0xF0, 0x9F, 0x98}, "\uFFFD"},
+		{"invalid lead bytes", []byte{0x80, 0xC0, 0xF5}, "\uFFFD\uFFFD\uFFFD"},
 		{"overlong two-byte sequence", []byte{0xC0, 0x80}, "\uFFFD\uFFFD"},
+		{"overlong three-byte sequence", []byte{0xE0, 0x80, 0x80}, "\uFFFD\uFFFD\uFFFD"},
 		{"surrogate", []byte{0xED, 0xA0, 0x80}, "\uFFFD\uFFFD\uFFFD"},
 		{"above the Unicode range", []byte{0xF4, 0x90, 0x80, 0x80}, "\uFFFD\uFFFD\uFFFD\uFFFD"},
 	}
